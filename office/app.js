@@ -1,3 +1,4 @@
+import { animate } from './atmosphere.js'
 import { startClock } from './clock.js'
 import { showArticles, showBlog, showBlocks } from './views.js'
 const $ = (selector) => document.querySelector(selector)
@@ -7,7 +8,6 @@ const office = $('#office'),
   inside = $('#inside'),
   pan = $('#pan')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const mobile = matchMedia('(max-aspect-ratio:6/5)')
 const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
@@ -16,7 +16,8 @@ startClock($('.clock'))
 // coordinates as the original painting, including when the room is panned.
 for (const shape of document.querySelectorAll('.object svg')) {
   const object = shape.parentElement
-  if (object.matches('a')) object.setAttribute('aria-label', object.querySelector('span').textContent)
+  const label = object.querySelector('span')
+  if (label) object.setAttribute('aria-label', label.textContent)
   const { x, y, width, height } = shape.viewBox.baseVal
   Object.assign(object.style, {
     left: (x / 1672) * 100 + '%',
@@ -37,21 +38,20 @@ library.then((content) => {
 const lightSwitch = $('.switch')
 const lamp = $('.lamp')
 const state = { night: false, lamp: true, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
-function layout() {
-  pan.scrollLeft = mobile.matches ? room.offsetWidth * 0.461 - pan.clientWidth / 2 : 0
-}
-layout()
-window.addEventListener('resize', layout)
+animate($('.snow'), $('.steam'), state, reduced)
 function point(x, y) {
   const r = room.getBoundingClientRect()
   state.x = (x - r.left) / r.width
   state.y = (y - r.top) / r.height
   room.style.setProperty('--x', 100 * state.x + '%')
   room.style.setProperty('--y', 100 * state.y + '%')
-  room.style.setProperty(
-    '--clock-light',
-    0.16 + 0.78 * Math.exp(-Math.hypot(state.x - 0.406, (state.y - 0.449) * 0.56) * 11),
-  )
+  // Match the candle falloff on the live details above the projection.
+  const glow = (u, v) => 0.16 + 0.85 * Math.exp(-Math.hypot(state.x - u, (state.y - v) * 0.56) * 10)
+  room.style.setProperty('--clock-light', glow(0.406, 0.449))
+  room.style.setProperty('--mantel-light', glow(0.59, 0.493))
+  room.style.setProperty('--plate-light', glow(0.15, 0.81))
+  room.style.setProperty('--plant-light', glow(0.06, 0.55))
+  room.style.setProperty('--steam-light', glow(0.28, 0.66))
   $('#candle').style.transform = 'translate(' + x + 'px,' + y + 'px)'
 }
 office.addEventListener('pointermove', (e) => {
@@ -91,27 +91,6 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-// Load the local field recording only on demand. Pause in place so
-// toggling the sound doesn't restart the same sequence of drops.
-const rain = $('#rain')
-const sound = $('.sound')
-rain.onplaying = () => sound.setAttribute('aria-pressed', 'true')
-rain.onpause = () => sound.setAttribute('aria-pressed', 'false')
-sound.onclick = async () => {
-  if (!rain.paused) {
-    rain.pause()
-    return
-  }
-  try {
-    await rain.play()
-    sound.setAttribute('aria-label', 'Rain sounds')
-  } catch (error) {
-    if (error.name === 'AbortError') return
-    sound.setAttribute('aria-pressed', 'false')
-    sound.setAttribute('aria-label', 'Rain unavailable')
-  }
-}
-
 const routes = {
   articles: [showArticles, '.desk'],
   blog: [showBlog, '.laptop'],
@@ -146,7 +125,7 @@ async function navigate() {
   office.inert = !!route
   office.classList.toggle('away', !!route)
   if (!route) {
-    document.title = 'Harry Stevens — The Office'
+    document.title = 'Harry Stevens'
     inside.classList.remove('visible')
     inside.inert = true
     state.active = true

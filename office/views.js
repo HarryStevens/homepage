@@ -58,7 +58,7 @@ export function showBlog(root, { blog }) {
     )
     page.append(entry)
   }
-  page.append(element('hr'), link('/', '', 'Return to the office'))
+  page.append(element('hr'), link('/', '', 'Return home'))
   root.append(browser)
 }
 

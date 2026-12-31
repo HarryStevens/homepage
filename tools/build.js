@@ -13,18 +13,17 @@ function emit(path, content) {
 }
 const copy = (src, dest = src) => cpSync(src, 'dist/' + dest, { recursive: true })
 rmSync('dist', { recursive: true, force: true })
-for (const path of ['img/favicon.ico', 'lib', 'css', 'js/blog.js', 'js/spy.js']) copy(path)
+for (const path of ['img/favicon.ico', 'lib', 'css', 'js/blog.js']) copy(path)
 mkdirSync('dist/assets', { recursive: true })
 await Promise.all(
-  ['study', 'desk', 'old'].map((name) => {
+  ['desk', 'old'].map((name) => {
     const image = sharp('office/assets/' + name + '.png')
     if (name === 'old') image.resize(320)
     return image.webp({ quality: 91 }).toFile('dist/assets/' + name + '.webp')
   }),
 )
 await bakeLighting()
-copy('office/assets/rain.mp3', 'assets/rain.mp3')
-copy('office/assets/rain.txt', 'assets/rain.txt')
+copy('office/assets/alocasia.webp', 'assets/alocasia.webp')
 copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')
 copy('node_modules/font-awesome/fonts', 'classic/fonts')
 copy('node_modules/jquery/dist/jquery.min.js', 'classic/jquery.js')
@@ -58,6 +57,15 @@ const blocks = json('data/selection.json').map((id) => {
   copy('office/' + preview, preview)
   return { ...b, img: '/' + preview }
 })
+const classicBlocks = catalog.map((block) => {
+  const selected = blocks.find((b) => b.url === block.url)
+  if (selected) return selected
+  const id = block.url.split('/').at(-1)
+  if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid block ID ' + id)
+  const path = 'classic/blocks/' + id + '.webp'
+  copy(path)
+  return { ...block, img: '/' + path }
+})
 
 const back = `<a class="return" href="/">← Office</a>
 <style>@font-face{font-family:'PT Serif';src:url(/classic/pt.woff2)}
@@ -85,7 +93,7 @@ for (const slug of readdirSync('blog').filter((slug) => existsSync('blog/' + slu
 
 // The archive retains its historical content and styling. Bake lists at build time
 // so neither the obsolete scraping pipeline nor a third-party CDN is needed.
-const lists = { Published: articles, Blog: links, Blocks: blocks }
+const lists = { Published: articles, Blog: links, Blocks: classicBlocks }
 let nav = '',
   sections = ''
 for (const [name, items] of Object.entries(lists)) {
@@ -110,7 +118,7 @@ for (const [name, items] of Object.entries(lists)) {
 }
 emit(
   'classic/index.html',
-  archive(read('classic/index.html'))
+  read('classic/index.html')
     .replace('<!--nav-->', () => nav)
     .replace('<!--sections-->', () => sections),
 )
@@ -142,7 +150,7 @@ await build({
   target: 'es2020',
 })
 console.log(
-  `Built ${articles.length} articles, ${blocks.length} blocks, ${links.length + posts.length} blog entries`,
+  `Built ${articles.length} articles, ${blocks.length} cabinet blocks, ${classicBlocks.length} archived blocks, ${links.length + posts.length} blog entries`,
 )
 emit(
   'blog/index.html',

@@ -15,8 +15,9 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
-  await expect(objects).toHaveCount(6)
-  for (const object of await page.locator('a.object').all()) {
+  await expect(objects).toHaveCount(9)
+  await expect(page).toHaveTitle('Harry Stevens')
+  for (const object of await page.locator('a.object:not(.discovery)').all()) {
     await expect(object.locator('span')).toBeHidden()
     const outline = object.locator('svg')
     await expect(outline).toBeVisible()
@@ -25,8 +26,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     expect(opacity).toBeGreaterThan(0)
     expect(opacity).toBeLessThan(0.6)
   }
-  await expect(page.locator('.lamp span, .switch span, .sound span')).toHaveCount(0)
-  for (const control of ['.lamp', '.switch']) {
+  await expect(page.locator('.lamp span, .switch span, .discovery span, .sound, audio')).toHaveCount(0)
+  for (const control of ['.lamp', '.switch', '.window', '.plant', '.timepiece']) {
     const outline = page.locator(control + ' svg')
     await expect(outline).toHaveCSS('opacity', '0')
     await page.locator(control).hover()
@@ -90,9 +91,23 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.goBack()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.frame').click()
-  await expect(page.locator('#blocks .article')).toHaveCount(15)
+  await expect(page).toHaveTitle('Harry Stevens – Old website')
+  const catalog = JSON.parse(readFileSync('data/blocks.json', 'utf8'))
+  await expect(page.locator('#blocks .article')).toHaveCount(catalog.length)
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 750 })
+    const close = await page.locator('.return').boundingBox()
+    const cross = await page.locator('.return svg').boundingBox()
+    expect(cross.width).toBeCloseTo(cross.height, 1)
+    expect(close.width).toBeCloseTo(close.height, 1)
+    for (const tab of await page.locator('.nav-link-cat a').all()) {
+      const box = await tab.boundingBox()
+      expect(box.y).toBeCloseTo(close.y, 1)
+      expect(box.height).toBeCloseTo(close.height, 1)
+    }
+  }
   await page.locator('.return').click()
-  await expect(page).toHaveTitle(/The Office/)
+  await expect(page).toHaveTitle('Harry Stevens')
   expect(errors).toEqual([])
 })
 test('clock tracks local hours, minutes and seconds and crosses noon', async ({ browser }) => {
@@ -101,13 +116,20 @@ test('clock tracks local hours, minutes and seconds and crosses noon', async ({ 
   await page.clock.install({ time: new Date('2026-05-06T06:29:54Z') })
   await page.clock.pauseAt(new Date('2026-05-06T06:29:59Z'))
   await page.goto('/')
-  const angle = (hand) =>
-    page.locator('.clock .' + hand).evaluate((el) => parseFloat(el.getAttribute('transform').slice(7)))
-  expect(await angle('hour')).toBeCloseTo(359.99167)
-  expect(await angle('minute')).toBeCloseTo(359.9)
-  expect(await angle('second')).toBe(354)
+  const dial = page.locator('.clock .dial')
+  const angle = () => dial.evaluate((el) => parseFloat(el.getAttribute('transform').slice(7)))
+  await expect(dial.locator('path')).toHaveCount(144)
+  await expect(dial.locator('text')).toHaveCount(12)
+  expect(await angle()).toBeCloseTo(-359.99167, 5)
+  await expect(page.locator('.clock .half')).toHaveText('AM')
   await page.clock.fastForward(1000)
-  for (const hand of ['hour', 'minute', 'second']) expect(await angle(hand)).toBe(0)
+  expect(await angle()).toBe(0)
+  await expect(page.locator('.clock .half')).toHaveText('PM')
+  await page.clock.fastForward(90 * 60 * 1000)
+  expect(await angle()).toBe(-45)
+  for (const text of await dial.locator('text').all()) {
+    expect(await text.evaluate((el) => el.getScreenCTM().b)).toBeCloseTo(0)
+  }
   await context.close()
 })
 test('desk lamp can light the desk in both room modes', async ({ page }) => {
@@ -118,7 +140,7 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   const lamp = page.locator('.lamp')
   const room = await page.locator('#room').boundingBox()
   const leather = {
-    x: Math.round(room.x + (room.width * 395) / 1672),
+    x: Math.round(room.x + (room.width * 419) / 1672),
     y: Math.round(room.y + (room.height * 750) / 941),
     width: 24,
     height: 17,
@@ -151,28 +173,44 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await lamp.click()
   await expect.poll(brightness).toBeGreaterThan(on * 0.95)
 })
-test('the local rain recording loads on demand, loops, pauses and resumes', async ({ page }) => {
-  const requests = []
-  page.on('request', (request) => {
-    if (request.resourceType() === 'media') requests.push(request.url())
-  })
+test('steam and snow move, respect reduced motion, and the decorative links open the right pages', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1672, height: 941 })
   await page.goto('/')
-  const audio = page.locator('#rain')
-  const sound = page.getByRole('button', { name: 'Rain sounds' })
-  await expect(sound).toHaveAttribute('aria-pressed', 'false')
-  await expect(audio).toHaveJSProperty('loop', true)
-  expect(requests).toHaveLength(0)
-  await sound.click()
-  await expect(sound).toHaveAttribute('aria-pressed', 'true')
-  expect(requests[0]).toBe(new URL('/assets/rain.mp3', page.url()).href)
-  expect(await audio.evaluate((el) => el.duration)).toBeGreaterThan(120)
-  await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(0)
-  await sound.click()
-  await expect(sound).toHaveAttribute('aria-pressed', 'false')
-  await expect(audio).toHaveJSProperty('paused', true)
-  const pausedAt = await audio.evaluate((el) => el.currentTime)
-  await sound.click()
-  await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(pausedAt)
+  await expect(page.locator('#room')).toHaveClass(/lit/)
+  const capture = (selector) => page.locator(selector).evaluate((el) => el.toDataURL())
+  for (const selector of ['.steam', '.snow']) {
+    const before = await capture(selector)
+    await expect.poll(() => capture(selector)).not.toBe(before)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  )
+  const frozen = await capture('.snow')
+  await page.waitForTimeout(125)
+  expect(await capture('.snow')).toBe(frozen)
+  const base = 'https://blocks.roadtolarissa.com/HarryStevens/'
+  const links = [
+    [242, 295, base + '9b1b42718358717b3aa70a483f9f8263'],
+    [678, 421, base + 'raw/32966d31139ae61534d8d267e74f19f6/index.html'],
+    [112, 508, base + 'raw/4efcfa44173b35ca984d7649a5d16be3/index.html'],
+    [938, 464, 'https://twitter.com/harry_stevens/'],
+    [1020, 464, 'https://github.com/harryStevens'],
+  ]
+  // Exercise the real click targets without sending CI traffic to third parties.
+  await page
+    .context()
+    .route('https://**/*', (route) => route.fulfill({ body: '', contentType: 'text/html' }))
+  for (const [x, y, url] of links) {
+    const tab = page.waitForEvent('popup')
+    await page.mouse.click(x, y)
+    const popup = await tab
+    await expect(popup).toHaveURL(url)
+    expect(await popup.evaluate(() => window.opener)).toBeNull()
+    await popup.close()
+  }
 })
 test('the cabinet handle casts its shadow away from the candle', async ({ page }) => {
   const failures = []
@@ -220,6 +258,7 @@ test('phone navigation works without WebGL', async ({ browser }) => {
     }
   })
   await page.goto('http://127.0.0.1:3131/')
+  await expect(page.locator('.nameplate h1')).toBeInViewport({ ratio: 1 })
   await page.touchscreen.tap(190, 700)
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').tap()

@@ -301,3 +301,45 @@ h2 a:hover {
 /* Custom, iPhone Retina */
 @media only screen and (max-width: 320px) {
 }
+
+/* Keep the close control in the same row as the three original tabs. */
+nav.nav-links {
+  position: sticky;
+  top: 0;
+  background: white;
+  font-size: clamp(14px, 4.8vw, 20px);
+  --control: 1.7em;
+}
+nav .links-sub-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: 0;
+}
+nav .nav-link-cat { margin: 0; }
+nav.nav-links a {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  font-size: inherit;
+  box-sizing: border-box;
+}
+nav .return {
+  width: var(--control);
+  border: 1.6px solid #3a403d;
+  border-radius: 50%;
+  background: white;
+  color: #3a403d;
+}
+nav .return svg {
+  width: 68%;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+nav .return:hover, nav .return:focus-visible { background: #edf0ed; }
+.body-section { scroll-margin-top: 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

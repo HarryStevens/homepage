@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { study } from './study.js'
 import { drawers, W, H } from '../office/room.js'
 
 // The illustration is the room with both lights on. Separate the fixed lamp's
@@ -12,10 +13,7 @@ function soft(a, b, value) {
 const mix = (a, b, t) => a + (b - a) * t
 
 export async function bakeLighting() {
-  const { data, info } = await sharp('office/assets/study.png')
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
+  const { data, info } = await study()
   const { width, height } = info
   if (width !== W || height !== H)
     throw new Error('Study dimensions no longer match the room projection')
@@ -77,5 +75,5 @@ export async function bakeLighting() {
     sharp(pixels, { raw: { width, height, channels: 3 } })
       .webp({ quality: 91 })
       .toFile('dist/assets/' + name + '.webp')
-  await Promise.all([save(room, 'unlit'), save(lamp, 'lamp')])
+  await Promise.all([save(data, 'study'), save(room, 'unlit'), save(lamp, 'lamp')])
 }

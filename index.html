@@ -6,10 +6,9 @@
     <meta name="theme-color" content="#100f0e" />
     <meta
       name="description"
-      content="Explore the office of Harry Stevens, graphics journalist at The New York Times. Read his reporting, blog and interactive experiments."
+      content="Reporting, blog posts and interactive experiments by Harry Stevens, graphics journalist at The New York Times."
     />
-    <title>Harry Stevens — The Office</title>
-    <link rel="help" type="text/plain" href="/assets/rain.txt" title="Rain audio credit" />
+    <title>Harry Stevens</title>
     <link rel="icon" href="/img/favicon.ico" />
     <link rel="preload" as="image" href="/assets/study.webp" />
     <link rel="stylesheet" href="/style.css" />
@@ -20,6 +19,55 @@
       <div id="pan">
         <div id="room">
           <canvas id="scene" aria-hidden="true"></canvas>
+          <header class="nameplate">
+            <h1>Harry Stevens</h1>
+            <div>Graphics Journalist</div>
+          </header>
+          <canvas class="snow" width="600" height="928" aria-hidden="true"></canvas>
+          <canvas class="steam" width="200" height="260" aria-hidden="true"></canvas>
+          <a
+            class="object discovery window"
+            href="https://blocks.roadtolarissa.com/HarryStevens/9b1b42718358717b3aa70a483f9f8263"
+            aria-label="Snow"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 99 291 458" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 350Q22 286 44 180L267 100L289 242V538L0 556" />
+            </svg>
+          </a>
+          <a
+            class="object discovery plant"
+            href="https://blocks.roadtolarissa.com/HarryStevens/raw/4efcfa44173b35ca984d7649a5d16be3/index.html"
+            aria-label="Alocasia"
+            target="_blank"
+            rel="noopener"
+          >
+            <img src="/assets/alocasia.webp" alt="" />
+            <svg viewBox="-54 394 268 314" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <filter id="leaf-edge" color-interpolation-filters="sRGB">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="1.2" result="outer" />
+                  <feMorphology in="SourceAlpha" operator="erode" radius=".6" result="inner" />
+                  <feComposite in="outer" in2="inner" operator="out" result="edge" />
+                  <feFlood flood-color="#fff2bd" />
+                  <feComposite in2="edge" operator="in" />
+                </filter>
+              </defs>
+              <image
+                href="/assets/alocasia.webp"
+                x="-54"
+                y="394"
+                width="268"
+                height="314"
+                filter="url(#leaf-edge)"
+              />
+              <path
+                stroke="none"
+                d="M-25 533L-15 450L8 466L47 413L93 395L113 434L95 454L111 475L131 459L155 471L127 430L163 443L193 493L183 530L157 480L136 527L168 561L122 549L109 578Q152 643 91 660Q30 645 62 577L50 584L15 541L15 492L-1 485L0 552Z"
+              />
+            </svg>
+          </a>
           <img class="portrait" alt="" src="/assets/old.webp" />
           <div class="mini" aria-hidden="true"></div>
           <div class="lever"></div>
@@ -40,12 +88,36 @@
             </defs>
             <circle r="31.6" fill="url(#ivory)" stroke="#643a1e" stroke-width=".7" />
             <g class="dial"></g>
-            <path class="hour" d="M0 4V-14" stroke-width="2.55" />
-            <path class="minute" d="M0 4V-23" stroke-width="1.75" />
-            <path class="second" d="M0 6V-26" stroke="#8d2918" stroke-width=".95" />
-            <circle r="2.6" fill="#321609" stroke="none" />
-            <circle r="1" fill="#d79a52" stroke="none" />
+            <text class="half" y="2.65"></text>
+            <path d="M-3 -31H3L0 -25Z" fill="#b11108" stroke="none" />
           </svg>
+          <a
+            class="object discovery timepiece"
+            href="https://blocks.roadtolarissa.com/HarryStevens/raw/32966d31139ae61534d8d267e74f19f6/index.html"
+            aria-label="Self-rotating analog clock"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="610 381 142 113" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M610 492V463Q639 457 639 419A40 38 0 0 1 720 419Q722 456 751 462V485H645Q638 485 637 492Z"
+              />
+            </svg>
+          </a>
+          <nav class="mantel" aria-label="Social links">
+            <a
+              href="https://twitter.com/harry_stevens/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Twitter"
+            ></a>
+            <a
+              href="https://github.com/harryStevens"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
+            ></a>
+          </nav>
           <a class="object desk" href="#articles">
             <svg viewBox="932 640 301 148" preserveAspectRatio="none" aria-hidden="true">
               <path
@@ -91,22 +163,6 @@
           </button>
         </div>
       </div>
-      <header>
-        <div class="brand">
-          <h1>Harry Stevens</h1>
-          <div>Graphics Journalist</div>
-        </div>
-        <div class="actions">
-          <audio id="rain" src="/assets/rain.mp3" loop preload="none"></audio>
-          <button class="sound glass" aria-label="Rain sounds" aria-pressed="false">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 9H7L12 5V19L7 15H3Z" />
-              <path class="mute" d="M16 10L21 15M21 10L16 15" />
-              <path class="wave" d="M16 9Q19 12 16 15M19 6Q25 12 19 18" />
-            </svg>
-          </button>
-        </div>
-      </header>
       <nav class="mobile" aria-label="Office shortcuts">
         <a href="#articles" aria-label="Articles"
           ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M8 7H16 M8 11H16 M8 15H12" /></svg

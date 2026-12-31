@@ -1,31 +1,34 @@
-// Read the viewer's clock on every tick, including after sleep or a timezone change.
+// Like the self-rotating analog clock block, the scale moves under one
+// stationary pointer. Each number counter-rotates to stay upright.
 export function startClock(clock) {
   const dial = clock.querySelector('.dial')
-  const hands = ['hour', 'minute', 'second'].map((name) => clock.querySelector('.' + name))
-  const numerals = ['XII', 'III', 'VI', 'IX']
+  const half = clock.querySelector('.half')
+  const numbers = []
   const svg = (type) => document.createElementNS('http://www.w3.org/2000/svg', type)
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 144; i++) {
     const tick = svg('path')
-    tick.setAttribute('d', i % 5 ? 'M0 -28v1' : 'M0 -29v2.5')
-    tick.setAttribute('transform', 'rotate(' + i * 6 + ')')
+    tick.setAttribute('d', i % 12 ? 'M0 -29v1.6' : 'M0 -29v3.7')
+    tick.setAttribute('transform', 'rotate(' + i * 2.5 + ')')
     dial.append(tick)
-    if (i % 15) continue
+    if (i % 12) continue
+    tick.setAttribute('stroke-width', 1.1)
     const number = svg('text')
-    const angle = (i * Math.PI) / 30
-    number.setAttribute('x', 21.2 * Math.sin(angle))
-    number.setAttribute('y', 2.65 - 21.2 * Math.cos(angle))
-    number.textContent = numerals[i / 15]
+    number.textContent = i / 12 || 12
+    number.setAttribute('y', 2.65)
     dial.append(number)
+    numbers.push(number)
   }
   let timer
   function update() {
     clearTimeout(timer)
     const now = new Date()
-    const seconds = now.getSeconds()
-    const minutes = now.getMinutes() + seconds / 60
-    const hours = (now.getHours() % 12) + minutes / 60
-    const angles = [hours * 30, minutes * 6, seconds * 6]
-    hands.forEach((hand, i) => hand.setAttribute('transform', 'rotate(' + angles[i] + ')'))
+    const angle = (now.getHours() % 12) * 30 + now.getMinutes() / 2 + now.getSeconds() / 120
+    dial.setAttribute('transform', `rotate(${-angle})`)
+    numbers.forEach((number, i) => {
+      const a = i * 30
+      number.setAttribute('transform', `rotate(${a}) translate(0 -20.5) rotate(${angle - a})`)
+    })
+    half.textContent = now.getHours() < 12 ? 'AM' : 'PM'
     clock.setAttribute('aria-label', 'Local time ' + now.toLocaleTimeString())
     timer = setTimeout(update, 1000 - now.getMilliseconds())
   }

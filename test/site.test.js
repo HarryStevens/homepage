@@ -18,7 +18,7 @@ const post = {
   html: '<p>Hello <em>world</em></p>',
 }
 
-test('both views serve only the selected blocks with full-size local previews', async () => {
+test('the cabinet has the 15 full-size previews and the old site serves the complete local catalog', async () => {
   const ids = JSON.parse(read('data/selection.json'))
   assert.equal(new Set(ids).size, 15)
   assert.deepEqual(
@@ -35,8 +35,19 @@ test('both views serve only the selected blocks with full-size local previews', 
     assert.ok(old.includes(block.img))
   }
   assert.doesNotMatch(old, /gist\.(github|githubusercontent)\.com/)
-  assert.equal(old.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, 15)
-  assert.ok(old.includes('← Office'))
+  const catalog = JSON.parse(read('data/blocks.json'))
+  assert.equal(old.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, catalog.length)
+  for (const { url } of catalog) {
+    assert.ok(old.includes('href="' + url + '"'))
+    const id = url.split('/').at(-1)
+    if (ids.includes(id)) continue
+    const preview = '/classic/blocks/' + id + '.webp'
+    assert.ok(old.includes(preview))
+    assert.equal((await sharp('dist' + preview).metadata()).format, 'webp')
+  }
+  assert.ok(!old.includes('← Office'))
+  assert.ok(old.includes('<title>Harry Stevens – Old website</title>'))
+  assert.ok(!existsSync('dist/assets/rain.mp3'))
   for (const path of ['data/blocks.json', 'writer', 'posts', '.drafts', 'tools', '.git', '.github'])
     assert.ok(!existsSync('dist/' + path))
 })
@@ -60,8 +71,7 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     'assets/unlit.webp',
     'assets/lamp.webp',
     'assets/desk.webp',
-    'assets/rain.mp3',
-    'assets/rain.txt',
+    'assets/alocasia.webp',
   ])
     assert.ok(existsSync('dist/' + file))
 })

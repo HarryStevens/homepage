@@ -77,11 +77,12 @@ svg {
 }
 #room {
   position: absolute;
-  width: max(100%, min(177.68dvh, 114vw));
+  width: max(100%, min(177.68dvh, 110vw));
   height: max(100%, min(56.28vw, 125dvh));
   top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  /* Keep the pot, desk plaque and drawers in view on narrower desktops. */
+  left: 32%;
+  translate: -32% -50%;
   background: url('/assets/study.webp') center/100% 100%;
   container-type: inline-size;
   isolation: isolate;
@@ -151,50 +152,182 @@ svg {
   inset: 0;
   background: linear-gradient(#0509098a, transparent 19%, transparent 83%, #0b0603ac);
 }
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+@font-face {
+  font-family: Symbols;
+  src: url('/classic/fonts/fontawesome-webfont.woff2') format('woff2');
+  font-display: block;
+}
+.snow,
+.steam {
   position: absolute;
-  inset: 0 0 auto;
-  padding: clamp(22px, 4.1vh, 50px) 3.45vw;
-  z-index: 2;
   pointer-events: none;
 }
-.brand {
-  text-shadow:
-    0 2px 13px #000,
-    0 1px 4px #000;
+.snow {
+  left: 0;
+  top: 9.883%;
+  width: 17.943%;
+  height: 49.31%;
 }
-h1 {
-  font-size: clamp(46px, 4.45vw, 90px);
-  letter-spacing: -0.045em;
-  font-weight: 500;
-  line-height: 0.96;
+.steam {
+  left: 25.12%;
+  top: 57.39%;
+  width: 5.98%;
+  height: 13.82%;
+  mix-blend-mode: screen;
+}
+.night .snow {
+  opacity: 0.33;
+}
+.lamp-off .steam {
+  opacity: 0.6;
+}
+.night .steam {
+  opacity: max(0.67, var(--steam-light));
+}
+.night.lamp-off .steam {
+  opacity: var(--steam-light);
+}
+.plant img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0.15cqw 0.16cqw 0.2cqw #02060799);
+}
+.night .plant img {
+  filter: brightness(var(--plant-light));
+}
+.nameplate,
+.mantel {
+  position: absolute;
+  text-align: center;
+  --patina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='125' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42 .68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.58' filter='url(%23f)'/%3E%3C/svg%3E");
+  --brass: linear-gradient(
+    116deg,
+    #8b5325,
+    #e9b76c 15%,
+    #915c26 31%,
+    #d89e51 58%,
+    #ffe4a2 75%,
+    #9c5b1a 97%
+  );
+}
+.nameplate {
+  pointer-events: none;
+  left: 7.72%;
+  top: 76.5%;
+  width: 16.15%;
+  height: 8.2%;
+  color: #f3ce8a;
+  transform: perspective(30cqw) rotateX(11deg);
+  background-blend-mode: overlay, normal, normal;
+  background:
+    var(--patina),
+    linear-gradient(115deg, #15110d, #34231b 52%, #19110c) padding-box,
+    var(--brass) border-box;
+  border: 0.17cqw solid transparent;
+  border-radius: 0.22cqw;
+  box-shadow:
+    inset 0 0.12cqw 0.28cqw #080400,
+    0 0 0 0.09cqw #241000,
+    0 0 0 0.17cqw #a75b28,
+    0 0 0 0.27cqw #3d1609,
+    0 -0.25cqw 0.08cqw 0.15cqw #783b1a,
+    0.14cqw 0.5cqw 0.59cqw 0.42cqw #1c0902c9;
+  display: grid;
+  align-content: center;
+  gap: 0.21cqw;
+  text-shadow: 0 0.11cqw 0.06cqw #090300;
+}
+.nameplate:before {
+  content: '';
+  position: absolute;
+  inset: 0.21cqw;
+  border: 0.06cqw solid #d49f576e;
+  background:
+    radial-gradient(circle at 5% 50%, #ffdfa4, #9c661e 0.095cqw, #321901 0.16cqw, transparent 0.19cqw),
+    radial-gradient(circle at 95% 50%, #ffdfa4, #9c661e 0.095cqw, #321901 0.16cqw, transparent 0.19cqw);
+}
+.nameplate h1 {
+  font-size: 2.14cqw;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1;
   margin: 0;
 }
-.brand div {
-  font: clamp(10px, 0.81vw, 17px) Karla;
-  letter-spacing: 0.24em;
-  color: var(--gold);
+.nameplate div {
+  font:
+    0.76cqw/1.18 Karla,
+    sans-serif;
+  letter-spacing: 0.15em;
+  color: #e6bb7c;
   text-transform: uppercase;
-  margin: 13px 2px 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
 }
-.brand div:after,
-.brand div:before {
+.nameplate:after,
+.mantel a:after {
   content: '';
-  height: 1px;
-  background: currentColor;
-  flex: auto;
-  opacity: 0.76;
+  position: absolute;
+  inset: 100% -0.6cqw auto;
+  height: 0.62cqw;
+  background: linear-gradient(#422010, #a45b27 32%, #542207 50%, #2a0c02 78%, #140602);
+  clip-path: polygon(2% 0, 98% 0, 100% 63%, 100% 100%, 0 100%, 0 63%);
+  border-radius: 0.1cqw;
 }
-.actions {
+.mantel {
+  left: 54.97%;
+  top: 46.06%;
+  width: 8.12%;
+  height: 6.4%;
   display: flex;
-  gap: 12px;
-  pointer-events: auto;
+  justify-content: space-between;
+  filter: drop-shadow(0.19cqw 0.18cqw 0.17cqw #040500d9);
+}
+.mantel a {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 43%;
+  height: 100%;
+  color: #311b0e;
+  background-blend-mode: overlay, normal, normal;
+  background: var(--patina), linear-gradient(165deg, #5f33080f, #75360548), var(--brass);
+  border: 0.17cqw solid #492310;
+  border-radius: 0.27cqw;
+  box-shadow:
+    0 -0.08cqw 0.02cqw #b06c2b,
+    inset 0.07cqw 0.09cqw 0.12cqw #ffe5ab,
+    inset 0 0 0 0.16cqw #9b6425,
+    inset 0 0 0 0.22cqw #533413,
+    inset -0.23cqw -0.24cqw 0.15cqw #ffebaf;
+  font: 2.08cqw/1 Symbols;
+  text-shadow: 0 0.065cqw 0.05cqw #ffdb89;
+  transition: filter 0.22s;
+}
+.mantel a:after {
+  inset: 97% -0.33cqw auto;
+  height: 0.44cqw;
+}
+.mantel a:first-child:before {
+  content: '\f099';
+}
+.mantel a:last-child:before {
+  content: '\f09b';
+}
+.mantel a:is(:hover, :focus-visible) {
+  filter: brightness(1.24) drop-shadow(0 0 0.39cqw #ffc650);
+}
+.lamp-off .nameplate {
+  filter: brightness(0.74);
+}
+.night .nameplate {
+  filter: brightness(max(0.55, var(--plate-light)));
+}
+.night.lamp-off .nameplate {
+  filter: brightness(var(--plate-light));
+}
+.night .mantel a:not(:hover, :focus-visible) {
+  filter: brightness(var(--mantel-light));
 }
 .glass {
   display: inline-flex;
@@ -216,45 +349,20 @@ h1 {
   background: #31261a;
   border-color: var(--gold);
 }
-.sound {
-  position: relative;
-  color: var(--outline);
-  border-color: #ffdf9180;
-  box-shadow:
-    0 0 6px #ffc55d4a,
-    inset 0 0 5px #eab75735;
-  padding: 0;
-  width: 44px;
-}
-.sound[aria-pressed='true'] .mute,
-.sound[aria-pressed='false'] .wave {
-  display: none;
-}
-.sound:is(:hover, :focus-visible) {
-  color: var(--bright-outline);
-  border-color: currentColor;
-  box-shadow:
-    0 0 5px #ffdf89,
-    0 0 18px #ffb342,
-    inset 0 0 6px #ffb34288;
-}
-.sound svg {
-  width: 20px;
-}
 /* The dial replaces the stationary hands within the original brass bezel. */
 .clock {
   position: absolute;
-  width: 3.83%;
-  height: 6.8%;
-  top: 41.5%;
-  left: 38.7%;
+  width: 4.32%;
+  height: 7.68%;
+  top: 41.1%;
+  left: 38.45%;
   stroke: #2c160b;
   transition: filter 0.3s;
 }
 .dial {
-  stroke-width: 0.65;
+  stroke-width: 0.57;
 }
-.dial text {
+.clock text {
   fill: #341909;
   stroke: none;
   font:
@@ -301,11 +409,17 @@ h1 {
 .object svg > * {
   vector-effect: non-scaling-stroke;
 }
+.window,
+.plant,
+.timepiece,
 .desk,
 .cabinet {
   /* Only the outlined silhouettes intercept clicks, including on touch screens. */
   pointer-events: none;
 }
+.window path,
+.plant path,
+.timepiece path,
 .desk path,
 .cabinet path {
   pointer-events: fill;
@@ -340,10 +454,11 @@ h1 {
     visibility 0.15s;
   pointer-events: none;
 }
-.night a.object:not(:hover, :focus-visible) svg {
+.night a.object:not(.discovery, :hover, :focus-visible) svg {
   opacity: 0.34;
 }
-button.object svg {
+button.object svg,
+.discovery svg {
   opacity: 0;
 }
 .object:is(:hover, :focus-visible) {
@@ -432,28 +547,9 @@ button.object svg {
     color: var(--bright-outline);
     filter: drop-shadow(0 0 3px #ffdf89) drop-shadow(0 0 9px #ffb342);
   }
-  header {
-    background: linear-gradient(#02090acc, transparent);
-    padding: 24px 5% 42px;
-  }
-  h1 {
-    font-size: clamp(32px, 9vw, 53px);
-  }
-  .brand div {
-    font-size: clamp(8px, 2.1vw, 12px);
-    letter-spacing: 0.18em;
-    gap: 6px;
-    margin-top: 9px;
-  }
-  .actions {
-    gap: 6px;
-  }
   .glass {
     height: 39px;
     font-size: 14px;
-  }
-  .sound {
-    width: 39px;
   }
   .back {
     top: 12px;
@@ -949,20 +1045,6 @@ button.object svg {
 }
 .night .portrait {
   filter: brightness(0.72) sepia(0.48);
-}
-@media (max-width: 380px) {
-  .brand div {
-    font-size: 7.5px;
-  }
-  .brand h1 {
-    font-size: 29px;
-  }
-  .actions .glass {
-    height: 34px;
-  }
-  .actions .sound {
-    width: 34px;
-  }
 }
 .load-error {
   display: block;

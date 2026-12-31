@@ -3,16 +3,9 @@ import { softenCandleShadows } from './shadows.js'
 import { W, H, furnish, candleDepth } from './room.js'
 
 function atmosphere(scene) {
-  const rain = new Float32Array(90 * 6),
-    dust = new Float32Array(85 * 3)
-  const drops = new THREE.BufferGeometry(),
-    motes = new THREE.BufferGeometry()
-  drops.setAttribute('position', new THREE.BufferAttribute(rain, 3))
+  const dust = new Float32Array(85 * 3)
+  const motes = new THREE.BufferGeometry()
   motes.setAttribute('position', new THREE.BufferAttribute(dust, 3))
-  const lines = new THREE.LineSegments(
-    drops,
-    new THREE.LineBasicMaterial({ color: 0xb0dafe, transparent: true, opacity: 0.26 }),
-  )
   const points = new THREE.Points(
     motes,
     new THREE.PointsMaterial({
@@ -23,16 +16,10 @@ function atmosphere(scene) {
       blending: THREE.AdditiveBlending,
     }),
   )
-  lines.frustumCulled = points.frustumCulled = false
-  scene.add(lines, points)
+  points.frustumCulled = false
+  scene.add(points)
   return (time, night) => {
     points.visible = !night
-    lines.material.opacity = night ? 0.07 : 0.25
-    for (let i = 0; i < rain.length / 6; i++) {
-      const y = (i * 117 + time * (220 + (i % 7) * 37)) % 284,
-        x = 38 + ((i * 43) % 230) - y * 0.07
-      rain.set([x, 706 - y, 6, x - 1, 695 - y, 6], i * 6)
-    }
     for (let i = 0; i < dust.length / 3; i++) {
       dust.set(
         [
@@ -43,7 +30,7 @@ function atmosphere(scene) {
         i * 3,
       )
     }
-    drops.attributes.position.needsUpdate = motes.attributes.position.needsUpdate = true
+    motes.attributes.position.needsUpdate = true
   }
 }
 
@@ -151,7 +138,7 @@ export async function start(canvas, state) {
     last = ms
     const t = reduced ? 0 : ms / 1000
     // In the lit room the two precomputed exposures are sufficient. Leave
-    // only transparent dust and rain on the canvas until candle mode starts.
+    // only transparent dust on the canvas until candle mode starts.
     room.visible = night
     if (night) illuminate(x, y, t, lamp, moved)
     move(t, night)
