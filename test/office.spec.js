@@ -94,9 +94,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
       const link = folder.getByRole('link', { name: library.name + ' — ' + title })
       await expect(link).toHaveAttribute('href', url)
       await expect(link).toHaveAttribute('target', '_blank')
-      expect(await link.evaluate((el) => getComputedStyle(el, ':before').backgroundImage)).toContain(
-        '/assets/clip.svg',
-      )
+      expect(await link.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none')
     }
   }
   await page.keyboard.press('Escape')

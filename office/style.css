@@ -1086,17 +1086,6 @@ button.object:hover svg {
   box-shadow: 2px 9px 12px #4d230956;
   color: #962c17;
 }
-.slip:before {
-  content: '';
-  position: absolute;
-  width: 28px;
-  height: 64px;
-  top: -16px;
-  left: 7%;
-  transform: rotate(11deg);
-  background: url(/assets/clip.svg) center/contain no-repeat;
-  filter: drop-shadow(2px 2px 1px #30130065);
-}
 .slip:after {
   content: '↗';
   position: absolute;
@@ -1159,12 +1148,6 @@ button.object:hover svg {
     align-items: center;
     justify-content: center;
     gap: 13px;
-  }
-  .slip:before {
-    width: 19px;
-    height: 44px;
-    top: -10px;
-    left: 5%;
   }
   .slip:after {
     top: 28%;

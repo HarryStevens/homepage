@@ -87,7 +87,6 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     'assets/lamp.webp',
     'assets/desk.webp',
     'assets/alocasia.webp',
-    'assets/clip.svg',
     'assets/julian.glb',
   ])
     assert.ok(existsSync('dist/' + file))
