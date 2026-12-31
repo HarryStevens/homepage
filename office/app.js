@@ -49,10 +49,6 @@ function point(x, y) {
   room.style.setProperty('--x', 100 * state.x + '%')
   room.style.setProperty('--y', 100 * state.y + '%')
   room.style.setProperty(
-    '--paper',
-    0.14 + 0.77 * Math.exp(-Math.hypot(state.x - 0.63, (state.y - 0.74) * 0.56) * 10),
-  )
-  room.style.setProperty(
     '--clock-light',
     0.16 + 0.78 * Math.exp(-Math.hypot(state.x - 0.406, (state.y - 0.449) * 0.56) * 11),
   )
@@ -108,11 +104,11 @@ sound.onclick = async () => {
   }
   try {
     await rain.play()
-    sound.querySelector('span').textContent = 'Rain'
+    sound.setAttribute('aria-label', 'Rain sounds')
   } catch (error) {
     if (error.name === 'AbortError') return
     sound.setAttribute('aria-pressed', 'false')
-    sound.querySelector('span').textContent = 'Rain unavailable'
+    sound.setAttribute('aria-label', 'Rain unavailable')
   }
 }
 

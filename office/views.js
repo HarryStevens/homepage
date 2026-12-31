@@ -106,7 +106,7 @@ export function showBlocks(root, { blocks }) {
     image.src = img
     cover.append(image)
     card.append(
-      element('div', 'serial', 'Nº ' + number(index) + ' / ' + blocks.length + '  ·  ' + date),
+      element('time', 'file-date', date),
       cover,
       element('h2', '', headline),
       element('span', 'open', 'Open block ↗'),

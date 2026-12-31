@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { bakeLighting } from './lighting.js'
 import { build } from 'esbuild'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -21,6 +22,7 @@ await Promise.all(
     return image.webp({ quality: 91 }).toFile('dist/assets/' + name + '.webp')
   }),
 )
+await bakeLighting()
 copy('office/assets/rain.mp3', 'assets/rain.mp3')
 copy('office/assets/rain.txt', 'assets/rain.txt')
 copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')

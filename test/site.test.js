@@ -57,6 +57,8 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     'app.js',
     'assets/old.webp',
     'assets/study.webp',
+    'assets/unlit.webp',
+    'assets/lamp.webp',
     'assets/desk.webp',
     'assets/rain.mp3',
     'assets/rain.txt',

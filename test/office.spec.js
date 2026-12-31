@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import sharp from 'sharp'
 const { articles, blocks, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
 test('desk zoom, links, cabinet browsing, laptop, archive and return controls', async ({ page }) => {
   const errors = []
@@ -15,12 +16,21 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
   await expect(objects).toHaveCount(6)
-  for (const object of await objects.all()) {
+  for (const object of await page.locator('a.object').all()) {
     await expect(object.locator('span')).toBeHidden()
     const outline = object.locator('svg')
     await expect(outline).toBeVisible()
     await expect(outline).toHaveCSS('filter', /drop-shadow/)
-    expect(await outline.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.5)
+    const opacity = await outline.evaluate((el) => Number(getComputedStyle(el).opacity))
+    expect(opacity).toBeGreaterThan(0)
+    expect(opacity).toBeLessThan(0.6)
+  }
+  await expect(page.locator('.lamp span, .switch span, .sound span')).toHaveCount(0)
+  for (const control of ['.lamp', '.switch']) {
+    const outline = page.locator(control + ' svg')
+    await expect(outline).toHaveCSS('opacity', '0')
+    await page.locator(control).hover()
+    await expect(outline).toHaveCSS('opacity', '1')
   }
   const frame = page.locator('.frame svg')
   const restingGlow = await frame.evaluate((el) => getComputedStyle(el).filter)
@@ -34,6 +44,20 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(label).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   const box = await label.boundingBox()
   expect(box.y + box.height).toBeLessThan((await page.locator('.frame').boundingBox()).y)
+  const room = await page.locator('#room').boundingBox()
+  const target = (x, y) =>
+    page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).closest('.object')?.getAttribute('href') ?? null,
+      [room.x + (room.width * x) / 1672, room.y + (room.height * y) / 941],
+    )
+  expect(await target(998, 748)).toBe('#articles')
+  expect(await target(1192, 753)).toBe('#articles')
+  expect(await target(948, 729)).toBeNull()
+  expect(await target(1025, 766)).toBeNull()
+  expect(await target(1274, 535)).toBe('#blocks')
+  expect(await target(1310, 768)).toBeNull()
+  await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
+  await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').click()
   await expect(page.locator('.clip')).toHaveCount(articles.length)
   await expect(page.locator('.clip').first()).toHaveAttribute('href', articles[0].url)
@@ -52,6 +76,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   for (let i = 0; i < 15; i++) {
     await page.locator('.tabs button').nth(i).click()
     await expect(page.locator('.file')).toHaveAttribute('href', blocks[i].url)
+    await expect(page.locator('.file time')).toHaveText(blocks[i].date)
+    await expect(page.locator('.file')).not.toContainText('Nº')
     await expect(page.locator('.file img')).toHaveAttribute('src', blocks[i].img)
     await expect(page.locator('.file canvas')).toHaveCount(0)
     await expect(page.locator('.file img')).toHaveJSProperty('naturalWidth', 960)
@@ -85,30 +111,45 @@ test('clock tracks local hours, minutes and seconds and crosses noon', async ({ 
   await context.close()
 })
 test('desk lamp can light the desk in both room modes', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.locator('#room')).toHaveClass(/lit/)
   const lamp = page.locator('.lamp')
+  const room = await page.locator('#room').boundingBox()
+  const leather = {
+    x: Math.round(room.x + (room.width * 395) / 1672),
+    y: Math.round(room.y + (room.height * 750) / 941),
+    width: 24,
+    height: 17,
+  }
+  const brightness = async () => {
+    const image = await page.screenshot({ clip: leather })
+    return (await sharp(image).stats()).channels[0].mean
+  }
+  const on = await brightness()
   await lamp.focus()
-  await expect(lamp.locator('span')).toHaveText('Lamp')
-  await expect(lamp.locator('span')).toBeVisible()
+  await expect(lamp).toHaveAccessibleName('Lamp')
+  await expect(lamp.locator('svg')).toHaveCSS('opacity', '1')
   await page.keyboard.press('Space')
   await expect(lamp).toHaveAttribute('aria-pressed', 'false')
-  await expect(page.locator('.lamp-falloff')).toHaveCSS('opacity', '1')
+  await expect.poll(brightness).toBeLessThan(on * 0.4)
   const lights = page.locator('.switch')
   await expect(lights).toHaveAttribute('aria-pressed', 'true')
   await lights.click()
   await expect(lights).toHaveAttribute('aria-pressed', 'false')
-  await expect(lights.locator('span')).toHaveText('Lights')
-  await expect(lamp.locator('span')).toHaveText('Lamp')
+  await expect(lights).toHaveAccessibleName('Lights')
+  await page.mouse.move(620, 210)
+  await expect.poll(brightness).toBeLessThan(on * 0.23)
   await lamp.click()
+  await page.mouse.move(620, 210)
   await expect(lamp).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.lamplight')).toHaveCSS('opacity', '1')
+  await expect.poll(brightness).toBeGreaterThan(on * 0.55)
   await expect(page.locator('#candle')).toBeVisible()
   await page.locator('.switch').click()
   await expect(lamp).toHaveAttribute('aria-pressed', 'false')
   await lamp.click()
-  await expect(page.locator('.lamp-falloff')).toHaveCSS('opacity', '0')
+  await expect.poll(brightness).toBeGreaterThan(on * 0.95)
 })
 test('the local rain recording loads on demand, loops, pauses and resumes', async ({ page }) => {
   const requests = []
@@ -133,20 +174,38 @@ test('the local rain recording loads on demand, loops, pauses and resumes', asyn
   await sound.click()
   await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(pausedAt)
 })
-test('moving candle changes the rendered WebGL scene and the switch restores it', async ({ page }) => {
-  await page.setViewportSize({ width: 950, height: 600 })
+test('the cabinet handle casts its shadow away from the candle', async ({ page }) => {
+  const failures = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') failures.push(msg.text())
+  })
+  await page.setViewportSize({ width: 1672, height: 941 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.locator('#room')).toHaveClass(/lit/)
   await page.locator('.switch').click()
   await expect(page.locator('#candle')).toBeVisible()
-  await page.mouse.move(280, 340)
-  const a = await page.locator('canvas').screenshot()
-  await page.mouse.move(650, 230)
-  const b = await page.locator('canvas').screenshot()
-  expect(a.equals(b)).toBe(false)
+  // Compare the metal on opposite sides of the top handle, away from
+  // both the visible candle cursor and the glowing edges of the cabinet.
+  const contrast = async () => {
+    const pixels = await page.screenshot({ clip: { x: 1370, y: 378, width: 90, height: 7 } })
+    const red = async (left) => {
+      const region = await sharp(pixels)
+        .extract({ left, top: 0, width: 6, height: 7 })
+        .extractChannel(0)
+        .raw()
+        .toBuffer()
+      return region.reduce((a, b) => a + b, 0) / region.length
+    }
+    return (await red(0)) / (await red(75))
+  }
+  await page.mouse.move(1304, 468)
+  await expect.poll(contrast).toBeGreaterThan(2)
+  await page.mouse.move(1518, 468)
+  await expect.poll(contrast).toBeLessThan(0.6)
   await page.locator('.switch').click()
   await expect(page.locator('#candle')).toBeHidden()
+  expect(failures).toEqual([])
 })
 test('phone navigation works without WebGL', async ({ browser }) => {
   const page = await browser.newPage({
@@ -161,6 +220,12 @@ test('phone navigation works without WebGL', async ({ browser }) => {
     }
   })
   await page.goto('http://127.0.0.1:3131/')
+  await page.touchscreen.tap(190, 700)
+  await expect(page.locator('#inside')).toBeHidden()
+  await page.locator('.desk').tap()
+  await expect(page.locator('.clip').first()).toBeVisible()
+  await page.locator('.back').tap()
+  await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.mobile .light').tap()
   await expect(page.locator('#candle')).toBeVisible()
   await page.locator('.mobile a[href="#blocks"]').tap()

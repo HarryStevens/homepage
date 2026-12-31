@@ -219,10 +219,10 @@ h1 {
 .sound {
   position: relative;
   color: var(--outline);
-  border-color: currentColor;
+  border-color: #ffdf9180;
   box-shadow:
-    0 0 8px #ffc55d85,
-    inset 0 0 5px #eab75766;
+    0 0 6px #ffc55d4a,
+    inset 0 0 5px #eab75735;
   padding: 0;
   width: 44px;
 }
@@ -265,34 +265,14 @@ h1 {
 .night .clock {
   filter: brightness(var(--clock-light, 0.15));
 }
-.lamp-falloff,
-.lamplight {
+.lamp-off #room:before {
+  /* Only the left half changes when the desk lamp is switched off. Keep
+     the overhead shadows on the cabinet until the wall lights go out. */
+  content: '';
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.lamp-falloff {
-  background:
-    radial-gradient(ellipse 7% 1.85% at 27% 51.7%, #100f0aed 55%, transparent 80%),
-    radial-gradient(ellipse 7% 7% at 27% 49%, #031414af, transparent 98%),
-    radial-gradient(ellipse 22% 22% at 25.6% 76%, #0a1623bb, #0718275e 58%, transparent),
-    radial-gradient(ellipse 17% 29% at 26% 55%, #071625b5, transparent);
-  mix-blend-mode: multiply;
-}
-.lamp-off:not(.night) .lamp-falloff {
-  opacity: 1;
-}
-.lamplight {
-  background: url('/assets/study.webp') center/100% 100%;
-  mask-image:
-    radial-gradient(ellipse 9% 8% at 26.5% 49%, black 59%, transparent 84%),
-    radial-gradient(ellipse 18% 16% at 25% 72%, #0007 40%, transparent),
-    radial-gradient(ellipse 10% 17% at 27% 58%, #0005 36%, transparent);
-}
-.night:not(.lamp-off) .lamplight {
-  opacity: 1;
+  inset: 0 50% 0 0;
+  z-index: -1;
+  background: url('/assets/unlit.webp') left / 200% 100%;
 }
 .object {
   position: absolute;
@@ -310,10 +290,10 @@ h1 {
   overflow: visible;
   stroke: currentColor;
   stroke-linejoin: round;
-  stroke-width: 1.85;
+  stroke-width: 1.55;
   fill: transparent;
-  opacity: 0.94;
-  filter: drop-shadow(0 0 2px #ffc966) drop-shadow(0 0 6px #ffb642d9);
+  opacity: 0.49;
+  filter: drop-shadow(0 0 2px #ffc966ae) drop-shadow(0 0 5px #ffb6428c);
   transition:
     opacity 0.2s,
     filter 0.25s;
@@ -321,8 +301,13 @@ h1 {
 .object svg > * {
   vector-effect: non-scaling-stroke;
 }
-.object .surface {
-  stroke: none;
+.desk,
+.cabinet {
+  /* Only the outlined silhouettes intercept clicks, including on touch screens. */
+  pointer-events: none;
+}
+.desk path,
+.cabinet path {
   pointer-events: fill;
 }
 .object.switch:before {
@@ -330,8 +315,7 @@ h1 {
   position: absolute;
   inset: -6px -10px;
 }
-.object span,
-.sound span {
+.object span {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + 9px);
@@ -356,15 +340,11 @@ h1 {
     visibility 0.15s;
   pointer-events: none;
 }
-.sound span {
-  top: calc(100% + 9px);
-  bottom: auto;
-  left: auto;
-  right: 0;
-  translate: 0 3px;
+.night a.object:not(:hover, :focus-visible) svg {
+  opacity: 0.34;
 }
-.night .object svg {
-  opacity: 0.74;
+button.object svg {
+  opacity: 0;
 }
 .object:is(:hover, :focus-visible) {
   color: var(--bright-outline);
@@ -373,11 +353,6 @@ h1 {
   opacity: 1;
   stroke-width: 2.5;
   filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 6px #ffb342) drop-shadow(0 0 13px #ffac31eb);
-}
-.sound:is(:hover, :focus-visible) span {
-  visibility: visible;
-  opacity: 1;
-  translate: 0;
 }
 .object:is(:hover, :focus-visible) span {
   visibility: visible;
@@ -499,14 +474,10 @@ h1 {
 .night #room * {
   cursor: none;
 }
-.night .lever {
+.night #room:not(.lit) .lever {
   opacity: 1;
   transform: scaleY(-1);
   filter: brightness(0.6);
-}
-.night .mini,
-.night .portrait {
-  filter: brightness(0.28) sepia(0.35);
 }
 .night #room:not(.lit):after {
   content: '';
@@ -561,7 +532,8 @@ h1 {
   background: radial-gradient(ellipse at bottom, #ffbb37, #fffed9 49%, #ffd142 88%);
   box-shadow:
     0 1px 8px #ffb52c,
-    0 -3px 24px 7px #ff981985;
+    0 -3px 24px 7px #ff981985,
+    0 -3px 70px 26px #ff942621;
   transform-origin: bottom;
   animation: burn 0.29s alternate infinite;
 }
@@ -862,7 +834,8 @@ h1 {
   transform-origin: center bottom;
   padding: 4% 6% 5%;
 }
-.file .serial {
+.file-date {
+  display: block;
   font:
     14px 'Courier New',
     monospace;
@@ -970,8 +943,9 @@ h1 {
     font-size: 17px;
   }
 }
-.night .mini {
-  filter: brightness(var(--paper, 0.18)) sepia(0.35);
+.night #room.lit .mini {
+  mix-blend-mode: multiply;
+  background: #fff;
 }
 .night .portrait {
   filter: brightness(0.72) sepia(0.48);
