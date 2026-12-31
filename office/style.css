@@ -211,15 +211,9 @@ h1 {
   box-shadow: 0 2px 12px #0c090430;
   transition: 0.2s;
 }
-.glass:hover,
-.glass[aria-expanded='true'] {
+.glass:hover {
   background: #31261a;
   border-color: var(--gold);
-}
-#menu i {
-  width: 17px;
-  height: 7px;
-  border-block: 1.5px solid currentColor;
 }
 .sound {
   padding: 0;
@@ -232,202 +226,135 @@ h1 {
 .sound svg {
   width: 20px;
 }
-#index {
-  pointer-events: auto;
-  background: var(--glass);
-  border: 1px solid #e7bd7966;
-  border-radius: 14px;
-  padding: 14px 24px 20px;
+/* The dial replaces the stationary hands within the original brass bezel. */
+.clock {
   position: absolute;
-  right: 3.45vw;
-  top: calc(100% - 12px);
-  width: min(310px, 92vw);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 14px 36px #0006;
-  max-height: 68dvh;
-  overflow: auto;
+  width: 3.83%;
+  height: 6.8%;
+  top: 41.5%;
+  left: 38.7%;
+  stroke: #2c160b;
+  transition: filter 0.3s;
 }
-#index > a,
-#index > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  font-size: 25px;
-  padding: 10px 0;
-  border-bottom: 1px solid #fff2;
+.dial {
+  stroke-width: 0.65;
 }
-#index a:hover,
-#index button:hover {
-  color: var(--gold);
+.dial text {
+  fill: #341909;
+  stroke: none;
+  font:
+    bold 8px Georgia,
+    serif;
+  text-anchor: middle;
 }
-#index small {
-  color: var(--gold);
-  font: 11px Karla;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.night .clock {
+  filter: brightness(var(--clock-light, 0.15));
 }
-#index footer {
-  font: 14px/1.45 Karla;
-  color: #d5c6ae;
-  padding-top: 16px;
+.lamp-falloff,
+.lamplight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
 }
-#index footer a {
-  text-decoration: underline;
+.lamp-falloff {
+  background:
+    radial-gradient(ellipse 7% 1.85% at 27% 51.7%, #100f0aed 55%, transparent 80%),
+    radial-gradient(ellipse 7% 7% at 27% 49%, #031414af, transparent 98%),
+    radial-gradient(ellipse 22% 22% at 25.6% 76%, #0a1623bb, #0718275e 58%, transparent),
+    radial-gradient(ellipse 17% 29% at 26% 55%, #071625b5, transparent);
+  mix-blend-mode: multiply;
+}
+.lamp-off:not(.night) .lamp-falloff {
+  opacity: 1;
+}
+.lamplight {
+  background: url('/assets/study.webp') center/100% 100%;
+  mask-image:
+    radial-gradient(ellipse 9% 8% at 26.5% 49%, black 59%, transparent 84%),
+    radial-gradient(ellipse 18% 16% at 25% 72%, #0007 40%, transparent),
+    radial-gradient(ellipse 10% 17% at 27% 58%, #0005 36%, transparent);
+}
+.night:not(.lamp-off) .lamplight {
+  opacity: 1;
 }
 .object {
   position: absolute;
   display: block;
+  color: var(--cream);
+  outline: none;
+}
+.object svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: #ffdb8c;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  fill: transparent;
+  opacity: 0.52;
+  filter: drop-shadow(0 0 3px #ffce73) drop-shadow(0 0 7px #ffb342cc);
+  transition:
+    opacity 0.2s,
+    filter 0.25s;
+}
+.object .surface {
+  stroke: none;
+  pointer-events: fill;
+}
+.object.switch:before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
 }
 .object span {
   position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 9px);
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  translate: -50% 3px;
+  font:
+    500 15px/1.15 Karla,
+    sans-serif;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  font: 600 clamp(18px, 1.48vw, 32px)/1 Study;
-  letter-spacing: 0.015em;
-  border-radius: 30px;
-  padding: 0.48em 0.9em 0.51em 0.62em;
-  border: 1px solid #ecc681a1;
-  background: #121511d9;
-  box-shadow: 0 3px 15px #09040085;
+  padding: 5px 10px;
+  color: #fff2dc;
+  background: #110f0adc;
+  box-shadow: 0 2px 8px #120e085e;
+  border-radius: 5px;
+  opacity: 0;
+  visibility: hidden;
   transition:
-    opacity 0.24s,
-    background 0.25s,
-    scale 0.25s;
-  transform-origin: left top;
+    opacity 0.15s,
+    translate 0.15s,
+    visibility 0.15s;
+  pointer-events: none;
 }
-.object span:before {
-  content: '';
-  width: 0.34em;
-  height: 0.34em;
-  border-radius: 100%;
-  margin: 0 0.25em;
-  background: #ffeda2;
-  outline: 1px solid #ffd274bf;
-  outline-offset: 0.19em;
-  box-shadow: 0 0 8px 2px #f5ab37b5;
+.night .object svg {
+  opacity: 0.23;
+}
+.night .switch svg {
+  opacity: 0.72;
+}
+.object:is(:hover, :focus-visible) svg {
+  opacity: 1;
+  stroke: #fff4c7;
+  filter: drop-shadow(0 0 3px #ffdf89) drop-shadow(0 0 10px #ffb342);
 }
 .object:is(:hover, :focus-visible) span {
-  background: #3e2917;
-  scale: 1.07;
-  border-color: #ffdb8c;
-}
-.desk {
-  left: 10%;
-  top: 67%;
-  height: 29%;
-  width: 68%;
-}
-.desk span {
-  left: 81%;
-  top: 53%;
-}
-.laptop {
-  left: 36.4%;
-  top: 51.6%;
-  width: 19.3%;
-  height: 27%;
-}
-.laptop span {
-  top: 38%;
-}
-.cabinet {
-  left: 78%;
-  top: 32%;
-  height: 64%;
-  width: 12.8%;
-}
-.cabinet span {
-  top: 40%;
-}
-.frame {
-  left: 63%;
-  top: 13.8%;
-  width: 10.1%;
-  height: 26%;
-}
-.frame span {
-  top: 96%;
-}
-.switch {
-  left: 69%;
-  top: 42%;
-  width: 5.5%;
-  height: 9%;
-  min-width: 40px;
-  min-height: 40px;
-}
-.switch span {
-  left: 50%;
-  top: 47%;
-  color: transparent;
-  font-size: 0;
-  padding: 0;
-  border: 1px solid #ffdc8eab;
-  box-shadow: 0 0 16px 2px #ffcc6d70;
-  background: transparent;
-  width: max(3.2cqw, 36px);
-  aspect-ratio: 1;
-  outline: 1px solid #ffe59950;
-  outline-offset: 4px;
-}
-.switch span:before {
-  display: none;
-}
-.switch:is(:hover, :focus-visible) span {
-  background: transparent;
-}
-.switch:is(:hover, :focus-visible):after {
-  content: attr(aria-label);
-  position: absolute;
-  right: 95%;
-  top: 50%;
-  translate: 0 -50%;
-  font-size: 19px;
-  white-space: nowrap;
-  background: var(--glass);
-  padding: 6px 14px;
-  border-radius: 20px;
-}
-.hint {
-  position: absolute;
-  bottom: 4%;
-  left: 50%;
+  visibility: visible;
+  opacity: 1;
   translate: -50% 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  white-space: nowrap;
-  pointer-events: none;
-  text-shadow:
-    0 1px 4px black,
-    0 1px 10px black;
-  font: italic 500 clamp(18px, 1.42vw, 29px) Study;
-  transition: opacity 0.5s;
 }
-.hint i {
-  height: 1px;
-  width: 48px;
-  background: linear-gradient(90deg, transparent, var(--gold));
-}
-.hint i:last-child {
-  rotate: 180deg;
-}
-.hint i:after {
-  content: '';
-  display: block;
-  width: 5px;
-  height: 5px;
-  margin: -2px 0 0 auto;
-  rotate: 45deg;
-  background: var(--gold);
+@media (min-aspect-ratio: 2/1) {
+  .frame span {
+    /* The top of the room is cropped on ultrawide displays. */
+    bottom: calc(100% + min(9px, 50dvh - min(21.04vw, 46.7dvh) - 32px));
+  }
 }
 .mobile,
 #candle {
@@ -437,7 +364,6 @@ h1 {
   pointer-events: none;
 }
 .away header,
-.away .hint,
 .away .object,
 .away .mobile {
   opacity: 0;
@@ -486,22 +412,15 @@ h1 {
     font: 600 clamp(17px, 4.7vw, 23px) Study;
   }
   .mobile > * {
-    padding: 10px 4px;
+    padding: 10px;
   }
   .mobile svg {
     color: var(--gold);
     width: 24px;
   }
-  .hint {
-    bottom: 90px;
-    font-size: 17px;
-  }
   header {
     background: linear-gradient(#02090acc, transparent);
     padding: 24px 5% 42px;
-  }
-  #index {
-    top: 84px;
   }
   h1 {
     font-size: clamp(32px, 9vw, 53px);
@@ -519,22 +438,12 @@ h1 {
     height: 39px;
     font-size: 14px;
   }
-  #menu {
-    padding: 0 12px;
-    gap: 7px;
-  }
   .sound {
     width: 39px;
   }
   .back {
     top: 12px;
     left: 12px;
-  }
-  .object span {
-    font-size: 20px;
-  }
-  .switch span {
-    font-size: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -560,20 +469,15 @@ h1 {
 .night .portrait {
   filter: brightness(0.28) sepia(0.35);
 }
-.night .object span {
-  opacity: 0.26;
-}
-.night .object:hover span,
-.night .switch span,
-.night .object:focus-visible span {
-  opacity: 1;
-}
 .night #room:not(.lit):after {
   content: '';
   pointer-events: none;
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at var(--x) var(--y), #ffa64438, #080911ce 19%, #030715ed 40%);
+}
+.night:not(.lamp-off) #room:not(.lit):after {
+  mask-image: radial-gradient(ellipse 23% 34% at 26% 62%, transparent 22%, black);
 }
 .night:not(.away) #candle {
   display: block;
@@ -933,10 +837,20 @@ h1 {
   line-height: 1;
   font-size: clamp(28px, 4vw, 42px);
 }
-.file canvas {
+.preview {
+  display: grid;
+  place-items: center;
   width: 100%;
-  display: block;
-  margin-top: 12px;
+  height: clamp(145px, 32vh, 280px);
+  margin-top: 16px;
+  font: italic 18px Study;
+  color: #624524;
+}
+.preview img {
+  height: inherit;
+  width: 100%;
+  min-width: 0;
+  object-fit: contain;
 }
 .file .open {
   font: 16px Karla;
@@ -1042,11 +956,6 @@ h1 {
   margin: 20vh auto;
   text-align: center;
   text-decoration: underline;
-}
-@media (max-aspect-ratio: 6/5) {
-  #office .object span.clipped {
-    opacity: 0;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .visible .clip {

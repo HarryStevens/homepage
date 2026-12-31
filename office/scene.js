@@ -291,11 +291,21 @@ export async function start(canvas, state) {
   flame.shadow.camera.near = 2
   flame.shadow.normalBias = 1.3
   flame.shadow.bias = -0.0006
+  // The banker's shade directs light down onto the blotter. Its shadow
+  // map is static, unlike the moving candle's.
+  const deskLight = new THREE.SpotLight(0xffdfa1, 330000, 620, 1.12, 0.73)
+  deskLight.position.set(451, H - 491, 430)
+  deskLight.target.position.set(452, H - 718, 307)
+  deskLight.castShadow = true
+  deskLight.shadow.autoUpdate = false
+  deskLight.shadow.normalBias = 1.4
+  deskLight.shadow.bias = -0.0004
   const move = atmosphere(scene)
-  scene.add(ambient, flame)
+  scene.add(ambient, flame, deskLight, deskLight.target)
   const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, 0, -1))
   let last = -Infinity,
     lastNight,
+    lastLamp,
     lastX,
     lastY,
     resized = true,
@@ -305,8 +315,8 @@ export async function start(canvas, state) {
   }).observe(canvas)
   renderer.setAnimationLoop((ms) => {
     if (!state.active || document.hidden) return
-    const { x, y, night, reduced } = state
-    const changed = x !== lastX || y !== lastY || night !== lastNight
+    const { x, y, night, lamp, reduced } = state
+    const changed = x !== lastX || y !== lastY || night !== lastNight || lamp !== lastLamp
     if (!changed && !resized && (reduced || ms - last < 50)) return
     if (resized) {
       const scale = Math.min(devicePixelRatio, W / canvas.clientWidth, 2)
@@ -315,6 +325,10 @@ export async function start(canvas, state) {
     }
     last = ms
     const t = reduced ? 0 : ms / 1000
+    if (lamp !== lastLamp || night !== lastNight) {
+      deskLight.visible = night && lamp
+      deskLight.shadow.needsUpdate = deskLight.visible
+    }
     if (night !== lastNight) {
       ambient.color.setHex(night ? 0x627cb7 : 0xffffff)
       ambient.intensity = night ? 0.42 : Math.PI
@@ -338,5 +352,6 @@ export async function start(canvas, state) {
     lastX = x
     lastY = y
     lastNight = night
+    lastLamp = lamp
   })
 }

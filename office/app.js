@@ -1,3 +1,4 @@
+import { startClock } from './clock.js'
 import { showArticles, showBlog, showBlocks } from './views.js'
 const $ = (selector) => document.querySelector(selector)
 const office = $('#office'),
@@ -10,14 +11,20 @@ const mobile = matchMedia('(max-aspect-ratio:6/5)')
 const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
-// Suppress clipped labels at the edges of a narrow, pannable viewport.
-const labelObserver = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) entry.target.classList.toggle('clipped', entry.intersectionRatio < 0.92)
-  },
-  { root: pan, threshold: 0.92 },
-)
-document.querySelectorAll('.object span').forEach((span) => labelObserver.observe(span))
+startClock($('.clock'))
+// Keep the outline, pointer target, tooltip and zoom anchored to the same
+// coordinates as the original painting, including when the room is panned.
+for (const shape of document.querySelectorAll('.object svg')) {
+  const object = shape.parentElement
+  if (object.matches('a')) object.setAttribute('aria-label', object.querySelector('span').textContent)
+  const { x, y, width, height } = shape.viewBox.baseVal
+  Object.assign(object.style, {
+    left: (x / 1672) * 100 + '%',
+    top: (y / 941) * 100 + '%',
+    width: (width / 1672) * 100 + '%',
+    height: (height / 941) * 100 + '%',
+  })
+}
 library.then((content) => {
   const first = content?.articles[0]
   if (!first?.img) return
@@ -28,15 +35,10 @@ library.then((content) => {
   $('.mini').append(line, photo, first.headline)
 })
 const lightSwitch = $('.switch')
-const state = { night: false, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
+const lamp = $('.lamp')
+const state = { night: false, lamp: true, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
 function layout() {
-  if (mobile.matches) {
-    pan.scrollLeft = room.offsetWidth * 0.461 - pan.clientWidth / 2
-    $('.hint span').textContent = 'Swipe to explore the office'
-  } else {
-    pan.scrollLeft = 0
-    $('.hint span').textContent = 'Click the objects to explore'
-  }
+  pan.scrollLeft = mobile.matches ? room.offsetWidth * 0.461 - pan.clientWidth / 2 : 0
 }
 layout()
 window.addEventListener('resize', layout)
@@ -50,6 +52,10 @@ function point(x, y) {
     '--paper',
     0.14 + 0.77 * Math.exp(-Math.hypot(state.x - 0.63, (state.y - 0.74) * 0.56) * 10),
   )
+  room.style.setProperty(
+    '--clock-light',
+    0.16 + 0.78 * Math.exp(-Math.hypot(state.x - 0.406, (state.y - 0.449) * 0.56) * 11),
+  )
   $('#candle').style.transform = 'translate(' + x + 'px,' + y + 'px)'
 }
 office.addEventListener('pointermove', (e) => {
@@ -61,31 +67,33 @@ office.addEventListener('pointerdown', (e) => {
 pan.addEventListener('scroll', () => {
   if (state.night) point(innerWidth / 2, innerHeight / 2)
 })
+// The wall switch starts candle mode with the desk lamp dark. The pull
+// chain can still light the desk without turning on the rest of the room.
+let daytimeLamp = true
+function updateLamp(on) {
+  state.lamp = on
+  office.classList.toggle('lamp-off', !state.lamp)
+  lamp.setAttribute('aria-pressed', state.lamp)
+  lamp.querySelector('span').textContent = state.lamp ? 'Turn lamp off' : 'Turn lamp on'
+}
+lamp.onclick = () => {
+  if (!state.night) daytimeLamp = !state.lamp
+  updateLamp(!state.lamp)
+}
 function lights(e) {
   state.night = !state.night
+  updateLamp(!state.night && daytimeLamp)
   point(e.detail ? e.clientX : innerWidth / 2, e.detail ? e.clientY : innerHeight / 2)
   office.classList.toggle('night', state.night)
   const text = state.night ? 'Turn lights on' : 'Turn lights off'
   lightSwitch.setAttribute('aria-pressed', state.night)
+  lightSwitch.querySelector('span').textContent = text
   for (const button of [lightSwitch, $('.mobile .light')]) button.setAttribute('aria-label', text)
-  $('#index .light').textContent = text
-  menu(false)
 }
 document.querySelectorAll('.switch,.light').forEach((b) => (b.onclick = lights))
-function menu(open) {
-  $('#index').hidden = !open
-  $('#menu').setAttribute('aria-expanded', open)
-}
-$('#menu').onclick = () => menu($('#index').hidden)
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#menu')) menu(false)
-})
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!$('#index').hidden) {
-      menu(false)
-      $('#menu').focus()
-    } else if (!inside.hidden) goHome()
+    if (!inside.hidden) goHome()
     else if (state.night) lights(e)
   }
 })
@@ -132,7 +140,7 @@ office.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]')
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
   e.preventDefault()
-  previous = a.closest('#index') ? $('#menu') : a
+  previous = a
   history.pushState({ fromOffice: true }, '', a.hash)
   navigate()
 })
@@ -160,14 +168,14 @@ async function navigate() {
     return
   }
   const [render, selector] = route
-  const target = $(selector + ' span')
+  const target = $(selector)
   room.style.transformOrigin =
-    target.parentElement.offsetLeft +
     target.offsetLeft +
+    target.offsetWidth / 2 +
     'px ' +
-    (target.parentElement.offsetTop + target.offsetTop) +
+    (target.offsetTop + target.offsetHeight / 2) +
     'px'
-  document.title = target.textContent + ' — Harry Stevens'
+  document.title = target.querySelector('span').textContent + ' — Harry Stevens'
   inside.hidden = false
   inside.inert = false
   view.className = key

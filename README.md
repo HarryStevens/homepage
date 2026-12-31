@@ -13,9 +13,10 @@ npm run dev
 
 Visit `http://localhost:3000/`. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
-- Click the desk, laptop, file cabinet, small gilded picture or light switch. The menu also reaches each one. On a phone, swipe the room or use the bottom shortcuts.
-- In the cabinet, use the tabs, arrow keys, wheel, slider or swipe. Follow a file to open its original experiment. The animated card covers are illustrations.
-- Escape closes the menu, returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
+- The glowing edges mark the clippings, laptop, cabinet, old site, desk lamp and wall switch. Hover or focus with Tab to see their labels. On a phone, swipe the room or use the bottom shortcuts.
+- The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights starts candle mode with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
+- In the cabinet, use the tabs, arrow keys, wheel, slider or swipe. Follow a file to open its original experiment. Each card requests its original thumbnail from GitHub Gist. The link still works when the image host is unreachable.
+- Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
 - Three.js projects the painted room onto a fixed-view scene with depth geometry, shadow casting, rain and dust. WebGL2 enables the candle’s moving point light and shadows. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and particles.
 
 ## Write a post
@@ -55,7 +56,7 @@ Actions deploys the tested artifact only after checking the current head of `mai
 
 - The desk uses visible records from `data/published.json` and local `img/` files. GIFs remain animated. Articles without artwork use a type-only clipping. The first visible item provides the miniature on the desk.
 - `data/blog.json` holds legacy entries. The two existing HTML posts keep their original paths. New posts are generated into `/blog/<slug>/`.
-- `data/selection.json` lists the cabinet’s 15 IDs in order. Both views filter the full local catalog before publishing. `office/covers.js` contains matching drawings in the same order.
+- `data/selection.json` lists the cabinet’s 15 IDs in order. Both views filter the full local catalog before publishing. Each selected item in `data/blocks.json` includes a revision-specific `thumbnail.png` URL.
 - `classic/index.html` preserves the earlier site’s layout. Its lists are rendered at build time. The framed screenshot in `office/assets/old.png` is a local capture. Some original embedded media still depends on third-party hosts.
 - Run `npm test` to build and check content, post safety, GitHub request construction and deployment. The local SFTP integration check runs where the OpenSSH server executable is installed.
 - Run `npm run test:browser` after a build for desktop, phone and lighting checks. Set CHROME_PATH to a local Chromium or Chrome executable if auto-detection fails, or install the matching browser with `npx playwright install chromium`. The tests start their own static server on port 3131.

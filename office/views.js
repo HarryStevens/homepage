@@ -1,5 +1,3 @@
-import { drawCover } from './covers.js'
-
 function element(tag, cls, text) {
   const node = document.createElement(tag)
   if (cls) node.className = cls
@@ -83,8 +81,7 @@ export function showBlocks(root, { blocks }) {
   const [prev, next] = root.querySelectorAll('.rail button')
   const range = root.querySelector('input')
   const number = (i) => String(i + 1).padStart(2, '0')
-  let index = 0,
-    stop
+  let index = 0
   blocks.forEach(({ headline }, i) => {
     const tab = element('button', '', number(i))
     tab.title = headline
@@ -93,15 +90,21 @@ export function showBlocks(root, { blocks }) {
     tabs.append(tab)
   })
   function select(value) {
-    stop?.()
     const direction = value - index
     index = (value + blocks.length) % blocks.length
-    const { headline, url, date } = blocks[index]
+    const { headline, url, date, img } = blocks[index]
     const card = link(url, 'file')
     card.setAttribute('aria-label', 'Open ' + headline + ' in a new tab')
-    const cover = element('canvas')
-    cover.width = 800
-    cover.height = 360
+    const cover = element('div', 'preview')
+    const image = new Image()
+    image.alt = headline + ' preview'
+    image.referrerPolicy = 'no-referrer'
+    image.onerror = () => {
+      image.hidden = true
+      cover.append('Preview unavailable')
+    }
+    image.src = img
+    cover.append(image)
     card.append(
       element('div', 'serial', 'Nº ' + number(index) + ' / ' + blocks.length + '  ·  ' + date),
       cover,
@@ -117,7 +120,6 @@ export function showBlocks(root, { blocks }) {
         ],
         { duration: 265, easing: 'ease-out' },
       )
-    stop = drawCover(cover, index)
     range.value = index + 1
     Array.from(tabs.children).forEach((tab, i) => tab.setAttribute('aria-pressed', i === index))
   }
@@ -158,7 +160,6 @@ export function showBlocks(root, { blocks }) {
   }
   select(0)
   return () => {
-    stop()
     document.removeEventListener('keydown', key)
   }
 }

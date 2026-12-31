@@ -22,12 +22,79 @@
           <img class="portrait" alt="" src="/assets/old.webp" />
           <div class="mini" aria-hidden="true"></div>
           <div class="lever"></div>
-          <a class="object desk" href="#articles"><span>Articles</span></a>
-          <a class="object laptop" href="#blog"><span>Blog</span></a>
-          <a class="object cabinet" href="#blocks"><span>Blocks</span></a>
-          <a class="object frame" href="/classic/"><span>Old site</span></a>
+          <div class="lamp-falloff" aria-hidden="true"></div>
+          <div class="lamplight" aria-hidden="true"></div>
+          <svg
+            class="clock"
+            role="img"
+            aria-label="Local time"
+            viewBox="-32 -32 64 64"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <radialGradient id="ivory" cx=".45" cy=".57" r=".58">
+                <stop stop-color="#f9d698" />
+                <stop offset=".7" stop-color="#edc280" />
+                <stop offset=".89" stop-color="#ca9457" />
+                <stop offset="1" stop-color="#60371d" />
+              </radialGradient>
+            </defs>
+            <circle r="31.6" fill="url(#ivory)" stroke="#643a1e" stroke-width=".7" />
+            <g class="dial"></g>
+            <path class="hour" d="M0 4V-14" stroke-width="2.55" />
+            <path class="minute" d="M0 4V-23" stroke-width="1.75" />
+            <path class="second" d="M0 6V-26" stroke="#8d2918" stroke-width=".95" />
+            <circle r="2.6" fill="#321609" stroke="none" />
+            <circle r="1" fill="#d79a52" stroke="none" />
+          </svg>
+          <a class="object desk" href="#articles">
+            <svg viewBox="932 638 303 150" preserveAspectRatio="none" aria-hidden="true">
+              <path class="surface" d="M0 816L213 637H1189L1380 816V840H1344V941H43V832Z" />
+              <path
+                d="M933 666L940 662L939 658L1094 640L1118 669L1128 658L1233 679L1208 788L1092 766L1095 753L1071 755L976 739Z"
+              />
+            </svg>
+            <span>Articles</span>
+          </a>
+          <a class="object laptop" href="#blog">
+            <svg viewBox="604 484 332 254" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M632 660L637 496Q637 486 647 486L893 485Q903 485 904 496L909 660L935 727Q936 737 924 737H616Q604 737 605 727Z"
+              />
+            </svg>
+            <span>Blog</span>
+          </a>
+          <a class="object cabinet" href="#blocks">
+            <svg viewBox="1304 300 218 616" preserveAspectRatio="none" aria-hidden="true">
+              <path class="surface" d="M1264 322L1304 300V750L1264 712Z" />
+              <path
+                d="M1305 300H1508L1515 363L1500 397L1518 437L1514 485L1521 916H1349V834Q1406 829 1362 792L1305 745Z"
+              />
+            </svg>
+            <span>Blocks</span>
+          </a>
+          <a class="object frame" href="/classic/">
+            <svg viewBox="1054 119 169 262" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M1055 139H1110Q1126 125 1130 132Q1139 107 1148 132Q1154 126 1168 139H1222V375H1151L1139 381L1127 375H1055Z"
+              />
+            </svg>
+            <span>Old site</span>
+          </a>
+          <button class="object lamp" aria-label="Desk lamp" aria-pressed="true">
+            <svg viewBox="336 389 200 276" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M340 456L346 454Q353 440 368 439Q377 414 404 401Q403 391 415 390Q435 393 421 407L408 406Q384 418 375 437Q385 415 417 415L477 417Q516 418 527 461L534 486Q527 495 413 496V508Q426 516 411 535V602Q416 610 423 616L426 627Q456 630 452 647Q440 665 391 664L392 629Q379 623 385 611L393 601V535Q377 524 390 511Q350 507 343 471L337 468Z"
+              />
+              <path d="M465 495V554a5 5 0 1 0 .1 0" />
+            </svg>
+            <span>Turn lamp off</span>
+          </button>
           <button class="object switch" aria-label="Turn lights off" aria-pressed="false">
-            <span>Lights off</span>
+            <svg viewBox="1180 407 36 62" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="1180" y="407" width="36" height="62" rx="2" />
+            </svg>
+            <span>Turn lights off</span>
           </button>
         </div>
       </div>
@@ -44,29 +111,23 @@
               <path class="wave" d="M16 9Q19 12 16 15M19 6Q25 12 19 18" />
             </svg>
           </button>
-          <button id="menu" class="glass" aria-controls="index" aria-expanded="false">
-            <i></i>Menu
-          </button>
         </div>
-        <nav id="index" hidden>
-          <a href="#articles">Articles <small>Desk</small></a>
-          <a href="#blog">Blog <small>Laptop</small></a>
-          <a href="#blocks">Blocks <small>Cabinet</small></a>
-          <a href="/classic/">Old site <small>Frame</small></a>
-          <button class="light">Turn lights off</button>
-          <footer>
-            Harry Stevens<br />Graphics journalist at
-            <a href="https://www.nytimes.com/by/harry-stevens" target="_blank" rel="noopener"
-              >The New York Times</a
-            >
-            · <a href="https://github.com/HarryStevens" target="_blank" rel="noopener">GitHub</a>
-          </footer>
-        </nav>
       </header>
-      <div class="hint"><i></i><span>Click the objects to explore</span><i></i></div>
-      <nav class="mobile">
-        <a href="#articles">Articles</a><a href="#blog">Blog</a><a href="#blocks">Blocks</a
-        ><a href="/classic/">Old site</a>
+      <nav class="mobile" aria-label="Office shortcuts">
+        <a href="#articles" aria-label="Articles"
+          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M8 7H16 M8 11H16 M8 15H12" /></svg
+        ></a>
+        <a href="#blog" aria-label="Blog"
+          ><svg viewBox="0 0 24 24"><path d="M4 5H20V16H4Z M4 16L2 19H22L20 16" /></svg
+        ></a>
+        <a href="#blocks" aria-label="Blocks"
+          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M4 12H20 M10 7H14 M10 16H14" /></svg
+        ></a>
+        <a href="/classic/" aria-label="Old site"
+          ><svg viewBox="0 0 24 24">
+            <path d="M3 4H21V20H3Z M3 16L10 9L16 15L18 13L21 16" />
+            <circle cx="16" cy="9" r="1" /></svg
+        ></a>
         <button class="light" aria-label="Turn lights off">
           <svg viewBox="0 0 24 24">
             <path d="M9 18C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 18ZM10 21H14" />

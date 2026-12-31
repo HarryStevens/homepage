@@ -24,7 +24,18 @@ test('static build exposes only the selected blocks in both views', () => {
     library.blocks.map((b) => b.url),
     ids.map((id) => 'https://blocks.roadtolarissa.com/HarryStevens/' + id),
   )
+  const source = JSON.parse(read('data/blocks.json'))
   const old = read('dist/classic/index.html')
+  for (const [i, block] of library.blocks.entries()) {
+    const original = source.find((b) => b.url === block.url)
+    assert.equal(block.img, original.img)
+    const preview = new URL(block.img)
+    assert.equal(preview.origin, 'https://gist.github.com')
+    const [, author, id, raw, revision, file] = preview.pathname.split('/')
+    assert.deepEqual([author, id, raw, file], ['HarryStevens', ids[i], 'raw', 'thumbnail.png'])
+    assert.match(revision, /^[a-f0-9]{40}$/)
+    assert.ok(old.includes(block.img))
+  }
   assert.equal(old.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, 15)
   assert.ok(old.includes('← Office'))
   for (const path of ['data/blocks.json', 'writer', 'posts', '.drafts', 'tools', '.git', '.github'])
