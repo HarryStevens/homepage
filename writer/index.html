@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Writing desk · Harry Stevens</title>
+    <link rel="stylesheet" href="/quill.css" />
+    <link rel="stylesheet" href="/editor.css" />
+    <script defer src="/quill.js"></script>
+    <script defer src="/editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Writing desk</h1>
+      <select id="library" aria-label="Open document"></select>
+      <button id="new">+ New</button>
+      <button id="preview">Preview</button>
+      <button id="review">Create pull request…</button>
+    </header>
+    <main>
+      <div class="status">
+        <output id="status" aria-live="polite"></output><button id="export">Save to repository</button>
+      </div>
+      <div class="paper">
+        <input id="title" placeholder="Untitled post" aria-label="Title" maxlength="250" />
+        <div class="meta">
+          <label
+            >/blog/<input
+              aria-label="URL slug"
+              id="slug"
+              maxlength="96"
+              placeholder="post-url"
+            />/</label
+          >
+          <input aria-label="Date" type="date" id="date" />
+        </div>
+        <div id="editor"></div>
+      </div>
+      <footer>
+        Drafts stay on this computer. Saving to the repository writes a local file. A pull request sends
+        only this post to GitHub.
+      </footer>
+    </main>
+    <dialog>
+      <form method="dialog"><button>Close preview</button></form>
+      <iframe title="Preview" sandbox></iframe>
+    </dialog>
+  </body>
+</html>
