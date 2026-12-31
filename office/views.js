@@ -62,104 +62,72 @@ export function showBlog(root, { blog }) {
   root.append(browser)
 }
 
-export function showBlocks(root, { blocks }) {
-  root.innerHTML = `<section class="drawer">
-    <h1>Blocks</h1>
-    <div class="box">
-      <div class="tabs"></div>
-      <div class="deck" aria-live="polite"></div>
-      <div class="rail">
-        <button aria-label="Previous block">←</button>
-        <input aria-label="Browse blocks" type="range" min="1" value="1" max="${blocks.length}">
-        <button aria-label="Next block">→</button>
-      </div>
-    </div>
-    <p class="directions">Flip through the files &nbsp; · &nbsp; Open a card to see the block</p>
-  </section>`
-  const deck = root.querySelector('.deck')
-  const tabs = root.querySelector('.tabs')
-  const [prev, next] = root.querySelectorAll('.rail button')
-  const range = root.querySelector('input')
-  const number = (i) => String(i + 1).padStart(2, '0')
-  let index = 0
-  blocks.forEach(({ headline }, i) => {
-    const tab = element('button', '', number(i))
-    tab.title = headline
-    tab.setAttribute('aria-label', headline)
-    tab.onclick = () => select(i)
-    tabs.append(tab)
-  })
-  function select(value) {
-    const direction = value - index
-    index = (value + blocks.length) % blocks.length
-    const { headline, url, date, img } = blocks[index]
-    const card = link(url, 'file')
-    card.setAttribute('aria-label', 'Open ' + headline + ' in a new tab')
-    const cover = element('div', 'preview')
-    const image = new Image()
-    image.alt = headline + ' preview'
-    image.referrerPolicy = 'no-referrer'
-    image.onerror = () => {
-      image.hidden = true
-      cover.append('Preview unavailable')
-    }
-    image.src = img
-    cover.append(image)
-    card.append(
-      element('time', 'file-date', date),
-      cover,
-      element('h2', '', headline),
-      element('span', 'open', 'Open block ↗'),
-    )
-    deck.replaceChildren(card)
-    if (direction && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-      card.animate(
-        [
-          { transform: 'rotateX(' + Math.sign(direction) * -45 + 'deg)', opacity: 0.4 },
-          { transform: 'rotateX(0deg)', opacity: 1 },
-        ],
-        { duration: 265, easing: 'ease-out' },
+// A card file viewed from slightly above. Each folder is a single section,
+// so keyboard and screen reader order follow the physical order of the tabs.
+export function showLibraries(root, { libraries }) {
+  const drawer = element('section', 'drawer')
+  const cabinet = element('div', 'files')
+  drawer.append(element('h1', '', 'Open-source libraries'), cabinet)
+  root.append(drawer)
+  const folders = libraries.map(({ name, summary, links }, i) => {
+    const folder = element('section', 'folder')
+    const button = element('button', 'filetab')
+    button.append(element('span', '', name))
+    button.id = 'library-' + i
+    const contents = element('div', 'contents')
+    contents.id = 'papers-' + i
+    button.setAttribute('aria-controls', contents.id)
+    contents.setAttribute('role', 'region')
+    contents.setAttribute('aria-labelledby', button.id)
+    const slips = element('div', 'slips')
+    for (const [title, url] of Object.entries(links)) {
+      const slip = link(url, 'slip')
+      slip.setAttribute('aria-label', name + ' — ' + title + ' (opens in a new tab)')
+      const icon = element(
+        'i',
+        'ink',
+        { npm: '\uf1b2', GitHub: '\uf09b', Introduction: '\uf040', Website: '\uf14e' }[title],
       )
-    range.value = index + 1
-    Array.from(tabs.children).forEach((tab, i) => tab.setAttribute('aria-pressed', i === index))
-  }
-  prev.onclick = () => select(index - 1)
-  next.onclick = () => select(index + 1)
-  range.oninput = () => select(Number(range.value) - 1)
-  const key = (e) => {
-    if (e.target === range) return
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault()
-      select(index + 1)
+      icon.setAttribute('aria-hidden', 'true')
+      slip.append(icon, element('strong', '', title))
+      slips.append(slip)
     }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      select(index - 1)
-    }
+    contents.append(element('p', '', summary), slips)
+    folder.style.setProperty('--index', i)
+    folder.append(button, contents)
+    cabinet.append(folder)
+    button.onclick = () => select(i)
+    return { button, contents }
+  })
+  let active = 0
+  function select(index, focus = false) {
+    active = (index + folders.length) % folders.length
+    folders.forEach(({ button, contents }, i) => {
+      button.setAttribute('aria-expanded', i === active)
+      contents.hidden = i !== active
+    })
+    if (focus) folders[active].button.focus()
+    if (document.activeElement === folders[active].button)
+      folders[active].button.scrollIntoView({ block: 'nearest' })
   }
-  document.addEventListener('keydown', key)
-  let x, y
-  deck.ontouchstart = (e) => {
-    x = e.touches[0].clientX
-    y = e.touches[0].clientY
+  function keys(event) {
+    const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+    if (!delta || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    select(active + delta, true)
   }
-  deck.ontouchend = (e) => {
-    const dx = x - e.changedTouches[0].clientX
-    if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(y - e.changedTouches[0].clientY)) {
-      e.preventDefault()
-      select(index + Math.sign(dx))
-    }
+  document.addEventListener('keydown', keys)
+  let start
+  cabinet.ontouchstart = (e) => {
+    start = e.touches[0]
   }
-  let latest = 0
-  deck.onwheel = (e) => {
-    const now = performance.now()
-    if (now - latest > 235 && Math.abs(e.deltaY) > 8 && root.scrollHeight <= root.clientHeight) {
-      select(index + Math.sign(e.deltaY))
-      latest = now
+  cabinet.ontouchend = (e) => {
+    const dx = start.clientX - e.changedTouches[0].clientX
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(start.clientY - e.changedTouches[0].clientY)) {
+      if (e.cancelable) e.preventDefault()
+      select(active + Math.sign(dx))
     }
   }
   select(0)
-  return () => {
-    document.removeEventListener('keydown', key)
-  }
+  return () => document.removeEventListener('keydown', keys)
 }

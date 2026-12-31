@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 64" fill="none">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#776744"/><stop offset=".12" stop-color="#d3c9ad"/>
+      <stop offset=".3" stop-color="#736454"/><stop offset=".47" stop-color="#f6f7ed"/>
+      <stop offset=".68" stop-color="#94866e"/><stop offset=".84" stop-color="#f8e7c5"/>
+      <stop offset="1" stop-color="#81765d"/>
+    </linearGradient>
+    <path id="wire" d="M3 17V14a11 11 0 0 1 22 0v37a8.5 8.5 0 0 1-17 0V18a5.6 5.6 0 0 1 11.2 0v26"/>
+  </defs>
+  <g stroke-linecap="round">
+    <use href="#wire" stroke="#443324" stroke-width="3.6"/>
+    <use href="#wire" stroke="url(#steel)" stroke-width="2.6"/>
+    <use href="#wire" stroke="#fffde1" stroke-width=".65" transform="translate(-.3 -.55)"/>
+  </g>
+</svg>

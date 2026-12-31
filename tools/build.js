@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { pictures } from '../office/gallery.js'
 import { bakeLighting } from './lighting.js'
 import { build } from 'esbuild'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
@@ -23,7 +24,8 @@ await Promise.all(
   }),
 )
 await bakeLighting()
-copy('office/assets/alocasia.webp', 'assets/alocasia.webp')
+for (const file of ['clip.svg', 'julian.glb', 'alocasia.webp', 'julian.webp'])
+  copy('office/assets/' + file, 'assets/' + file)
 copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')
 copy('node_modules/font-awesome/fonts', 'classic/fonts')
 copy('node_modules/jquery/dist/jquery.min.js', 'classic/jquery.js')
@@ -137,8 +139,19 @@ for (const file of existsSync('posts') ? readdirSync('posts').filter((f) => f.en
   })
 }
 posts.sort((a, b) => b.date.localeCompare(a.date))
-emit('library.json', JSON.stringify({ articles, blocks, blog: [...posts, ...links] }))
-copy('index.html')
+const libraries = json('data/libraries.json')
+emit('library.json', JSON.stringify({ articles, libraries, blog: [...posts, ...links] }))
+const frames = pictures
+  .map(({ id, rect }) => {
+    const { headline, url } = classicBlocks.find((block) => block.url.endsWith('/' + id))
+    const [x, y, width, height] = rect
+    return `<a class="object discovery picture" href="${escape(url)}" aria-label="${escape(headline)}" target="_blank" rel="noopener">
+    <svg viewBox="${rect.join(' ')}" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="1"/>
+    </svg></a>`
+  })
+  .join('\n')
+emit('index.html', read('index.html').replace('<!--gallery-->', frames))
 copy('office/style.css', 'style.css')
 await build({
   entryPoints: ['office/app.js'],
@@ -150,7 +163,7 @@ await build({
   target: 'es2020',
 })
 console.log(
-  `Built ${articles.length} articles, ${blocks.length} cabinet blocks, ${classicBlocks.length} archived blocks, ${links.length + posts.length} blog entries`,
+  `Built ${articles.length} articles, ${libraries.length} libraries, ${classicBlocks.length} archived blocks, ${links.length + posts.length} blog entries`,
 )
 emit(
   'blog/index.html',

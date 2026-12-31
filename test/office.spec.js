@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
-const { articles, blocks, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
+const { articles, libraries, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
 test('desk zoom, links, cabinet browsing, laptop, archive and return controls', async ({ page }) => {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
@@ -15,7 +15,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
-  await expect(objects).toHaveCount(9)
+  await expect(objects).toHaveCount(18)
   await expect(page).toHaveTitle('Harry Stevens')
   for (const object of await page.locator('a.object:not(.discovery)').all()) {
     await expect(object.locator('span')).toBeHidden()
@@ -27,7 +27,12 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     expect(opacity).toBeLessThan(0.6)
   }
   await expect(page.locator('.lamp span, .switch span, .discovery span, .sound, audio')).toHaveCount(0)
-  for (const control of ['.lamp', '.switch', '.window', '.plant', '.timepiece']) {
+  for (const control of ['.lamp', '.switch']) {
+    await page.locator(control).hover()
+    await expect(page.locator(control)).toHaveCSS('border-width', '0px')
+    await expect(page.locator(control + ' svg')).toHaveCount(0)
+  }
+  for (const control of ['.window', '.plant', '.timepiece', '.julian', '.globe', '.bookshelf']) {
     const outline = page.locator(control + ' svg')
     await expect(outline).toHaveCSS('opacity', '0')
     await page.locator(control).hover()
@@ -55,7 +60,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   expect(await target(1192, 753)).toBe('#articles')
   expect(await target(948, 729)).toBeNull()
   expect(await target(1025, 766)).toBeNull()
-  expect(await target(1274, 535)).toBe('#blocks')
+  expect(await target(1274, 535)).toBe('#libraries')
   expect(await target(1310, 768)).toBeNull()
   await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
   await expect(page.locator('#inside')).toBeHidden()
@@ -69,20 +74,25 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.locator('.back').click()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.cabinet').click()
-  await expect(page.locator('.tabs button')).toHaveCount(15)
-  await page.getByLabel('Previous block').click()
-  await expect(page.locator('.file')).toHaveAttribute('href', blocks.at(-1).url)
+  await expect(page.locator('.folder')).toHaveCount(5)
+  await expect(page.locator('.filetab')).toHaveText(libraries.map((l) => l.name))
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator('.filetab').last()).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('ArrowRight')
-  await expect(page.locator('.file')).toHaveAttribute('href', blocks[0].url)
-  for (let i = 0; i < 15; i++) {
-    await page.locator('.tabs button').nth(i).click()
-    await expect(page.locator('.file')).toHaveAttribute('href', blocks[i].url)
-    await expect(page.locator('.file time')).toHaveText(blocks[i].date)
-    await expect(page.locator('.file')).not.toContainText('Nº')
-    await expect(page.locator('.file img')).toHaveAttribute('src', blocks[i].img)
-    await expect(page.locator('.file canvas')).toHaveCount(0)
-    await expect(page.locator('.file img')).toHaveJSProperty('naturalWidth', 960)
-    await expect(page.locator('.file img')).toBeVisible()
+  await expect(page.locator('.filetab').first()).toHaveAttribute('aria-expanded', 'true')
+  for (const [index, library] of libraries.entries()) {
+    const folder = page.locator('.folder').nth(index)
+    await folder.locator('button').click()
+    await expect(page.locator('.contents:visible')).toHaveCount(1)
+    await expect(folder.locator('.contents')).toBeVisible()
+    for (const [title, url] of Object.entries(library.links)) {
+      const link = folder.getByRole('link', { name: library.name + ' — ' + title })
+      await expect(link).toHaveAttribute('href', url)
+      await expect(link).toHaveAttribute('target', '_blank')
+      expect(await link.evaluate((el) => getComputedStyle(el, ':before').backgroundImage)).toContain(
+        '/assets/clip.svg',
+      )
+    }
   }
   await page.keyboard.press('Escape')
   await expect(page.locator('#inside')).toBeHidden()
@@ -96,12 +106,22 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#blocks .article')).toHaveCount(catalog.length)
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 750 })
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    const bar = page.locator('nav')
+    await expect(bar).toHaveCSS('box-shadow', 'none')
     const close = await page.locator('.return').boundingBox()
     const cross = await page.locator('.return svg').boundingBox()
     expect(cross.width).toBeCloseTo(cross.height, 1)
     expect(close.width).toBeCloseTo(close.height, 1)
+    expect(close.x).toBeLessThanOrEqual(16)
+    expect(close.y).toBeLessThanOrEqual(16)
+    expect((await bar.boundingBox()).y).toBeGreaterThan(close.y + close.height)
+    await page.evaluate(() => window.scrollTo({ top: 540, behavior: 'instant' }))
+    await expect(bar).not.toHaveCSS('box-shadow', 'none')
+    expect(await page.locator('.return').boundingBox()).toEqual(close)
     for (const tab of await page.locator('.nav-link-cat a').all()) {
       const box = await tab.boundingBox()
+      expect(box.x).toBeGreaterThan(close.x + close.width)
       expect(box.y).toBeCloseTo(close.y, 1)
       expect(box.height).toBeCloseTo(close.height, 1)
     }
@@ -152,7 +172,7 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   const on = await brightness()
   await lamp.focus()
   await expect(lamp).toHaveAccessibleName('Lamp')
-  await expect(lamp.locator('svg')).toHaveCSS('opacity', '1')
+  await expect(lamp.locator('svg')).toHaveCount(0)
   await page.keyboard.press('Space')
   await expect(lamp).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(brightness).toBeLessThan(on * 0.4)
@@ -167,7 +187,7 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await page.mouse.move(620, 210)
   await expect(lamp).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(brightness).toBeGreaterThan(on * 0.55)
-  await expect(page.locator('#candle')).toBeVisible()
+  await expect(page.locator('#orb')).toBeVisible()
   await page.locator('.switch').click()
   await expect(lamp).toHaveAttribute('aria-pressed', 'false')
   await lamp.click()
@@ -194,8 +214,17 @@ test('steam and snow move, respect reduced motion, and the decorative links open
   const base = 'https://blocks.roadtolarissa.com/HarryStevens/'
   const links = [
     [242, 295, base + '9b1b42718358717b3aa70a483f9f8263'],
-    [678, 421, base + 'raw/32966d31139ae61534d8d267e74f19f6/index.html'],
-    [112, 508, base + 'raw/4efcfa44173b35ca984d7649a5d16be3/index.html'],
+    [678, 421, base + '32966d31139ae61534d8d267e74f19f6'],
+    [112, 508, base + '4efcfa44173b35ca984d7649a5d16be3'],
+    [1363, 189, base + '57c0fd41825c1cd1f79b6d07b6a32223'],
+    [256, 560, base + 'a15fac8f9954e94fa32d243c596ab9a7'],
+    [1615, 510, 'https://www.goodreads.com/user/show/170988382-harry-stevens'],
+    [488, 169, base + '14346a5a472066401c6b6e7ab7a9f89b'],
+    [507, 331, base + '838d1b9962ea424c63188321014bcad2'],
+    [690, 173, base + '205a29adfb3c0569af2acba4de5f4cee'],
+    [691, 315, base + '6fb5a3c76246f542fecede554325cadf'],
+    [948, 166, base + '606665118b6aca3b8a3e306b3c65f52c'],
+    [952, 311, base + '6cd06b3bdffb542cd730120261aca1cf'],
     [938, 464, 'https://twitter.com/harry_stevens/'],
     [1020, 464, 'https://github.com/harryStevens'],
   ]
@@ -212,7 +241,7 @@ test('steam and snow move, respect reduced motion, and the decorative links open
     await popup.close()
   }
 })
-test('the cabinet handle casts its shadow away from the candle', async ({ page }) => {
+test('the cabinet handle casts its shadow away from the orb', async ({ page }) => {
   const failures = []
   page.on('console', (msg) => {
     if (msg.type() === 'error') failures.push(msg.text())
@@ -222,9 +251,9 @@ test('the cabinet handle casts its shadow away from the candle', async ({ page }
   await page.goto('/')
   await expect(page.locator('#room')).toHaveClass(/lit/)
   await page.locator('.switch').click()
-  await expect(page.locator('#candle')).toBeVisible()
+  await expect(page.locator('#orb')).toBeVisible()
   // Compare the metal on opposite sides of the top handle, away from
-  // both the visible candle cursor and the glowing edges of the cabinet.
+  // both the visible orb cursor and the glowing edges of the cabinet.
   const contrast = async () => {
     const pixels = await page.screenshot({ clip: { x: 1370, y: 378, width: 90, height: 7 } })
     const red = async (left) => {
@@ -242,7 +271,7 @@ test('the cabinet handle casts its shadow away from the candle', async ({ page }
   await page.mouse.move(1518, 468)
   await expect.poll(contrast).toBeLessThan(0.6)
   await page.locator('.switch').click()
-  await expect(page.locator('#candle')).toBeHidden()
+  await expect(page.locator('#orb')).toBeHidden()
   expect(failures).toEqual([])
 })
 test('phone navigation works without WebGL', async ({ browser }) => {
@@ -266,9 +295,12 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.mobile .light').tap()
-  await expect(page.locator('#candle')).toBeVisible()
-  await page.locator('.mobile a[href="#blocks"]').tap()
-  await expect(page.locator('.file')).toBeInViewport()
+  await expect(page.locator('#orb')).toBeVisible()
+  await page.locator('.mobile a[href="#libraries"]').tap()
+  await expect(page.locator('.contents:visible')).toBeInViewport()
+  await page.locator('.filetab').last().tap()
+  await expect(page.locator('.folder').last().locator('.slip')).toHaveCount(2)
+  await expect(page.locator('.folder').last().locator('.slip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
   await expect(page.locator('.mobile')).toHaveCount(1)

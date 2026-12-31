@@ -1,3 +1,4 @@
+import { pictures, bust, globe } from './gallery.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -15,7 +16,7 @@ export const drawers = [
   [683, 874, 762],
 ]
 
-export function furnish(scene, materials) {
+export function furnish(scene, materials, julian) {
   const batches = new Map()
   function add(geometry, finish) {
     geometry.deleteAttribute('uv')
@@ -119,12 +120,7 @@ export function furnish(scene, materials) {
   )
   box(1540, 0, 132, H, 225)
   for (const y of [73, 211, 395, 574, 756]) box(1537, y, 135, 13, 250, 211)
-  for (const [x, y, w, h] of [
-    [445, 112, 110, 150],
-    [441, 281, 118, 90],
-    [587, 126, 435, 241],
-    [1055, 138, 167, 236],
-  ]) {
+  for (const [x, y, w, h] of [...pictures.map(({ rect }) => rect), [1055, 138, 167, 236]]) {
     box(x, y, w, h, 15, 0, 'matte')
     for (const offset of [0, 9]) {
       const z = offset ? 25 : 35
@@ -132,7 +128,7 @@ export function furnish(scene, materials) {
       for (const dy of [offset, h - offset - 9]) box(x, y + dy, w, 9, z, 15, 'metal')
     }
   }
-  // The model is drawn in candle mode, with the switch in its down position.
+  // The model is drawn in orb mode, with the switch in its down position.
   box(1180, 407, 35, 62, 11, 0, 'switch')
   box(1194, 426, 10, 22, 23, 11, 'switch')
   box(359, 493, 906, 22, 64)
@@ -160,7 +156,7 @@ export function furnish(scene, materials) {
     )
     for (const x of [1386, 1439]) ball(x, h, 194, 7)
   }
-  ball(1364, 190, 114, 67, 66, 67, 'wood')
+  ball(globe.x, globe.y, 114, globe.r, globe.r, globe.r, 'wood')
   turned(
     1357,
     116,
@@ -379,18 +375,14 @@ export function furnish(scene, materials) {
     3,
     'glass',
   )
-  // Each book has a sloping cover, page edges and a separate spine.
-  for (const [left, corner, right, back, thickness] of [
-    [[159, 675, 396], [241, 689, 453], [407, 665, 393], [334, 654, 337], 47],
-    [[189, 634, 379], [265, 646, 422], [391, 629, 379], [321, 620, 324], 39],
-    [[220, 603, 366], [280, 611, 405], [382, 599, 372], [317, 593, 328], 31],
-  ]) {
-    const bottom = ([x, y, z]) => [x, y + thickness, z]
-    quad(left, back, right, corner)
-    quad(left, corner, bottom(corner), bottom(left), 'matte')
-    quad(corner, right, bottom(right), bottom(corner))
-    quad(right, back, bottom(back), bottom(right))
-  }
+  // Blender's 5.85-unit orthographic camera frames the original scan
+  // and the simplified mesh used here to cast and receive shadows.
+  const scale = bust.width / 5.85
+  julian.scale(scale, scale, scale)
+  julian.translate(bust.left + bust.width / 2, H - bust.top - bust.height / 2, 389)
+  julian.computeVertexNormals()
+  add(julian, 'metal')
+  box(143, 686, 244, 30, 439, 319)
   for (const [finish, parts] of batches) {
     const geometry = mergeGeometries(parts)
     const positions = geometry.getAttribute('position')
@@ -409,7 +401,7 @@ export function furnish(scene, materials) {
 
 // Follow a rounded clearance envelope around the furniture. A ray aimed at a
 // single pixel would jump from the near edge straight to the wall behind it.
-export function candleDepth(x, y) {
+export function orbDepth(x, y) {
   const max = (a, b) => (a + b + Math.hypot(a - b, 40)) * 0.5
   const clearance = (left, top, right, bottom, z) => {
     const dx = Math.max(left - x, 0, x - right)
@@ -421,9 +413,10 @@ export function candleDepth(x, y) {
   depth = max(depth, clearance(0, 0, 360, 540, 70))
   depth = max(depth, clearance(361, 416, 532, 658, 298))
   depth = max(depth, clearance(635, 487, 909, 665, 268))
-  depth = max(depth, clearance(158, 615, 407, 726, 402))
+  depth = max(depth, clearance(211, 503, 309, 688, 458))
+  depth = max(depth, clearance(143, 641, 388, 723, 443))
   depth = max(depth, clearance(415, 662, 528, 721, 427))
-  // Near the front edge the flame must clear the inclined desktop as well
+  // Near the front edge the orb must clear the inclined desktop as well
   // as its vertical apron. Let it recede beside the desk into the cabinet.
   const edge = Math.max(0, x - Math.min(1365, 1192 + (y - 635) * 1.05))
   depth = max(depth, Math.min(655, deskZ(y) + 54) - edge * 3.6)

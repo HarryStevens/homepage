@@ -31,6 +31,15 @@
         <!--nav-->
       </div>
     </nav>
+    <script>
+      const navigation = document.querySelector('nav')
+      function updateShadow() {
+        navigation.classList.toggle('stuck', navigation.getBoundingClientRect().top <= 0)
+      }
+      window.addEventListener('scroll', updateShadow, { passive: true })
+      window.addEventListener('resize', updateShadow)
+      updateShadow()
+    </script>
     <div class="body-wrapper"><!--sections--></div>
     <div class="footer">
       <div>Harry Stevens, 2025</div>

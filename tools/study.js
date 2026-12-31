@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import sharp from 'sharp'
 import { panes } from '../office/window.js'
 
@@ -84,8 +85,9 @@ export async function study() {
     .composite([{ input: mask, blend: 'dest-in' }])
     .png()
     .toBuffer()
+  const display = await gallery(data, raw, project)
   return sharp(data, { raw })
-    .composite([{ input: glass, left: 0, top: 93 }])
+    .composite([{ input: glass, left: 0, top: 93 }, ...display])
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })

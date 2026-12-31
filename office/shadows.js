@@ -1,9 +1,9 @@
-// Percentage-closer soft shadows for the finite width of the candle flame.
+// Percentage-closer soft shadows for the finite width of the orb.
 // Three's ordinary point-light PCF uses one kernel size. Sample the blocker
 // distance first so a handle's shadow widens as it leaves the metal face.
-const candleShadow = /* glsl */ `
+const orbShadow = /* glsl */ `
 #if defined(USE_SHADOWMAP) && NUM_POINT_LIGHT_SHADOWS > 0
-float flameShadow(sampler2D atlas, vec2 size, float strength, float bias,
+float orbShadow(sampler2D atlas, vec2 size, float strength, float bias,
     float radius, vec4 ray, float nearZ, float farZ) {
   float distanceToLight = length(ray.xyz);
   if (distanceToLight >= farZ || distanceToLight <= nearZ) return 1.;
@@ -35,10 +35,10 @@ float flameShadow(sampler2D atlas, vec2 size, float strength, float bias,
   }
   return mix(1., lit/12., strength);
 }
-#define getPointShadow flameShadow
+#define getPointShadow orbShadow
 #endif
 `
-export function softenCandleShadows(shader) {
+export function softenOrbShadows(shader) {
   const shadowCode = '#include <shadowmap_pars_fragment>'
-  shader.fragmentShader = shader.fragmentShader.replace(shadowCode, shadowCode + '\n' + candleShadow)
+  shader.fragmentShader = shader.fragmentShader.replace(shadowCode, shadowCode + '\n' + orbShadow)
 }

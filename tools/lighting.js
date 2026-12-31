@@ -32,11 +32,11 @@ export async function bakeLighting() {
       const shade = soft(402, 426, y) * soft(497, 480, y) * soft(349, 375, x) * soft(535, 512, x)
       // The gold specular streak clips to white. Sample the same leather and
       // wooden moulding along the grain where their diffuse colour is intact.
-      const books = soft(408, 414, x)
-      const belowBooks = soft(743, 753, y + Math.max(0, x - 242) * 0.18)
+      const besideBust = soft(384, 393, x)
+      const belowBust = soft(743, 753, y + Math.max(0, x - 242) * 0.18)
       const saucer = 1 - soft(0.93, 1.12, ((x - 471) / 60) ** 2 + ((y - 715) / 26) ** 2)
       const cup = soft(427, 436, x) * soft(526, 516, x) * soft(710, 699, y)
-      const mat = soft(663, 674, y) * Math.max(books, belowBooks) * (1 - Math.max(saucer, cup))
+      const mat = soft(663, 674, y) * Math.max(besideBust, belowBust) * (1 - Math.max(saucer, cup))
       const streak = pool(414, 758, 101, 183) * soft(843, 826, y)
       const grainY = y >= 747 ? y : 747 + (y % 30)
       const sample = (width * grainY + x + 320) * 3
@@ -55,7 +55,7 @@ export async function bakeLighting() {
       }
     }
   // Remove the overhead light's painted shadows below each drawer pull.
-  // The candle supplies its own shadow from the modelled brass handle.
+  // The orb supplies its own shadow from the modelled brass handle.
   for (const [, , handle] of drawers) {
     for (let dy = 6; dy < 33; dy++) {
       for (let x = 1380; x < 1459; x++) {

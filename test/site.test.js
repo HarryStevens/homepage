@@ -18,21 +18,19 @@ const post = {
   html: '<p>Hello <em>world</em></p>',
 }
 
-test('the cabinet has the 15 full-size previews and the old site serves the complete local catalog', async () => {
+test('the old site has the complete local catalog including full-size previews', async () => {
   const ids = JSON.parse(read('data/selection.json'))
   assert.equal(new Set(ids).size, 15)
-  assert.deepEqual(
-    library.blocks.map((b) => b.url),
-    ids.map((id) => 'https://blocks.roadtolarissa.com/HarryStevens/' + id),
-  )
+  const home = read('dist/index.html')
   const old = read('dist/classic/index.html')
-  for (const [i, block] of library.blocks.entries()) {
-    assert.equal(block.img, '/assets/blocks/' + ids[i] + '.png')
-    const preview = readFileSync('dist' + block.img)
-    assert.deepEqual(preview, readFileSync('office' + block.img))
+  assert.doesNotMatch(old + home, /blocks\.roadtolarissa\.com\/HarryStevens\/raw\//)
+  for (const id of ids) {
+    const path = '/assets/blocks/' + id + '.png'
+    const preview = readFileSync('dist' + path)
+    assert.deepEqual(preview, readFileSync('office' + path))
     const { format, width, height } = await sharp(preview).metadata()
     assert.deepEqual([format, width, height], ['png', 960, 500])
-    assert.ok(old.includes(block.img))
+    assert.ok(old.includes(path))
   }
   assert.doesNotMatch(old, /gist\.(github|githubusercontent)\.com/)
   const catalog = JSON.parse(read('data/blocks.json'))
@@ -50,6 +48,23 @@ test('the cabinet has the 15 full-size previews and the old site serves the comp
   assert.ok(!existsSync('dist/assets/rain.mp3'))
   for (const path of ['data/blocks.json', 'writer', 'posts', '.drafts', 'tools', '.git', '.github'])
     assert.ok(!existsSync('dist/' + path))
+})
+test('the cabinet contains only the five open-source projects and all 13 links', () => {
+  const names = ['Geometric', 'd3-regression', 'd3-geo-scale-bar', 'shape2path', 'swoopy']
+  assert.equal(library.blocks, undefined)
+  assert.deepEqual(
+    library.libraries.map((l) => l.name),
+    names,
+  )
+  for (const { name, links } of library.libraries) {
+    const slug = name.toLowerCase()
+    assert.equal(links.GitHub, 'https://github.com/HarryStevens/' + slug)
+    assert.equal(links.npm, 'https://www.npmjs.com/package/' + slug)
+    if (name.startsWith('d3-'))
+      assert.equal(links.Introduction, 'https://observablehq.com/@harrystevens/introducing-' + slug)
+  }
+  assert.equal(library.libraries[0].links.Website, 'https://www.harryjstevens.com/geometric/')
+  assert.equal(library.libraries.flatMap((l) => Object.values(l.links)).length, 13)
 })
 test('all visible clips, gifs, blog paths and site assets resolve', () => {
   const published = JSON.parse(read('data/published.json')).filter((p) => p.hide !== 'TRUE')
@@ -72,6 +87,8 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     'assets/lamp.webp',
     'assets/desk.webp',
     'assets/alocasia.webp',
+    'assets/clip.svg',
+    'assets/julian.glb',
   ])
     assert.ok(existsSync('dist/' + file))
 })

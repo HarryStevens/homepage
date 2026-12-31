@@ -1,6 +1,7 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three'
-import { softenCandleShadows } from './shadows.js'
-import { W, H, furnish, candleDepth } from './room.js'
+import { softenOrbShadows } from './shadows.js'
+import { W, H, furnish, orbDepth } from './room.js'
 
 function atmosphere(scene) {
   const dust = new Float32Array(85 * 3)
@@ -34,7 +35,7 @@ function atmosphere(scene) {
   }
 }
 
-function lighting(room, map, emissiveMap) {
+function lighting(room, map, emissiveMap, julian) {
   const surfaces = {}
   // Painted diffuse detail stays registered with the original camera. Vary
   // the strength and spread of moving reflections by surface finish.
@@ -54,18 +55,18 @@ function lighting(room, map, emissiveMap) {
     })
   }
   surfaces.paper = new THREE.MeshPhongMaterial({ color: 0xead9be, specular: 0x000000 })
-  for (const surface of Object.values(surfaces)) surface.onBeforeCompile = softenCandleShadows
-  furnish(room, surfaces)
+  for (const surface of Object.values(surfaces)) surface.onBeforeCompile = softenOrbShadows
+  furnish(room, surfaces, julian.scene.children[0].geometry)
   const ambient = new THREE.HemisphereLight(0x9ab6ed, 0x9c8377, 0.48)
-  const flame = new THREE.PointLight(0xffbe77, 124000, 700, 2)
-  flame.castShadow = true
-  flame.shadow.mapSize.set(512, 512)
-  flame.shadow.camera.near = 2
-  flame.shadow.normalBias = 1.45
-  flame.shadow.bias = -0.0014
-  flame.shadow.radius = 9
-  flame.shadow.autoUpdate = false
-  const bounce = new THREE.PointLight(0xff9852, 12500, 475, 2)
+  const orb = new THREE.PointLight(0x9ce5ff, 156000, 700, 2)
+  orb.castShadow = true
+  orb.shadow.mapSize.set(512, 512)
+  orb.shadow.camera.near = 2
+  orb.shadow.normalBias = 1.45
+  orb.shadow.bias = -0.0014
+  orb.shadow.radius = 9
+  orb.shadow.autoUpdate = false
+  const bounce = new THREE.PointLight(0x9180ff, 16000, 475, 2)
   // The lamp's baked light includes the saturated reflection and light inside
   // the shade. Its down-light supplies local shadows on the 3D objects.
   const lamp = new THREE.SpotLight(0xffdb98, 88000, 595, 1.12, 0.78)
@@ -77,20 +78,17 @@ function lighting(room, map, emissiveMap) {
   lamp.shadow.radius = 3
   lamp.shadow.normalBias = 1.4
   lamp.shadow.bias = -0.0004
-  room.add(ambient, flame, bounce, lamp, lamp.target)
+  room.add(ambient, orb, bounce, lamp, lamp.target)
   return (x, y, t, lampOn, moved) => {
     lamp.intensity = lampOn ? 88000 : 0
     for (const mat of Object.values(surfaces)) mat.emissiveIntensity = lampOn ? 0.81 : 0
     const px = x * W,
       py = y * H
-    flame.position.set(px, H - py, candleDepth(px, py))
-    flame.shadow.needsUpdate = moved
-    const flicker =
-      1 + 0.038 * Math.sin(14 * t) + 0.02 * Math.sin(31 * t + Math.sin(t * 4)) + 0.014 * Math.sin(8 * t)
-    flame.intensity = 124000 * flicker
-    bounce.position.copy(flame.position)
+    orb.position.set(px, H - py, orbDepth(px, py))
+    orb.shadow.needsUpdate = moved
+    orb.intensity = 156000 * (1 + 0.035 * Math.sin(t * 2.3))
+    bounce.position.copy(orb.position)
     bounce.position.z += 82
-    bounce.intensity = 12500 * flicker
   }
 }
 
@@ -108,13 +106,14 @@ export async function start(canvas, state) {
   scene.add(room)
   const move = atmosphere(scene)
   const loader = new THREE.TextureLoader()
-  const maps = await Promise.all(
-    ['unlit', 'lamp'].map(async (name) => {
+  const maps = await Promise.all([
+    ...['unlit', 'lamp'].map(async (name) => {
       const texture = await loader.loadAsync('/assets/' + name + '.webp')
       texture.colorSpace = THREE.SRGBColorSpace
       return texture
     }),
-  )
+    new GLTFLoader().loadAsync('/assets/julian.glb'),
+  ])
   const illuminate = lighting(room, ...maps)
   let last = -Infinity,
     lastNight,
@@ -138,7 +137,7 @@ export async function start(canvas, state) {
     last = ms
     const t = reduced ? 0 : ms / 1000
     // In the lit room the two precomputed exposures are sufficient. Leave
-    // only transparent dust on the canvas until candle mode starts.
+    // only transparent dust on the canvas until orb mode starts.
     room.visible = night
     if (night) illuminate(x, y, t, lamp, moved)
     move(t, night)

@@ -1,6 +1,6 @@
 import { animate } from './atmosphere.js'
 import { startClock } from './clock.js'
-import { showArticles, showBlog, showBlocks } from './views.js'
+import { showArticles, showBlog, showLibraries } from './views.js'
 const $ = (selector) => document.querySelector(selector)
 const office = $('#office'),
   room = $('#room'),
@@ -45,14 +45,14 @@ function point(x, y) {
   state.y = (y - r.top) / r.height
   room.style.setProperty('--x', 100 * state.x + '%')
   room.style.setProperty('--y', 100 * state.y + '%')
-  // Match the candle falloff on the live details above the projection.
+  // Match the orb falloff on the live details above the projection.
   const glow = (u, v) => 0.16 + 0.85 * Math.exp(-Math.hypot(state.x - u, (state.y - v) * 0.56) * 10)
   room.style.setProperty('--clock-light', glow(0.406, 0.449))
   room.style.setProperty('--mantel-light', glow(0.59, 0.493))
   room.style.setProperty('--plate-light', glow(0.15, 0.81))
   room.style.setProperty('--plant-light', glow(0.06, 0.55))
   room.style.setProperty('--steam-light', glow(0.28, 0.66))
-  $('#candle').style.transform = 'translate(' + x + 'px,' + y + 'px)'
+  $('#orb').style.transform = 'translate(' + x + 'px,' + y + 'px)'
 }
 office.addEventListener('pointermove', (e) => {
   if (state.night) point(e.clientX, e.clientY)
@@ -63,7 +63,7 @@ office.addEventListener('pointerdown', (e) => {
 pan.addEventListener('scroll', () => {
   if (state.night) point(innerWidth / 2, innerHeight / 2)
 })
-// The wall switch starts candle mode with the desk lamp dark. The pull
+// The wall switch starts orb mode with the desk lamp dark. The pull
 // chain can still light the desk without turning on the rest of the room.
 let daytimeLamp = true
 function updateLamp(on) {
@@ -94,7 +94,7 @@ document.addEventListener('keydown', (e) => {
 const routes = {
   articles: [showArticles, '.desk'],
   blog: [showBlog, '.laptop'],
-  blocks: [showBlocks, '.cabinet'],
+  libraries: [showLibraries, '.cabinet'],
 }
 let cleanup, transition, previous
 function goHome() {
@@ -117,6 +117,8 @@ office.addEventListener('click', (e) => {
   navigate()
 })
 async function navigate() {
+  // Preserve existing bookmarks to the cabinet.
+  if (location.hash === '#blocks') history.replaceState(history.state, '', '#libraries')
   const key = location.hash.slice(1)
   const route = Object.hasOwn(routes, key) && routes[key]
   clearTimeout(transition)
