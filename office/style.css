@@ -431,16 +431,19 @@ svg {
 /* The bust stands between the glass and the viewer. */
 .window svg {
   mask:
-    url('/assets/julian.webp') 302.27% 134.7% / 85.526% 36.237% no-repeat,
+    url('/assets/julian.webp') 302.27% 141.53% / 85.526% 36.237% no-repeat,
     linear-gradient(white, white);
   mask-composite: exclude;
 }
-/* The light controls have no decorative outlines. Keyboard focus casts a soft glow. */
+/* Clip the lamp's hit area without clipping the glow around its silhouette. */
 .object.lamp {
-  left: 20.1%;
-  top: 41.34%;
-  width: 11.96%;
-  height: 29.33%;
+  pointer-events: none;
+}
+.object.lamp:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
   clip-path: polygon(
     0 20%,
     28% 0,
@@ -453,18 +456,12 @@ svg {
     55% 80%,
     59% 88%,
     59% 100%,
-    24% 100%,
-    12% 94%,
+    8% 100%,
+    8% 90%,
     24% 80%,
     24% 44%,
     0 36%
   );
-}
-.object.switch {
-  left: 70.57%;
-  top: 43.25%;
-  width: 2.15%;
-  height: 6.59%;
 }
 button.object:focus-visible {
   background: radial-gradient(#fffbc8a8, transparent 70%);
@@ -503,16 +500,23 @@ button.object:focus-visible {
 .night a.object:not(.discovery, :hover, :focus-visible) svg {
   opacity: 0.34;
 }
+button.object svg,
 .discovery svg {
   opacity: 0;
 }
 .object:is(:hover, :focus-visible) {
   color: var(--bright-outline);
 }
-.object:is(:hover, :focus-visible) svg {
+a.object:is(:hover, :focus-visible) svg,
+button.object:hover svg {
   opacity: 1;
   stroke-width: 2.5;
   filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 6px #ffb342) drop-shadow(0 0 13px #ffac31eb);
+}
+@media (hover: none) {
+  button.object:hover svg {
+    opacity: 0;
+  }
 }
 .object:is(:hover, :focus-visible) span {
   visibility: visible;

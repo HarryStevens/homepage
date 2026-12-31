@@ -84,9 +84,9 @@ export async function gallery(data, raw, project) {
     }
   await wrapBoard(data, raw.width)
   // Expose the desktop and wall around Julian's shoulders. The left edge
-  // of the lamp's base sits immediately behind the plinth.
+  // of the lamp's base sits immediately behind the bust.
   for (let y = 588; y < 716; y++) {
-    const left = y < 627 ? 216 : y < 667 ? 185 : 155
+    const left = y < 627 ? 216 : y < 650 ? 180 : 155
     const right = y < 613 ? 383 : y < 655 ? 402 : y < 696 ? 423 : 414
     for (let x = left; x < right; x++) {
       const fade = Math.min(
@@ -95,40 +95,48 @@ export async function gallery(data, raw, project) {
         (x - left) / 4,
         y < 655 ? 1 : (right - x) / (y < 696 ? 12 : 5),
       )
-      const lamp = y >= 613 && (x >= 379 || (y > 627 && x >= Math.max(353, 380 - (y - 627) * 2.9)))
-      if (lamp && y < 667 && (y < 656 || x > 370)) {
-        project(x, y, y > 654 ? Math.max(415, 804 - x) : 804 - x, y, fade)
-      } else if (y < 636) {
+      const lamp = y >= 613 && (x >= 379 || (y > 627 && x >= Math.max(352, 380 - (y - 627) * 2.9)))
+      if (lamp && y < 667 && y < 659 + (x - 352) * 0.32) {
+        // Mirror the visible half of the foot. Follow its curved lower lip
+        // inwards where the cup obscures the far end.
+        const arc = y > 655 ? Math.max(0, 375 - x) * Math.min(1, (y - 655) / 4) : 0
+        project(x, y, y > 654 ? Math.max(415, 804 - x - arc) : 804 - x, y + arc * 0.27, fade)
+      } else if (y < 634) {
         if (x < 303) project(x, y, 143 + (x % 28), 630 + (y % 17), fade)
         else project(x, y, x, 588 - Math.abs(((y - 588) % 36) - 18), fade)
-      } else if (x < 216 - (y - 635) * 1.24) {
+      } else if (x < 225 - (y - 635) * 1.32) {
         project(x, y, 144 + (x % 12), 646 + (y % 22), fade)
-      } else if (x >= 369 || (x >= 345 && y >= 653)) {
+      } else if (x < 247) {
+        // Continue the diagonal wooden rail behind the left shoulder.
+        const row = 715 + (y % 18)
+        project(x, y, x - (row - y) * 1.32, row, fade, 0.8)
+      } else {
+        // Extend the warm reflection across the leather, fading naturally
+        // towards the curtain and into the shadow of the bust.
         const u = 418 + Math.abs((x % 24) - 12)
-        const v = y > 694 ? 747 + y - 695 : Math.max(y, 665)
-        project(x, y, u, v, fade, Math.min(1, 0.2 + (x - 345) * 0.012))
+        const v = y > 694 ? 747 + y - 695 : 669 + Math.abs(y - 669)
+        const light = Math.min(1, 0.25 + Math.max(0, x - 314) * 0.0075)
+        project(x, y, u, v, fade, light)
+        if (y < 657) {
+          const wood = Math.min(1, (657 - y) / 9)
+          project(x, y, 486 + Math.abs((x % 24) - 12), y, fade * wood, light + 0.22)
+        }
         // Soften the edge of the reflection as the leather curves around the saucer.
         if (y > 688 && y <= 694) project(x, y, u, 747 + y - 689, (fade * (y - 688)) / 7, 0.95)
-      } else {
-        project(x, y, 807 + (x % 50), 747 + (y % 30), fade, 0.83)
       }
     }
   }
   const frames = await Promise.all(pictures.map(frame))
-  const foundations =
+  const shadows =
     Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${raw.width}" height="${raw.height}">
     <defs>
       <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
-      <linearGradient id="bronze"><stop stop-color="#442316"/><stop offset=".4" stop-color="#945923"/><stop offset=".82" stop-color="#f1b353"/><stop offset="1" stop-color="#76320c"/></linearGradient>
-      <linearGradient id="base" x2="0" y2="1"><stop stop-color="#7f502e"/><stop offset=".25" stop-color="#291506"/><stop offset=".6" stop-color="#48200b"/><stop offset="1" stop-color="#130a04"/></linearGradient>
     </defs>
     <g fill="#040606" opacity=".85" filter="url(#soft)">
       ${pictures.map(({ rect: [x, y, w, h] }) => `<rect x="${x - 1}" y="${y + 6}" width="${w + 2}" height="${h}"/>`).join('')}
-      <ellipse cx="258" cy="721" rx="142" ry="12"/>
+      <ellipse cx="261" cy="710" rx="120" ry="7"/>
     </g>
-    <path d="M156 680H375L387 696V716H143V696Z" fill="url(#base)" stroke="#301607"/>
-    <path d="M145 696H385M144 699H386M147 711H383" fill="none" stroke="url(#bronze)" stroke-width="2"/>
   </svg>`)
   const head = await sharp('office/assets/julian.webp').resize(bust.width, bust.height).png().toBuffer()
-  return [{ input: foundations }, ...frames, { input: head, left: bust.left, top: bust.top }]
+  return [{ input: shadows }, ...frames, { input: head, left: bust.left, top: bust.top }]
 }

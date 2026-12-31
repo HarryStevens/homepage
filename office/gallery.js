@@ -7,5 +7,5 @@ export const pictures = [
   { id: '606665118b6aca3b8a3e306b3c65f52c', rect: [856, 114, 164, 113], border: 13 },
   { id: '6cd06b3bdffb542cd730120261aca1cf', rect: [856, 251, 164, 113], border: 13 },
 ]
-export const bust = { left: 133, top: 495, width: 260, height: 208 }
+export const bust = { left: 133, top: 520, width: 260, height: 208 }
 export const globe = { x: 1363, y: 190, r: 65 }

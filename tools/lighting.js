@@ -32,7 +32,8 @@ export async function bakeLighting() {
       const shade = soft(402, 426, y) * soft(497, 480, y) * soft(349, 375, x) * soft(535, 512, x)
       // The gold specular streak clips to white. Sample the same leather and
       // wooden moulding along the grain where their diffuse colour is intact.
-      const besideBust = soft(384, 393, x)
+      const shoulder = Math.min(382, 319 + Math.max(0, y - 669) * 2.85)
+      const besideBust = soft(shoulder, shoulder + 32, x)
       const belowBust = soft(743, 753, y + Math.max(0, x - 242) * 0.18)
       const saucer = 1 - soft(0.93, 1.12, ((x - 471) / 60) ** 2 + ((y - 715) / 26) ** 2)
       const cup = soft(427, 436, x) * soft(526, 516, x) * soft(710, 699, y)

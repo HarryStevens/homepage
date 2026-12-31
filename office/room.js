@@ -379,10 +379,9 @@ export function furnish(scene, materials, julian) {
   // and the simplified mesh used here to cast and receive shadows.
   const scale = bust.width / 5.85
   julian.scale(scale, scale, scale)
-  julian.translate(bust.left + bust.width / 2, H - bust.top - bust.height / 2, 389)
+  julian.translate(bust.left + bust.width / 2, H - bust.top - bust.height / 2, 419)
   julian.computeVertexNormals()
   add(julian, 'metal')
-  box(143, 686, 244, 30, 439, 319)
   for (const [finish, parts] of batches) {
     const geometry = mergeGeometries(parts)
     const positions = geometry.getAttribute('position')
@@ -413,8 +412,8 @@ export function orbDepth(x, y) {
   depth = max(depth, clearance(0, 0, 360, 540, 70))
   depth = max(depth, clearance(361, 416, 532, 658, 298))
   depth = max(depth, clearance(635, 487, 909, 665, 268))
-  depth = max(depth, clearance(211, 503, 309, 688, 458))
-  depth = max(depth, clearance(143, 641, 388, 723, 443))
+  depth = max(depth, clearance(211, 529, 305, 668, 482))
+  depth = max(depth, clearance(148, 666, 381, 713, 473))
   depth = max(depth, clearance(415, 662, 528, 721, 427))
   // Near the front edge the orb must clear the inclined desktop as well
   // as its vertical apron. Let it recede beside the desk into the cabinet.
