@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import sharp from 'sharp'
 import { validatePost, renderPost } from '../tools/posts.js'
 import { requestReview } from '../tools/review.js'
 import { transferPlan } from '../tools/transfer.js'
@@ -17,25 +18,23 @@ const post = {
   html: '<p>Hello <em>world</em></p>',
 }
 
-test('static build exposes only the selected blocks in both views', () => {
+test('both views serve only the selected blocks with full-size local previews', async () => {
   const ids = JSON.parse(read('data/selection.json'))
   assert.equal(new Set(ids).size, 15)
   assert.deepEqual(
     library.blocks.map((b) => b.url),
     ids.map((id) => 'https://blocks.roadtolarissa.com/HarryStevens/' + id),
   )
-  const source = JSON.parse(read('data/blocks.json'))
   const old = read('dist/classic/index.html')
   for (const [i, block] of library.blocks.entries()) {
-    const original = source.find((b) => b.url === block.url)
-    assert.equal(block.img, original.img)
-    const preview = new URL(block.img)
-    assert.equal(preview.origin, 'https://gist.github.com')
-    const [, author, id, raw, revision, file] = preview.pathname.split('/')
-    assert.deepEqual([author, id, raw, file], ['HarryStevens', ids[i], 'raw', 'thumbnail.png'])
-    assert.match(revision, /^[a-f0-9]{40}$/)
+    assert.equal(block.img, '/assets/blocks/' + ids[i] + '.png')
+    const preview = readFileSync('dist' + block.img)
+    assert.deepEqual(preview, readFileSync('office' + block.img))
+    const { format, width, height } = await sharp(preview).metadata()
+    assert.deepEqual([format, width, height], ['png', 960, 500])
     assert.ok(old.includes(block.img))
   }
+  assert.doesNotMatch(old, /gist\.(github|githubusercontent)\.com/)
   assert.equal(old.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, 15)
   assert.ok(old.includes('← Office'))
   for (const path of ['data/blocks.json', 'writer', 'posts', '.drafts', 'tools', '.git', '.github'])
@@ -59,6 +58,8 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     'assets/old.webp',
     'assets/study.webp',
     'assets/desk.webp',
+    'assets/rain.mp3',
+    'assets/rain.txt',
   ])
     assert.ok(existsSync('dist/' + file))
 })

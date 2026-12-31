@@ -21,6 +21,8 @@ await Promise.all(
     return image.webp({ quality: 91 }).toFile('dist/assets/' + name + '.webp')
   }),
 )
+copy('office/assets/rain.mp3', 'assets/rain.mp3')
+copy('office/assets/rain.txt', 'assets/rain.txt')
 copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')
 copy('node_modules/font-awesome/fonts', 'classic/fonts')
 copy('node_modules/jquery/dist/jquery.min.js', 'classic/jquery.js')
@@ -47,9 +49,12 @@ if (articles[0]?.img)
 const links = json('data/blog.json')
 const catalog = json('data/blocks.json')
 const blocks = json('data/selection.json').map((id) => {
+  if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid block ID ' + id)
   const b = catalog.find((b) => b.url === 'https://blocks.roadtolarissa.com/HarryStevens/' + id)
   if (!b) throw Error('Unknown block ' + id)
-  return b
+  const preview = 'assets/blocks/' + id + '.png'
+  copy('office/' + preview, preview)
+  return { ...b, img: '/' + preview }
 })
 
 const back = `<a class="return" href="/">← Office</a>

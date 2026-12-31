@@ -9,6 +9,7 @@
       content="Explore the office of Harry Stevens, graphics journalist at The New York Times. Read his reporting, blog and interactive experiments."
     />
     <title>Harry Stevens — The Office</title>
+    <link rel="help" type="text/plain" href="/assets/rain.txt" title="Rain audio credit" />
     <link rel="icon" href="/img/favicon.ico" />
     <link rel="preload" as="image" href="/assets/study.webp" />
     <link rel="stylesheet" href="/style.css" />
@@ -81,20 +82,20 @@
             </svg>
             <span>Old site</span>
           </a>
-          <button class="object lamp" aria-label="Desk lamp" aria-pressed="true">
+          <button class="object lamp" aria-label="Lamp" aria-pressed="true">
             <svg viewBox="336 389 200 276" preserveAspectRatio="none" aria-hidden="true">
               <path
                 d="M340 456L346 454Q353 440 368 439Q377 414 404 401Q403 391 415 390Q435 393 421 407L408 406Q384 418 375 437Q385 415 417 415L477 417Q516 418 527 461L534 486Q527 495 413 496V508Q426 516 411 535V602Q416 610 423 616L426 627Q456 630 452 647Q440 665 391 664L392 629Q379 623 385 611L393 601V535Q377 524 390 511Q350 507 343 471L337 468Z"
               />
               <path d="M465 495V554a5 5 0 1 0 .1 0" />
             </svg>
-            <span>Turn lamp off</span>
+            <span>Lamp</span>
           </button>
-          <button class="object switch" aria-label="Turn lights off" aria-pressed="false">
+          <button class="object switch" aria-label="Lights" aria-pressed="true">
             <svg viewBox="1180 407 36 62" preserveAspectRatio="none" aria-hidden="true">
               <rect x="1180" y="407" width="36" height="62" rx="2" />
             </svg>
-            <span>Turn lights off</span>
+            <span>Lights</span>
           </button>
         </div>
       </div>
@@ -104,12 +105,14 @@
           <div>Graphics Journalist</div>
         </div>
         <div class="actions">
-          <button class="sound glass" title="Rain sounds" aria-label="Rain sounds" aria-pressed="false">
+          <audio id="rain" src="/assets/rain.mp3" loop preload="none"></audio>
+          <button class="sound glass" aria-label="Rain sounds" aria-pressed="false">
             <svg viewBox="0 0 24 24">
               <path d="M3 9H7L12 5V19L7 15H3Z" />
               <path class="mute" d="M16 10L21 15M21 10L16 15" />
               <path class="wave" d="M16 9Q19 12 16 15M19 6Q25 12 19 18" />
             </svg>
+            <span>Rain</span>
           </button>
         </div>
       </header>
@@ -128,7 +131,7 @@
             <path d="M3 4H21V20H3Z M3 16L10 9L16 15L18 13L21 16" />
             <circle cx="16" cy="9" r="1" /></svg
         ></a>
-        <button class="light" aria-label="Turn lights off">
+        <button class="light" aria-label="Lights" aria-pressed="true">
           <svg viewBox="0 0 24 24">
             <path d="M9 18C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 18ZM10 21H14" />
           </svg>

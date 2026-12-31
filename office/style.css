@@ -17,7 +17,8 @@
 :root {
   --cream: #fff1d5;
   --gold: #e7bd79;
-  --glass: #101412da;
+  --outline: #ffdf91;
+  --bright-outline: #fff2bd;
   color-scheme: dark;
 }
 * {
@@ -216,12 +217,26 @@ h1 {
   border-color: var(--gold);
 }
 .sound {
+  position: relative;
+  color: var(--outline);
+  border-color: currentColor;
+  box-shadow:
+    0 0 8px #ffc55d85,
+    inset 0 0 5px #eab75766;
   padding: 0;
   width: 44px;
 }
 .sound[aria-pressed='true'] .mute,
 .sound[aria-pressed='false'] .wave {
   display: none;
+}
+.sound:is(:hover, :focus-visible) {
+  color: var(--bright-outline);
+  border-color: currentColor;
+  box-shadow:
+    0 0 5px #ffdf89,
+    0 0 18px #ffb342,
+    inset 0 0 6px #ffb34288;
 }
 .sound svg {
   width: 20px;
@@ -281,8 +296,10 @@ h1 {
 }
 .object {
   position: absolute;
+  /* Keep the outlines above the candle overlay when WebGL isn't available. */
+  z-index: 1;
   display: block;
-  color: var(--cream);
+  color: var(--outline);
   outline: none;
 }
 .object svg {
@@ -291,15 +308,18 @@ h1 {
   width: 100%;
   height: 100%;
   overflow: visible;
-  stroke: #ffdb8c;
+  stroke: currentColor;
   stroke-linejoin: round;
-  stroke-width: 1.6;
+  stroke-width: 1.85;
   fill: transparent;
-  opacity: 0.52;
-  filter: drop-shadow(0 0 3px #ffce73) drop-shadow(0 0 7px #ffb342cc);
+  opacity: 0.94;
+  filter: drop-shadow(0 0 2px #ffc966) drop-shadow(0 0 6px #ffb642d9);
   transition:
     opacity 0.2s,
     filter 0.25s;
+}
+.object svg > * {
+  vector-effect: non-scaling-stroke;
 }
 .object .surface {
   stroke: none;
@@ -310,22 +330,24 @@ h1 {
   position: absolute;
   inset: -6px -10px;
 }
-.object span {
+.object span,
+.sound span {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + 9px);
   left: 50%;
   translate: -50% 3px;
   font:
-    500 15px/1.15 Karla,
-    sans-serif;
+    650 clamp(19px, 1.5vw, 25px)/1.1 Study,
+    Georgia,
+    serif;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  padding: 5px 10px;
-  color: #fff2dc;
-  background: #110f0adc;
-  box-shadow: 0 2px 8px #120e085e;
-  border-radius: 5px;
+  color: currentColor;
+  text-shadow:
+    0 1px 3px #130902,
+    0 0 6px #140b04,
+    0 0 12px #ffa23b8c;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -334,16 +356,28 @@ h1 {
     visibility 0.15s;
   pointer-events: none;
 }
-.night .object svg {
-  opacity: 0.23;
+.sound span {
+  top: calc(100% + 9px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  translate: 0 3px;
 }
-.night .switch svg {
-  opacity: 0.72;
+.night .object svg {
+  opacity: 0.74;
+}
+.object:is(:hover, :focus-visible) {
+  color: var(--bright-outline);
 }
 .object:is(:hover, :focus-visible) svg {
   opacity: 1;
-  stroke: #fff4c7;
-  filter: drop-shadow(0 0 3px #ffdf89) drop-shadow(0 0 10px #ffb342);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 6px #ffb342) drop-shadow(0 0 13px #ffac31eb);
+}
+.sound:is(:hover, :focus-visible) span {
+  visibility: visible;
+  opacity: 1;
+  translate: 0;
 }
 .object:is(:hover, :focus-visible) span {
   visibility: visible;
@@ -415,8 +449,13 @@ h1 {
     padding: 10px;
   }
   .mobile svg {
-    color: var(--gold);
+    color: var(--outline);
+    filter: drop-shadow(0 0 4px #ffb342ab);
     width: 24px;
+  }
+  .mobile :is(a, button):is(:hover, :focus-visible) svg {
+    color: var(--bright-outline);
+    filter: drop-shadow(0 0 3px #ffdf89) drop-shadow(0 0 9px #ffb342);
   }
   header {
     background: linear-gradient(#02090acc, transparent);

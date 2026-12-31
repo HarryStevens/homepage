@@ -74,7 +74,6 @@ function updateLamp(on) {
   state.lamp = on
   office.classList.toggle('lamp-off', !state.lamp)
   lamp.setAttribute('aria-pressed', state.lamp)
-  lamp.querySelector('span').textContent = state.lamp ? 'Turn lamp off' : 'Turn lamp on'
 }
 lamp.onclick = () => {
   if (!state.night) daytimeLamp = !state.lamp
@@ -85,10 +84,8 @@ function lights(e) {
   updateLamp(!state.night && daytimeLamp)
   point(e.detail ? e.clientX : innerWidth / 2, e.detail ? e.clientY : innerHeight / 2)
   office.classList.toggle('night', state.night)
-  const text = state.night ? 'Turn lights on' : 'Turn lights off'
-  lightSwitch.setAttribute('aria-pressed', state.night)
-  lightSwitch.querySelector('span').textContent = text
-  for (const button of [lightSwitch, $('.mobile .light')]) button.setAttribute('aria-label', text)
+  for (const button of [lightSwitch, $('.mobile .light')])
+    button.setAttribute('aria-pressed', !state.night)
 }
 document.querySelectorAll('.switch,.light').forEach((b) => (b.onclick = lights))
 document.addEventListener('keydown', (e) => {
@@ -98,25 +95,25 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-// Generate quiet filtered rain locally. No audio or tracking requests.
-let audio
-$('.sound').onclick = async function () {
-  if (!audio) {
-    audio = new AudioContext()
-    const noise = audio.createBuffer(1, 6 * audio.sampleRate, audio.sampleRate)
-    const samples = noise.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() - 0.5) * 0.24
-    const rain = audio.createBufferSource(),
-      filter = audio.createBiquadFilter()
-    filter.frequency.value = 1200
-    rain.loop = true
-    rain.buffer = noise
-    rain.connect(filter).connect(audio.destination)
-    rain.start()
-    await audio.resume()
-  } else if (audio.state === 'running') await audio.suspend()
-  else await audio.resume()
-  this.setAttribute('aria-pressed', audio.state === 'running')
+// Load the local field recording only on demand. Pause in place so
+// toggling the sound doesn't restart the same sequence of drops.
+const rain = $('#rain')
+const sound = $('.sound')
+rain.onplaying = () => sound.setAttribute('aria-pressed', 'true')
+rain.onpause = () => sound.setAttribute('aria-pressed', 'false')
+sound.onclick = async () => {
+  if (!rain.paused) {
+    rain.pause()
+    return
+  }
+  try {
+    await rain.play()
+    sound.querySelector('span').textContent = 'Rain'
+  } catch (error) {
+    if (error.name === 'AbortError') return
+    sound.setAttribute('aria-pressed', 'false')
+    sound.querySelector('span').textContent = 'Rain unavailable'
+  }
 }
 
 const routes = {

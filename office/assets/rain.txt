@@ -1,0 +1,8 @@
+Rain by alex36917, edited for looping by Porrumentzio for Blanket
+https://freesound.org/people/alex36917/sounds/524605/
+
+Creative Commons Attribution (CC BY)
+https://creativecommons.org/licenses/by/3.0/
+https://github.com/rafaelmardojai/blanket/blob/88127f234de8471d5593dc482e2f2fddf1981045/SOUNDS_LICENSING.md
+
+This version reduces low rumble, boosts the sound of droplets and converts the stereo Ogg Vorbis recording to MP3.
