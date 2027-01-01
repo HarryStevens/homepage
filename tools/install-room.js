@@ -3,6 +3,8 @@ import { transfer } from './sftp.js'
 const files = [
   'private/setup.php',
   'public/room.css',
+  'public/quill.js',
+  'public/quill.css',
   'public/posts.js',
   'public/editor.js',
   'private/editor.html',
