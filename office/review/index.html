@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Room studies · Harry Stevens</title>
+    <link rel="icon" href="/img/favicon.ico" />
+    <link rel="stylesheet" href="review.css" />
+    <script type="module" src="review.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 30h26V14a13 13 0 0 0-26 0ZM18 1v29M5 14h26M3 33h30M9 14a9 13 0 0 1 18 0" />
+        </svg>
+        Room studies
+      </h1>
+      <div id="overview">Choose a room to explore</div>
+      <button id="all" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" />
+        </svg>
+        All rooms
+      </button>
+    </header>
+    <main>
+      <div id="gallery"></div>
+      <section id="inspect" hidden>
+        <nav aria-label="Room presets"></nav>
+        <div id="preview"></div>
+        <form>
+          <label>Width <input name="width" type="number" required min="280" max="5120" /></label>
+          <span aria-hidden="true">×</span>
+          <label>Height <input name="height" type="number" required min="280" max="5120" /></label>
+          <button id="rotate" type="button" title="Rotate" aria-label="Rotate">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7a9 9 0 0 1 16 1m0-5v5h-5m5 9a9 9 0 0 1-16-1m0 5v-5h5M9 7h6v10H9z" />
+            </svg>
+          </button>
+          <button type="submit">Resize</button>
+          <output></output>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

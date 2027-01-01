@@ -316,17 +316,17 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await expect(page.locator('.clip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
-  await page.locator('.mobile .light').tap()
+  await page.locator('.switch').tap()
   await expect(page.locator('#orb')).toBeVisible()
-  await page.locator('.mobile a[href="#libraries"]').tap()
+  await page.locator('.cabinet').tap()
   await expect(page.locator('.contents:visible')).toBeInViewport()
   await page.locator('.filetab').last().tap()
   await expect(page.locator('.folder').last().locator('.slip')).toHaveCount(2)
   await expect(page.locator('.folder').last().locator('.slip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
-  await expect(page.locator('.mobile')).toHaveCount(1)
-  await page.locator('.mobile a[href="#blog"]').tap()
+  await expect(page.locator('.mobile')).toHaveCount(0)
+  await page.locator('.laptop').tap()
   await expect(page.locator('.entry').first()).toBeInViewport()
   await page.close()
 })
@@ -387,9 +387,166 @@ test('the secret door opens only in an enabled build and resets on return', asyn
     await expect(door).toHaveCount(0)
     return
   }
-  await page.mouse.click(1615, 510)
-  await expect(door).toHaveClass(/opening/)
-  await expect(page).toHaveURL('https://write.harryjstevens.com/')
-  await page.goBack()
-  await expect(door).not.toHaveClass(/opening/)
+  for (const [width, height] of [
+    [1672, 941],
+    [390, 844],
+    [768, 1024],
+    [900, 900],
+    [1024, 768],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    if (width === 1672) await page.mouse.click(1615, 510)
+    else await door.click()
+    await expect(door).toHaveClass(/opening/)
+    await expect(page).toHaveURL('https://write.harryjstevens.com/')
+    await page.goBack()
+    await expect(door).not.toHaveClass(/opening/)
+  }
+})
+
+test('rotation and layout boundaries keep the painted links on screen and clickable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const enabled = await page.locator('.bookcase').count()
+  const sizes = [
+    [320, 568],
+    [360, 800],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+    [280, 653],
+    [360, 601],
+    [540, 720],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+    [720, 720],
+    [1024, 768],
+    [1280, 1024],
+    [1366, 768],
+    [1440, 900],
+    [1536, 864],
+    [1920, 1080],
+    [2560, 1080],
+    [3440, 1440],
+    [3840, 1080],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [915, 412],
+    [812, 320],
+    ...[590, 850, 1160, 1580, 1860].flatMap((w) => [
+      [w - 1, 1000],
+      [w, 1000],
+    ]),
+  ]
+  const layouts = new Set()
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    const result = await page.evaluate(async (enabled) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const room = document.querySelector('#room')
+      const stage = document.querySelector('#stage')
+      const problems = []
+      const areas = ['.desk', '.laptop', '.cabinet', '.lamp', '.switch', '.frame']
+      if (enabled) areas.push('.bookcase')
+      for (const selector of areas) {
+        const el = room.querySelector(selector)
+        const box = el.getBoundingClientRect()
+        const left = Math.max(0, box.left),
+          top = Math.max(0, box.top)
+        const w = Math.min(innerWidth, box.right) - left
+        const h = Math.min(innerHeight, box.bottom) - top
+        const hit = document.elementFromPoint(
+          left + w / 2,
+          top + h * (selector === '.cabinet' ? 0.22 : 0.5),
+        )
+        if (!el.contains(hit)) problems.push(selector + ' is blocked by ' + hit?.outerHTML.slice(0, 75))
+        if (selector !== '.bookcase' && (w < box.width - 1 || h < box.height - 1))
+          problems.push(selector + ' partially hidden')
+        if (selector === '.bookcase' && w < 30) problems.push('door too narrow')
+      }
+      const plate = room.querySelector('h1').getBoundingClientRect()
+      if (plate.left < 0 || plate.right > innerWidth || plate.top < 0 || plate.bottom > innerHeight)
+        problems.push('clipped nameplate')
+      const root = document.scrollingElement
+      stage.scrollTo(100, 100)
+      if (
+        root.scrollWidth > innerWidth ||
+        root.scrollHeight > innerHeight ||
+        stage.scrollLeft ||
+        stage.scrollTop
+      )
+        problems.push('scrollable')
+      const clock = room.querySelector('.clock').getBoundingClientRect()
+      if (Math.abs(clock.width - clock.height) > 0.1) problems.push('distorted clock')
+      return { layout: room.dataset.layout, problems }
+    }, enabled)
+    layouts.add(result.layout)
+    expect.soft(result.problems, width + ' × ' + height + ' ' + result.layout).toEqual([])
+  }
+  expect(layouts.size).toBe(6)
+})
+
+test('review opens the real room, rotates it and accepts a custom size', async ({ page }) => {
+  await page.goto('/review/')
+  await expect(page.locator('.card')).toHaveCount(6)
+  await page.getByRole('button', { name: /Phone/ }).click()
+  const office = page.frameLocator('#preview iframe')
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'phone')
+  await office.locator('.laptop').click()
+  await expect(office.locator('.entry').first()).toBeVisible()
+  await office.locator('.back').click()
+  await office.locator('.lamp').click()
+  await page.getByRole('button', { name: 'Rotate' }).click()
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'panorama')
+  await expect(office.locator('.lamp')).toHaveAttribute('aria-pressed', 'false')
+  await expect(office.locator('.laptop')).toBeInViewport()
+  await office.locator('.desk').click()
+  await expect(office.locator('.clip').first()).toBeVisible()
+  await office.locator('.back').click()
+  await page.getByLabel('Width').fill('768')
+  await page.getByLabel('Height').fill('1024')
+  await page.getByRole('button', { name: 'Resize' }).click()
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'portrait')
+  await expect(office.locator('.desk')).toBeInViewport()
+  await page.getByRole('button', { name: 'All rooms' }).click()
+  await expect(page.locator('.card').first()).toBeVisible()
+})
+
+test('turning a phone in orb mode keeps the lamp, links and return controls working', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.locator('#room')).toHaveClass(/lit/)
+  await page.locator('.switch').click()
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [820, 820],
+    [1024, 768],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('#room')).toHaveClass(/lit/)
+    await expect(page.locator('#orb')).toBeVisible()
+    await page.locator('.lamp').click()
+    await expect(page.locator('.lamp')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('.lamp').click()
+    for (const selector of ['.laptop', '.desk', '.cabinet']) {
+      await page.locator(selector).click({ timeout: 4000 })
+      await expect(page.locator('#view h1')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('#inside')).toBeHidden()
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#orb')).toBeHidden()
 })

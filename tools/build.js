@@ -158,8 +158,10 @@ const door =
 if (door) copy('office/assets/london.webp', 'assets/passage.webp')
 emit('index.html', read('index.html').replace('<!--gallery-->', frames + door))
 copy('office/style.css', 'style.css')
+copy('office/review/index.html','review/index.html')
+copy('office/review/review.css','review/review.css')
 await build({
-  entryPoints: ['office/app.js'],
+  entryPoints: ['office/app.js','office/review/review.js'],
   bundle: true,
   format: 'esm',
   splitting: true,

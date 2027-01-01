@@ -1,3 +1,4 @@
+import { doorBounds, identity, picturePlacement, project } from './layouts.js'
 import { pictures, bust, globe } from './gallery.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -16,9 +17,36 @@ export const drawers = [
   [683, 874, 762],
 ]
 
-export function furnish(scene, materials, julian) {
+// Keep the same front and back depths when the desktop grows deeper.
+function surfaceDepth(layout, y) {
+  return 209 + ((y - layout.table) * 425) / (layout.edge - layout.table)
+}
+
+export function furnish(scene, materials, julian, layout) {
+  const { width, height, table, edge } = layout
+  let placement = identity
   const batches = new Map()
   function add(geometry, finish) {
+    // X/Y follow the painted object. Anchor contact points (e.g. the
+    // bottom of the keyboard) to the inclined surface of the new desk.
+    if (placement !== identity) {
+      const { x, y, scale } = placement
+      geometry.scale(scale, scale, 1)
+      geometry.translate(x, H * (1 - scale) - y, 0)
+      const position = geometry.getAttribute('position')
+      for (let i = 0; i < position.count; i++) {
+        const z = position.getZ(i)
+        const depth = surfaceDepth(layout, H - position.getY(i))
+        if (placement === layout.desk) {
+          const oldY = (H - position.getY(i) - y) / scale
+          position.setZ(i, depth + z - deskZ(oldY))
+        } else if (placement === layout.julian) {
+          position.setZ(i, surfaceDepth(layout, 711 * scale + y) + 35 + (z - 419) * scale)
+        } else if (placement === layout.laptop && z >= 278) {
+          position.setZ(i, Math.max(278, depth + 6))
+        }
+      }
+    }
     geometry.deleteAttribute('uv')
     if (!batches.has(finish)) batches.set(finish, [])
     batches.get(finish).push(geometry.index ? geometry.toNonIndexed() : geometry)
@@ -100,7 +128,8 @@ export function furnish(scene, materials, julian) {
   }
 
   // Wall, recessed window and shelves.
-  box(0, 0, W, H, 0, -2, 'matte')
+  box(0, 0, width, height, 0, -2, 'matte')
+  placement = layout.window || identity
   box(0, 0, 303, 551, 4, 0, 'glass')
   for (const x of [19, 178, 281]) box(x, 125, 9, 421, 26, 4)
   for (const y of [214, 385, 538]) box(0, y, 295, 9, 26, 4)
@@ -118,9 +147,16 @@ export function furnish(scene, materials, julian) {
     0,
     'matte',
   )
-  box(1540, 0, 132, H, 225)
+  placement = identity
+  const [doorX, , doorWidth, doorHeight] = doorBounds(layout)
+  box(doorX, 0, doorWidth, doorHeight, 225)
+  placement = layout.cabinet || identity
   for (const y of [73, 211, 395, 574, 756]) box(1537, y, 135, 13, 250, 211)
-  for (const [x, y, w, h] of [...pictures.map(({ rect }) => rect), [1055, 138, 167, 236]]) {
+  const frames = [...pictures.map(({ rect }) => rect), [1055, 138, 167, 236]]
+  for (const [i, rect] of frames.entries()) {
+    placement = i === pictures.length ? layout.frame || identity : picturePlacement(layout, rect, i)
+    if (!placement) continue
+    const [x, y, w, h] = rect
     box(x, y, w, h, 15, 0, 'matte')
     for (const offset of [0, 9]) {
       const z = offset ? 25 : 35
@@ -129,16 +165,21 @@ export function furnish(scene, materials, julian) {
     }
   }
   // The model is drawn in orb mode, with the switch in its down position.
+  placement = layout.switch || identity
   box(1180, 407, 35, 62, 11, 0, 'metal')
   box(1194, 426, 10, 22, 23, 11, 'metal')
-  box(359, 493, 906, 22, 64)
-  for (let i = 0; i < 7; i++) {
+  placement = identity
+  if (table) box(0, layout.shelf, width, 22, 64)
+  else box(359, 493, 906, 22, 64)
+  placement = layout.clock || identity
+  for (let i = table ? 2 : 0; i < 7 && layout.id !== 'phone'; i++) {
     const h = [87, 99, 96, 97, 94, 81, 79][i]
     box(493 + i * 18, 494 - h, 17, h, 52 + (i % 3) * 4, 0)
   }
   ball(679, 423, 47, 47, 44, 20, 'wood')
   box(611, 459, 142, 34, 66)
   // The cabinet side recedes from the projecting front and cast handles.
+  placement = layout.cabinet || identity
   quad([1264, 320, 58], [1305, 300, 180], [1305, 917, 180], [1264, 917, 58], 'metal')
   box(1305, 300, 218, 617, 180, 58, 'metal')
   for (const [y, bottom, h] of drawers) {
@@ -190,25 +231,33 @@ export function furnish(scene, materials, julian) {
     ball(x, y, z, r, r * 0.9, r * 0.8, 'matte')
   }
   // Desk, front moulding and drawer pulls.
-  quad([216, 635, deskZ(635)], [1192, 635, deskZ(635)], [1384, 816, deskZ(816)], [0, 816, deskZ(816)])
-  box(6, 816, 1374, 19, 640, 209)
-  box(35, 835, 1312, 108, 621, 209)
-  for (const x of [276, 689, 1088]) {
-    tube(
-      [
-        [x - 32, 879, 622],
-        [x - 26, 904, 646],
-        [x, 910, 655],
-        [x + 26, 904, 646],
-        [x + 32, 879, 622],
-      ],
-      5,
-    )
+  placement = identity
+  if (table) {
+    quad([0, table, 209], [width, table, 209], [width, edge, 634], [0, edge, 634])
+    box(0, edge, width, height - edge, 635, 209)
+  } else {
+    quad([216, 635, deskZ(635)], [1192, 635, deskZ(635)], [1384, 816, deskZ(816)], [0, 816, deskZ(816)])
+    box(6, 816, 1374, 19, 640, 209)
+    box(35, 835, 1312, 108, 621, 209)
+    for (const x of [276, 689, 1088]) {
+      tube(
+        [
+          [x - 32, 879, 622],
+          [x - 26, 904, 646],
+          [x, 910, 655],
+          [x + 26, 904, 646],
+          [x + 32, 879, 622],
+        ],
+        5,
+      )
+    }
   }
+  placement = layout.laptop || identity
   // Tilted display, hinge and keyboard, all at their contact depths.
   quad([637, 486, 234], [904, 486, 234], [909, 662, 278], [632, 662, 278], 'glass')
   quad([632, 662, 278], [909, 662, 278], [935, 730, 444], [605, 730, 444], 'metal')
   box(606, 730, 328, 8, 446, 420, 'metal')
+  placement = layout.desk || identity
   tube(
     [
       [954, 753, deskZ(753) + 8],
@@ -246,6 +295,7 @@ export function furnish(scene, materials, julian) {
     12,
     'paper',
   )
+  placement = layout.lamp || identity
   // Banker's light. The stem, shade and curved support cast separate shadows.
   turned(
     402,
@@ -375,6 +425,7 @@ export function furnish(scene, materials, julian) {
     3,
     'glass',
   )
+  placement = layout.julian || identity
   // Blender's 5.85-unit orthographic camera frames the original scan
   // and the simplified mesh used here to cast and receive shadows.
   const scale = bust.width / 5.85
@@ -387,7 +438,7 @@ export function furnish(scene, materials, julian) {
     const positions = geometry.getAttribute('position')
     const uvs = []
     for (let i = 0; i < positions.count; i++) {
-      uvs.push(positions.getX(i) / W, positions.getY(i) / H)
+      uvs.push(positions.getX(i) / width, 1 - (H - positions.getY(i)) / height)
     }
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     const mesh = new THREE.Mesh(geometry, materials[finish])
@@ -398,12 +449,29 @@ export function furnish(scene, materials, julian) {
 
 // Follow a rounded clearance envelope around the furniture. A ray aimed at a
 // single pixel would jump from the near edge straight to the wall behind it.
-export function orbDepth(x, y) {
+export function orbDepth(x, y, layout) {
   const max = (a, b) => (a + b + Math.hypot(a - b, 40)) * 0.5
   const clearance = (left, top, right, bottom, z) => {
     const dx = Math.max(left - x, 0, x - right)
     const dy = Math.max(top - y, 0, y - bottom)
     return z - Math.hypot(dx, dy) * 1.48
+  }
+  if (layout.table) {
+    let z = max(75, Math.min(660, surfaceDepth(layout, y) + 54))
+    function clear(transform, rect, height) {
+      const [u, v, w, h] = project(transform, rect)
+      z = max(z, clearance(u, v, u + w, v + h, height))
+    }
+    clear(layout.cabinet, [1264, 125, 408, 786], 235)
+    clear(layout.lamp, [339, 414, 194, 240], 302)
+    clear(layout.lamp, [415, 662, 113, 59], 427)
+    clear(layout.laptop, [632, 484, 278, 177], 268)
+    clear(
+      layout.julian,
+      [160, 530, 212, 182],
+      surfaceDepth(layout, layout.julian.y + 711 * layout.julian.scale) + 120,
+    )
+    return z + 137
   }
   let depth = max(35, clearance(1264, 285, W, H, 209))
   depth = max(depth, clearance(1295, 129, 1578, 288, 179))

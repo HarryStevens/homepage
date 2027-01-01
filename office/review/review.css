@@ -1,0 +1,252 @@
+@font-face {
+  font-family: Study;
+  src: url('/assets/title-normal.woff2');
+}
+@font-face {
+  font-family: Karla;
+  src: url('/assets/karla.woff2');
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 0 clamp(16px, 3.5vw, 64px);
+  background: radial-gradient(ellipse at 50% 20%, #1a2826, #0c1414 92%);
+  font:
+    16px Karla,
+    sans-serif;
+  color: #f5ead0;
+  color-scheme: dark;
+}
+header,
+h1,
+nav,
+form,
+button,
+label,
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #a790624d;
+  min-height: 80px;
+}
+h1 {
+  margin: 0;
+  font:
+    500 clamp(26px, 3vw, 38px)/1 Study,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+h1 svg {
+  width: 32px;
+  color: #ddb474;
+  margin-right: 4px;
+}
+svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#overview,
+output {
+  color: #c4bdaa;
+  font-size: 14px;
+}
+main {
+  display: grid;
+  min-width: 0;
+}
+#gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(265px, 1fr));
+  gap: clamp(10px, 1.5vw, 28px);
+  padding: clamp(16px, 3vh, 36px) 0;
+}
+button,
+input {
+  background: #121c1b;
+  color: inherit;
+  font: inherit;
+  border-radius: 5px;
+  padding: 9px 14px;
+  border: 1px solid #bca77950;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: #383326;
+  color: #ffde9f;
+  border-color: #cca263;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffde9f;
+  outline-offset: 3px;
+}
+.card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 100%;
+  padding: 16px 16px 0;
+  background: #07100fa8;
+  border-color: #ac9b6d40;
+  border-radius: 7px;
+}
+.caption {
+  justify-content: space-between;
+  border-top: 1px solid #bca77940;
+  padding: 10px 0 12px;
+  font-size: 14px;
+  color: #c7ba9f;
+  font-variant-numeric: tabular-nums;
+}
+.caption b {
+  font:
+    500 26px/1 Study,
+    Georgia,
+    serif;
+  color: #f6eace;
+}
+.art,
+#preview {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+.art {
+  pointer-events: none;
+}
+iframe {
+  position: absolute;
+  border: 0;
+  left: 50%;
+  top: 50%;
+  box-shadow:
+    0 0 0 1px #bd955f7a,
+    0 16px 48px #01070699;
+  transform-origin: center;
+  transform: translate(-50%, -50%) scale(0);
+}
+#inspect {
+  display: grid;
+  grid-template-rows: auto minmax(230px, 1fr) auto;
+  min-width: 0;
+}
+nav,
+form {
+  padding: 18px 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+nav button {
+  background: none;
+  border: 1px solid transparent;
+}
+input {
+  width: 70px;
+  padding: 8px 4px;
+  text-align: center;
+}
+form button {
+  padding: 8px 12px;
+}
+label,
+form {
+  color: #d8cebc;
+}
+output {
+  min-width: 42px;
+  text-align: right;
+}
+@media (max-width: 900px) {
+  #gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(220px, 1fr));
+  }
+  .caption b {
+    font-size: 22px;
+  }
+  .card {
+    padding: 10px 10px 0;
+  }
+  nav,
+  form {
+    padding: 12px 0;
+    gap: 6px;
+  }
+  nav button {
+    padding: 7px;
+  }
+}
+@media (max-width: 590px) {
+  header {
+    min-height: 60px;
+    padding: 12px 0;
+  }
+  #overview {
+    text-align: right;
+    max-width: 116px;
+    font-size: 12px;
+  }
+  h1 svg {
+    width: 22px;
+  }
+  .caption {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+  }
+  #all,
+  form,
+  nav {
+    font-size: 13px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  input {
+    width: 48px;
+    appearance: textfield;
+  }
+  input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  label {
+    gap: 4px;
+    font-size: 12px;
+  }
+  form button,
+  #all {
+    padding: 8px;
+  }
+  output {
+    display: none;
+  }
+}

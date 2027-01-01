@@ -64,26 +64,21 @@ svg {
   stroke-linejoin: round;
 }
 #office,
-#pan,
+#stage,
 #inside,
 #view {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-#pan {
-  overflow-x: auto;
-  scrollbar-width: none;
+#stage,
+#office {
+  overflow: clip;
+  touch-action: pinch-zoom;
 }
 #room {
   position: absolute;
-  width: max(100%, min(177.68dvh, 110vw));
-  height: max(100%, min(56.28vw, 125dvh));
-  top: 50%;
-  /* Keep the pot, desk plaque and drawers in view on narrower desktops. */
-  left: 32%;
-  translate: -32% -50%;
-  background: url('/assets/study.webp') center/100% 100%;
+  background: var(--study) center / 100% 100%;
   container-type: inline-size;
   isolation: isolate;
   transition: transform 0.82s cubic-bezier(0.65, 0, 0.24, 1);
@@ -95,26 +90,18 @@ svg {
 }
 .portrait {
   position: absolute;
-  left: 64.55%;
-  width: 7.04%;
-  height: 19.9%;
-  top: 17.45%;
   filter: sepia(0.48) brightness(0.88);
   mix-blend-mode: multiply;
 }
 .mini {
   position: absolute;
-  left: 58.1%;
-  top: 68.8%;
-  width: 9.4%;
-  height: 10.5%;
   transform: matrix(1, -0.11, 0.54, 0.92, 0, 0);
   overflow: hidden;
   color: #331f0d;
   font:
-    700 0.66cqw/1.02 Georgia,
+    700 var(--print-size)/1.02 Georgia,
     serif;
-  padding: 0.42cqw;
+  padding: 0.6em;
   background: #f2d19b;
   box-shadow: 0.08cqw 0.08cqw 0.22cqw #150700b3;
 }
@@ -131,24 +118,22 @@ svg {
 .mini small {
   display: block;
   border-block: 1px solid;
-  font-size: 0.46cqw;
+  font-size: 0.69em;
   padding: 0.08cqw 0;
   text-align: center;
   margin-bottom: 0.12cqw;
 }
 .lever {
   position: absolute;
-  left: 70.58%;
-  width: 2.2%;
-  top: 43.23%;
-  height: 6.6%;
-  background: url('/assets/study.webp') 72.17% 46.25%/4545% 1515%;
+  background: url('/assets/switch.webp') center / 100% 100%;
   /* The artwork has the lever down. Flip only the toggle, leaving the plate fixed. */
   clip-path: inset(26% 20% 26% 20%);
   transform: scaleY(-1);
   pointer-events: none;
 }
-.night .lever { display: none; }
+.night .lever {
+  display: none;
+}
 #office:after {
   content: '';
   pointer-events: none;
@@ -167,18 +152,7 @@ svg {
   position: absolute;
   pointer-events: none;
 }
-.big-ben,
-.snow {
-  left: 0;
-  top: 9.883%;
-  width: 17.943%;
-  height: 49.31%;
-}
 .steam {
-  left: 25.12%;
-  top: 57.39%;
-  width: 5.98%;
-  height: 13.82%;
   mix-blend-mode: screen;
 }
 .night .snow {
@@ -221,12 +195,9 @@ svg {
 }
 .nameplate {
   pointer-events: none;
-  left: 7.72%;
-  top: 76.5%;
-  width: 16.15%;
-  height: 8.2%;
   color: #f3ce8a;
-  transform: perspective(30cqw) rotateX(11deg);
+  container-type: inline-size;
+  transform: perspective(50cqw) rotateX(11deg);
   background-blend-mode: overlay, normal, normal;
   background:
     var(--patina),
@@ -249,14 +220,14 @@ svg {
 .nameplate:before {
   content: '';
   position: absolute;
-  inset: 0.21cqw;
-  border: 0.06cqw solid #d49f576e;
+  inset: 1.26cqw;
+  border: 0.36cqw solid #d49f576e;
   background:
-    radial-gradient(circle at 5% 50%, #ffdfa4, #9c661e 0.095cqw, #321901 0.16cqw, transparent 0.19cqw),
-    radial-gradient(circle at 95% 50%, #ffdfa4, #9c661e 0.095cqw, #321901 0.16cqw, transparent 0.19cqw);
+    radial-gradient(circle at 5% 50%, #ffdfa4, #9c661e 0.57cqw, #321901 0.96cqw, transparent 1.14cqw),
+    radial-gradient(circle at 95% 50%, #ffdfa4, #9c661e 0.57cqw, #321901 0.96cqw, transparent 1.14cqw);
 }
 .nameplate h1 {
-  font-size: 2.14cqw;
+  font-size: 13.25cqw;
   letter-spacing: -0.02em;
   font-weight: 600;
   line-height: 1;
@@ -264,7 +235,7 @@ svg {
 }
 .nameplate div {
   font:
-    0.76cqw/1.18 Karla,
+    4.72cqw/1.18 Karla,
     sans-serif;
   letter-spacing: 0.15em;
   color: #e6bb7c;
@@ -274,17 +245,14 @@ svg {
 .mantel a:after {
   content: '';
   position: absolute;
-  inset: 100% -0.6cqw auto;
-  height: 0.62cqw;
+  inset: 100% -3.7cqw auto;
+  height: 3.8cqw;
   background: linear-gradient(#422010, #a45b27 32%, #542207 50%, #2a0c02 78%, #140602);
   clip-path: polygon(2% 0, 98% 0, 100% 63%, 100% 100%, 0 100%, 0 63%);
   border-radius: 0.1cqw;
 }
 .mantel {
-  left: 54.97%;
-  top: 46.06%;
-  width: 8.12%;
-  height: 6.4%;
+  container-type: inline-size;
   display: flex;
   justify-content: space-between;
   filter: drop-shadow(0.19cqw 0.18cqw 0.17cqw #040500d9);
@@ -298,7 +266,7 @@ svg {
   color: #311b0e;
   background-blend-mode: overlay, normal, normal;
   background: var(--patina), linear-gradient(165deg, #5f33080f, #75360548), var(--brass);
-  border: 0.17cqw solid #492310;
+  border: 2cqw solid #492310;
   border-radius: 0.27cqw;
   box-shadow:
     0 -0.08cqw 0.02cqw #b06c2b,
@@ -306,13 +274,13 @@ svg {
     inset 0 0 0 0.16cqw #9b6425,
     inset 0 0 0 0.22cqw #533413,
     inset -0.23cqw -0.24cqw 0.15cqw #ffebaf;
-  font: 2.08cqw/1 Symbols;
+  font: 25cqw/1 Symbols;
   text-shadow: 0 0.065cqw 0.05cqw #ffdb89;
   transition: filter 0.22s;
 }
 .mantel a:after {
-  inset: 97% -0.33cqw auto;
-  height: 0.44cqw;
+  inset: 97% -4cqw auto;
+  height: 5cqw;
 }
 .mantel a:first-child:before {
   content: '\f099';
@@ -358,10 +326,7 @@ svg {
 /* The dial replaces the stationary hands within the original brass bezel. */
 .clock {
   position: absolute;
-  width: 4.32%;
-  height: 7.68%;
-  top: 41.1%;
-  left: 38.45%;
+
   stroke: #2c160b;
   transition: filter 0.3s;
 }
@@ -380,13 +345,14 @@ svg {
   filter: brightness(var(--clock-light, 0.15));
 }
 .lamp-off #room:before {
-  /* Only the left half changes when the desk lamp is switched off. Keep
-     the overhead shadows on the cabinet until the wall lights go out. */
   content: '';
   position: absolute;
-  inset: 0 50% 0 0;
+  inset: 0;
   z-index: -1;
-  background: url('/assets/unlit.webp') left / 200% 100%;
+  background: var(--unlit) center / 100% 100%;
+}
+.lamp-off #room:not(.compact):before {
+  clip-path: inset(0 50% 0 0);
 }
 .object {
   position: absolute;
@@ -441,7 +407,7 @@ svg {
   z-index: 2;
 }
 /* The bust stands between the glass and the viewer. */
-.window svg {
+#room:not(.compact) .window svg {
   mask:
     url('/assets/julian.webp') 302.27% 141.53% / 85.526% 36.237% no-repeat,
     linear-gradient(white, white);
@@ -482,7 +448,11 @@ button.object:focus-visible {
 .object.switch:before {
   content: '';
   position: absolute;
-  inset: -6px -10px;
+  left: 50%;
+  top: 50%;
+  width: max(44px, 125%);
+  height: max(44px, 120%);
+  translate: -50% -50%;
 }
 .object span {
   position: absolute;
@@ -541,7 +511,6 @@ button.object:hover svg {
     bottom: calc(100% + min(9px, 50dvh - min(21.04vw, 46.7dvh) - 32px));
   }
 }
-.mobile,
 #orb {
   display: none;
 }
@@ -549,8 +518,7 @@ button.object:hover svg {
   pointer-events: none;
 }
 .away header,
-.away .object,
-.away .mobile {
+.away .object {
   opacity: 0;
   transition: opacity 0.25s;
 }
@@ -579,35 +547,6 @@ button.object:hover svg {
   overscroll-behavior: contain;
 }
 @media (max-aspect-ratio: 6/5) {
-  #room {
-    width: max(100%, 145dvh);
-    height: 100%;
-    left: 0;
-    translate: 0 -50%;
-  }
-  .mobile {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    position: absolute;
-    inset: auto 0 0;
-    background: linear-gradient(transparent, #090b0afa 39%);
-    padding: 40px 5px max(15px, env(safe-area-inset-bottom));
-    z-index: 1;
-    font: 600 clamp(17px, 4.7vw, 23px) Study;
-  }
-  .mobile > * {
-    padding: 10px;
-  }
-  .mobile svg {
-    color: var(--outline);
-    filter: drop-shadow(0 0 4px #ffb342ab);
-    width: 24px;
-  }
-  .mobile :is(a, button):is(:hover, :focus-visible) svg {
-    color: var(--bright-outline);
-    filter: drop-shadow(0 0 3px #ffdf89) drop-shadow(0 0 9px #ffb342);
-  }
   .glass {
     height: 39px;
     font-size: 14px;
@@ -639,7 +578,7 @@ button.object:hover svg {
   background: radial-gradient(circle at var(--x) var(--y), #90ddff55, #080911ce 19%, #030715ed 40%);
 }
 .night:not(.lamp-off) #room:not(.lit):after {
-  mask-image: radial-gradient(ellipse 23% 34% at 26% 62%, transparent 22%, black);
+  mask-image: radial-gradient(ellipse 36% 32% at var(--shade), transparent 22%, black);
 }
 .night:not(.away) #orb {
   display: block;
@@ -1254,7 +1193,7 @@ button.object:hover svg {
 /* The moving leaf uses the same crop as the fixed camera's bookshelf. */
 .bookcase {
   position: absolute;
-  inset: 0 0 0 91.866%;
+
   perspective: 60cqw;
   z-index: 2;
   cursor: pointer;
@@ -1269,7 +1208,7 @@ button.object:hover svg {
   background:
     radial-gradient(ellipse at 55% 50%, #fba23c75, transparent 65%),
     linear-gradient(#090401f7, #2b120698 40%, #140805bd 76%, #090401),
-    url('/assets/study.webp') right center/1229.41% 100%;
+    var(--study) var(--hinge) top / var(--door-size);
   box-shadow:
     inset 0 0 25px 8px #180d06,
     -20px 0 70px #fc9d3544;
@@ -1306,7 +1245,7 @@ button.object:hover svg {
   display: block;
   height: 100%;
   transform-origin: right;
-  background: url('/assets/study.webp') right center/1229.41% 100%;
+  background: var(--study) var(--hinge) top / var(--door-size);
   box-shadow:
     -5px 0 0 #361e0e,
     -9px 0 4px #170c07;
@@ -1319,4 +1258,106 @@ button.object:hover svg {
   to {
     transform: rotateY(-88deg);
   }
+}
+
+.compact .laptop {
+  z-index: 2;
+}
+.compact .lamp {
+  z-index: 3;
+}
+.compact .plant {
+  z-index: 1;
+}
+.compact .cabinet span {
+  bottom: auto;
+  top: 16%;
+}
+.compact .nameplate {
+  border-width: 0.33cqw;
+}
+@media (hover: none), (max-width: 720px) {
+  .object span {
+    font-size: clamp(14px, 3.8vw, 19px);
+  }
+  .object.laptop span,
+  .object.desk span,
+  .object.cabinet span {
+    visibility: visible;
+    opacity: 1;
+    translate: -50% -50%;
+    bottom: auto;
+    background: #140d06e6;
+    border-radius: 2px;
+    padding: 2px 6px;
+    box-shadow: 0 2px 5px #15090466;
+    text-shadow: 0 1px 2px #000;
+  }
+  .object.laptop span {
+    top: 36%;
+    background: none;
+    box-shadow: none;
+  }
+  .object.desk span {
+    top: 31%;
+    left: 39%;
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(110deg, #ebcb94, #ffe7b9);
+    color: #321a0b;
+    border-block: 1px solid;
+    border-radius: 0;
+    text-shadow: none;
+    transform: rotate(-6deg) skewX(11deg);
+  }
+  .object.cabinet span {
+    top: var(--drawer-label);
+    left: 57%;
+    color: #3e1d0b;
+    background: linear-gradient(105deg, #deb275, #ffe0a2 56%, #d59e5c);
+    box-shadow:
+      inset 0 0 2px #3e1707,
+      0 0 0 1px #edbf76,
+      0 0 0 3px #4a270c,
+      1px 4px 5px #0c0802;
+    text-shadow: none;
+    font-weight: 700;
+    font-size: clamp(13px, 3.5vw, 18px);
+  }
+  .night .object.cabinet span,
+  .night .object.desk span {
+    filter: brightness(0.68);
+  }
+  .night .object span {
+    opacity: 0.75;
+  }
+}
+[data-layout='portrait'] .mantel:before {
+  content: '';
+  position: absolute;
+  inset: 100% -10% -16%;
+  background: linear-gradient(#a15a25, #341505 45%, #210f06);
+  border-radius: 2px;
+}
+/* Keep the original projection in the centre of very wide screens. */
+#room[data-layout='panorama'] .wings:before,
+#room[data-layout='panorama'] .wings:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 47%;
+  background: url('/assets/stacks.webp') left top / 100% 100%;
+}
+#room[data-layout='panorama'] .wings:before {
+  left: 100%;
+}
+#room[data-layout='panorama'] .wings:after {
+  right: 100%;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(90deg, #0002, #000b 50%, black);
+}
+.night #room[data-layout='panorama'] .wings:before,
+.night #room[data-layout='panorama'] .wings:after {
+  filter: brightness(0.2);
 }

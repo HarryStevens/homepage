@@ -1,3 +1,4 @@
+import { identity, project } from './layouts.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import { softenOrbShadows } from './shadows.js'
@@ -19,13 +20,13 @@ function atmosphere(scene) {
   )
   points.frustumCulled = false
   scene.add(points)
-  return (time, night) => {
+  return (time, night, layout) => {
     points.visible = !night
     for (let i = 0; i < dust.length / 3; i++) {
       dust.set(
         [
-          250 + ((i * 139) % 946) + 14 * Math.sin(time * 0.44 + i),
-          235 + ((i * 73 + time * (3 + (i % 5))) % 350),
+          layout.width * (0.15 + ((i * 139) % 946) / W) + 14 * Math.sin(time * 0.44 + i),
+          H - layout.height * (0.28 + ((i * 73 + time * (3 + (i % 5))) % 350) / H),
           535,
         ],
         i * 3,
@@ -35,7 +36,7 @@ function atmosphere(scene) {
   }
 }
 
-function lighting(room, map, emissiveMap, julian) {
+function lighting(room, layout, map, emissiveMap, julian) {
   const surfaces = {}
   // Painted diffuse detail stays registered with the original camera. Vary
   // the strength and spread of moving reflections by surface finish.
@@ -56,7 +57,7 @@ function lighting(room, map, emissiveMap, julian) {
   }
   surfaces.paper = new THREE.MeshPhongMaterial({ color: 0xead9be, specular: 0x000000 })
   for (const surface of Object.values(surfaces)) surface.onBeforeCompile = softenOrbShadows
-  furnish(room, surfaces, julian.scene.children[0].geometry)
+  furnish(room, surfaces, julian.scene.children[0].geometry.clone(), layout)
   const ambient = new THREE.HemisphereLight(0x9ab6ed, 0x9c8377, 0.48)
   const orb = new THREE.PointLight(0x9ce5ff, 156000, 700, 2)
   orb.castShadow = true
@@ -70,8 +71,9 @@ function lighting(room, map, emissiveMap, julian) {
   // The lamp's baked light includes the saturated reflection and light inside
   // the shade. Its down-light supplies local shadows on the 3D objects.
   const lamp = new THREE.SpotLight(0xffdb98, 88000, 595, 1.12, 0.78)
-  lamp.position.set(452, H - 498, 274)
-  lamp.target.position.set(449, H - 702, 383)
+  const [x, y] = project(layout.lamp || identity, [452, 498, 0, 0])
+  lamp.position.set(x, H - y, 274)
+  lamp.target.position.set(x - 3, H - y - 204, 383)
   lamp.castShadow = true
   lamp.shadow.autoUpdate = false
   lamp.shadow.needsUpdate = true
@@ -82,9 +84,9 @@ function lighting(room, map, emissiveMap, julian) {
   return (x, y, t, lampOn, moved) => {
     lamp.intensity = lampOn ? 88000 : 0
     for (const mat of Object.values(surfaces)) mat.emissiveIntensity = lampOn ? 0.81 : 0
-    const px = x * W,
-      py = y * H
-    orb.position.set(px, H - py, orbDepth(px, py))
+    const px = x * layout.width,
+      py = y * layout.height
+    orb.position.set(px, H - py, orbDepth(px, py, layout))
     orb.shadow.needsUpdate = moved
     orb.intensity = 156000 * (1 + 0.035 * Math.sin(t * 2.3))
     bounce.position.copy(orb.position)
@@ -106,15 +108,43 @@ export async function start(canvas, state) {
   scene.add(room)
   const move = atmosphere(scene)
   const loader = new THREE.TextureLoader()
-  const maps = await Promise.all([
-    ...['unlit', 'lamp'].map(async (name) => {
-      const texture = await loader.loadAsync('/assets/' + name + '.webp')
-      texture.colorSpace = THREE.SRGBColorSpace
-      return texture
-    }),
-    new GLTFLoader().loadAsync('/assets/julian.glb'),
-  ])
-  const illuminate = lighting(room, ...maps)
+  const julian = await new GLTFLoader().loadAsync('/assets/julian.glb')
+  let current,
+    illuminate,
+    revision = 0
+  async function changeProjection(layout) {
+    const request = ++revision
+    // Show the CSS light while the next pair of textures loads. A resize
+    // back across the breakpoint may supersede this request.
+    canvas.parentElement.classList.remove('lit')
+    renderer.clear()
+    illuminate = null
+    room.traverse((object) => {
+      object.geometry?.dispose()
+      object.material?.dispose()
+      object.material?.map?.dispose()
+      object.material?.emissiveMap?.dispose()
+      object.shadow?.dispose()
+    })
+    room.clear()
+    camera.right = layout.width
+    camera.bottom = H - layout.height
+    camera.updateProjectionMatrix()
+    const prefix = layout.table ? layout.id + '-' : ''
+    const maps = await Promise.all(
+      ['unlit', 'lamp'].map(async (name) => {
+        const texture = await loader.loadAsync('/assets/' + prefix + name + '.webp')
+        texture.colorSpace = THREE.SRGBColorSpace
+        return texture
+      }),
+    )
+    if (request !== revision) {
+      maps.forEach((map) => map.dispose())
+      return
+    }
+    illuminate = lighting(room, layout, ...maps, julian)
+    resized = true
+  }
   let last = -Infinity,
     lastNight,
     lastLamp,
@@ -127,10 +157,14 @@ export async function start(canvas, state) {
   renderer.setAnimationLoop((ms) => {
     if (!state.active || document.hidden) return
     const { x, y, night, lamp, reduced } = state
-    const moved = x !== lastX || y !== lastY || night !== lastNight
+    if (current !== state.layout) {
+      current = state.layout
+      changeProjection(current).catch((err) => console.warn('Using the low-power office.', err))
+    }
+    const moved = resized || x !== lastX || y !== lastY || night !== lastNight
     if (!moved && lamp === lastLamp && !resized && (reduced || ms - last < 50)) return
     if (resized) {
-      const scale = Math.min(devicePixelRatio, W / canvas.clientWidth, 2)
+      const scale = Math.min(devicePixelRatio, current.width / canvas.clientWidth, 2)
       renderer.setSize(canvas.clientWidth * scale, canvas.clientHeight * scale, false)
       resized = false
     }
@@ -138,11 +172,11 @@ export async function start(canvas, state) {
     const t = reduced ? 0 : ms / 1000
     // In the lit room the two precomputed exposures are sufficient. Leave
     // only transparent dust on the canvas until orb mode starts.
-    room.visible = night
-    if (night) illuminate(x, y, t, lamp, moved)
-    move(t, night)
+    room.visible = night && !!illuminate
+    if (room.visible) illuminate(x, y, t, lamp, moved)
+    move(t, night, current)
     renderer.render(scene, camera)
-    if (lastNight === undefined) canvas.parentElement.classList.add('lit')
+    if (illuminate) canvas.parentElement.classList.add('lit')
     lastX = x
     lastY = y
     lastNight = night
