@@ -17,7 +17,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   const objects = page.locator('.object')
   await expect(objects).toHaveCount(18)
   await expect(page).toHaveTitle('Harry Stevens')
-  for (const object of await page.locator('.desk, .laptop, .cabinet').all()) {
+  for (const object of await page.locator('.desk, .laptop, .cabinet, .frame').all()) {
     const outline = object.locator('svg')
     const label = object.locator('span')
     await expect(outline).toHaveCSS('opacity', '0')
@@ -47,14 +47,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await page.locator(control).hover()
     await expect(outline).toHaveCSS('opacity', '1')
   }
-  const frame = page.locator('.frame svg')
-  await expect(frame).toHaveCSS('opacity', '0.49')
-  const restingGlow = await frame.evaluate((el) => getComputedStyle(el).filter)
-  await page.locator('.frame').hover()
   await expect(page.locator('.frame')).toHaveAccessibleName('Old site')
-  await expect(page.locator('.frame span')).toHaveCount(0)
-  await expect(frame).toHaveCSS('opacity', '1')
-  await expect(frame).not.toHaveCSS('filter', restingGlow)
+  await expect(page.locator('.frame span')).toHaveText('Old site')
   const room = await page.locator('#room').boundingBox()
   const target = (x, y) =>
     page.evaluate(
@@ -203,7 +197,7 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await page.mouse.move(620, 210)
   await expect(lights.locator('svg')).toHaveCSS('opacity', '0')
   await expect.poll(brightness).toBeLessThan(on * 0.23)
-  for (const selector of ['.desk', '.laptop', '.cabinet']) {
+  for (const selector of ['.desk', '.laptop', '.cabinet', '.frame']) {
     const object = page.locator(selector)
     await expect(object.locator('svg')).toHaveCSS('opacity', '0')
     await object.hover()
@@ -468,7 +462,7 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
       for (const selector of areas) {
         const el = room.querySelector(selector)
         const box = el.getBoundingClientRect()
-        if (['.desk', '.laptop', '.cabinet'].includes(selector)) {
+        if (['.desk', '.laptop', '.cabinet', '.frame'].includes(selector)) {
           const label = el.querySelector('span').getBoundingClientRect()
           if (
             !label.width ||
