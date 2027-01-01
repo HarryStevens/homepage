@@ -1,3 +1,5 @@
+import { layouts } from '../office/layouts.js'
+import { interior, stacks } from './interiors.js'
 import sharp from 'sharp'
 import { study } from './study.js'
 import { drawers, W, H } from '../office/room.js'
@@ -72,9 +74,32 @@ export async function bakeLighting() {
       }
     }
   }
-  const save = (pixels, name) =>
-    sharp(pixels, { raw: { width, height, channels: 3 } })
-      .webp({ quality: 91 })
-      .toFile('dist/assets/' + name + '.webp')
-  await Promise.all([save(data, 'study'), save(room, 'unlit'), save(lamp, 'lamp')])
+  async function save(width, height, prefix, day, dark, glow) {
+    await Promise.all(
+      [
+        ['study', day],
+        ['unlit', dark],
+        ['lamp', glow],
+      ].map(([name, pixels]) =>
+        sharp(pixels, { raw: { width, height, channels: 3 } })
+          .webp({ quality: 91 })
+          .toFile('dist/assets/' + prefix + name + '.webp'),
+      ),
+    )
+  }
+  await save(width, height, '', data, room, lamp)
+  await stacks(data)
+  await sharp(data, { raw: { width, height, channels: 3 } })
+    .extract({ left: 1180, top: 407, width: 36, height: 62 })
+    .webp({ lossless: true })
+    .toFile('dist/assets/switch.webp')
+  for (const layout of layouts.filter((l) => l.table)) {
+    const day = await interior(layout, data, true)
+    const dark = await interior(layout, room, false)
+    const glow = Buffer.alloc(day.length)
+    for (let i = 0; i < day.length; i++) {
+      glow[i] = Math.round(255 * Math.pow(Math.max(0, linear[day[i]] - linear[dark[i]]), 1 / 2.2))
+    }
+    await save(layout.width, layout.height, layout.id + '-', day, dark, glow)
+  }
 }

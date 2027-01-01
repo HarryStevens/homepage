@@ -17,14 +17,18 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   const objects = page.locator('.object')
   await expect(objects).toHaveCount(18)
   await expect(page).toHaveTitle('Harry Stevens')
-  for (const object of await page.locator('a.object:not(.discovery)').all()) {
-    await expect(object.locator('span')).toBeHidden()
+  for (const object of await page.locator('.desk, .laptop, .cabinet, .frame').all()) {
     const outline = object.locator('svg')
-    await expect(outline).toBeVisible()
+    const label = object.locator('span')
+    await expect(outline).toHaveCSS('opacity', '0')
+    await expect(label).toBeVisible()
+    const before = await label.boundingBox()
+    await object.hover()
+    await expect(outline).toHaveCSS('opacity', '1')
     await expect(outline).toHaveCSS('filter', /drop-shadow/)
-    const opacity = await outline.evaluate((el) => Number(getComputedStyle(el).opacity))
-    expect(opacity).toBeGreaterThan(0)
-    expect(opacity).toBeLessThan(0.6)
+    expect(await label.boundingBox()).toEqual(before)
+    await page.mouse.move(600, 70)
+    await expect(outline).toHaveCSS('opacity', '0')
   }
   await expect(page.locator('.lamp span, .switch span, .discovery span, .sound, audio')).toHaveCount(0)
   for (const control of ['.lamp', '.switch']) {
@@ -43,18 +47,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await page.locator(control).hover()
     await expect(outline).toHaveCSS('opacity', '1')
   }
-  const frame = page.locator('.frame svg')
-  const restingGlow = await frame.evaluate((el) => getComputedStyle(el).filter)
-  await page.locator('.frame').hover()
-  const label = page.locator('.frame span')
-  await expect(label).toBeVisible()
-  await expect(frame).toHaveCSS('opacity', '1')
-  await expect(frame).not.toHaveCSS('filter', restingGlow)
-  await expect(label).toHaveCSS('color', await frame.evaluate((el) => getComputedStyle(el).stroke))
-  await expect(label).toHaveCSS('font-family', /Study/)
-  await expect(label).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  const box = await label.boundingBox()
-  expect(box.y + box.height).toBeLessThan((await page.locator('.frame').boundingBox()).y)
+  await expect(page.locator('.frame')).toHaveAccessibleName('Old site')
+  await expect(page.locator('.frame span')).toHaveText('Old site')
   const room = await page.locator('#room').boundingBox()
   const target = (x, y) =>
     page.evaluate(
@@ -203,6 +197,17 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await page.mouse.move(620, 210)
   await expect(lights.locator('svg')).toHaveCSS('opacity', '0')
   await expect.poll(brightness).toBeLessThan(on * 0.23)
+  for (const selector of ['.desk', '.laptop', '.cabinet', '.frame']) {
+    const object = page.locator(selector)
+    await expect(object.locator('svg')).toHaveCSS('opacity', '0')
+    await object.hover()
+    await expect(object.locator('svg')).toHaveCSS('opacity', '1')
+  }
+  await page.mouse.move(600, 70)
+  await page.locator('.desk').focus()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.laptop svg')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.desk svg')).toHaveCSS('opacity', '0')
   await lamp.click()
   await expect(lamp.locator('svg')).toHaveCSS('opacity', '1')
   await page.mouse.move(620, 210)
@@ -296,46 +301,71 @@ test('the cabinet handle casts its shadow away from the orb', async ({ page }) =
   await expect(page.locator('#orb')).toBeHidden()
   expect(failures).toEqual([])
 })
-test('night orb follows touch drags and leaves object taps alone', async ({ browser }) => {
+test('night orb follows touch drags and preserves taps across responsive layouts', async ({
+  browser,
+}) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
+    reducedMotion: 'reduce',
   })
   await page.goto('/')
-  const light = page.locator('.mobile .light')
-  await light.tap()
   const orb = page.locator('#orb')
+  const articlesLink = page.locator('.desk')
+  const light = page.locator('.switch')
+  await light.tap()
+  await expect(orb).toBeVisible()
   const at = (x, y) => expect(orb).toHaveAttribute('style', `transform: translate(${x}px, ${y}px);`)
-  await page.touchscreen.tap(190, 700)
-  await at(190, 700)
-
   const session = await page.context().newCDPSession(page)
   const touch = (type, x, y) =>
     session.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     })
-  await touch('touchStart', 320, 700)
-  await touch('touchMove', 210, 700)
-  await touch('touchMove', 90, 700)
-  await touch('touchEnd')
-  await at(90, 700)
-  await expect(page.locator('#pan')).toHaveJSProperty('scrollLeft', 0)
 
-  const articlesLink = page.locator('.mobile a[href="#articles"]')
-  const link = await articlesLink.boundingBox()
-  await touch('touchStart', link.x + 15, link.y + 15)
-  await at(90, 700)
-  await touch('touchMove', 320, 450)
-  await at(320, 450)
-  await touch('touchMove', 60, 450)
-  await at(60, 450)
-  await touch('touchEnd')
-  await expect(page.locator('#inside')).toBeHidden()
-  await articlesLink.tap()
-  await expect(page.locator('#inside')).toBeVisible()
-  await at(60, 450)
+  for (const [width, height, layout] of [
+    [390, 844, 'phone'],
+    [844, 390, 'panorama'],
+    [768, 1024, 'portrait'],
+    [900, 900, 'square'],
+    [1024, 768, 'landscape'],
+    [1440, 900, 'study'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('#room')).toHaveAttribute('data-layout', layout)
+    const x = width / 2,
+      y = height / 2
+    await page.touchscreen.tap(x, 20)
+    await at(x, 20)
+    await touch('touchStart', x, 20)
+    await touch('touchMove', x + 90, 20)
+    await touch('touchMove', x - 90, 20)
+    await touch('touchEnd')
+    await at(x - 90, 20)
+
+    // Begin on the painted newspaper, allowing a small wobble before dragging.
+    const link = await articlesLink.boundingBox()
+    const left = Math.round(link.x + link.width / 2)
+    const top = Math.round(link.y + link.height / 2)
+    await touch('touchStart', left, top)
+    await touch('touchMove', left + 3, top + 2)
+    await at(x - 90, 20)
+    await touch('touchMove', x, y)
+    await at(x, y)
+    await touch('touchMove', 60, y)
+    await touch('touchEnd')
+    await at(60, y)
+    await expect(page.locator('#inside')).toBeHidden()
+    await expect(page.locator('#stage')).toHaveJSProperty('scrollLeft', 0)
+    await articlesLink.tap()
+    await expect(page.locator('#view.articles')).toBeVisible()
+    await at(60, y)
+    await page.locator('.back').tap()
+    await expect(page.locator('#inside')).toBeHidden()
+  }
+  await light.tap()
+  await expect(orb).toBeHidden()
   await page.close()
 })
 test('phone navigation works without WebGL', async ({ browser }) => {
@@ -358,17 +388,17 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await expect(page.locator('.clip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
-  await page.locator('.mobile .light').tap()
+  await page.locator('.switch').tap()
   await expect(page.locator('#orb')).toBeVisible()
-  await page.locator('.mobile a[href="#libraries"]').tap()
+  await page.locator('.cabinet').tap()
   await expect(page.locator('.contents:visible')).toBeInViewport()
   await page.locator('.filetab').last().tap()
   await expect(page.locator('.folder').last().locator('.slip')).toHaveCount(2)
   await expect(page.locator('.folder').last().locator('.slip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
-  await expect(page.locator('.mobile')).toHaveCount(1)
-  await page.locator('.mobile a[href="#blog"]').tap()
+  await expect(page.locator('.mobile')).toHaveCount(0)
+  await page.locator('.laptop').tap()
   await expect(page.locator('.entry').first()).toBeInViewport()
   await page.close()
 })
@@ -429,9 +459,177 @@ test('the secret door opens only in an enabled build and resets on return', asyn
     await expect(door).toHaveCount(0)
     return
   }
-  await page.mouse.click(1615, 510)
-  await expect(door).toHaveClass(/opening/)
-  await expect(page).toHaveURL('https://write.harryjstevens.com/')
-  await page.goBack()
-  await expect(door).not.toHaveClass(/opening/)
+  for (const [width, height] of [
+    [1672, 941],
+    [390, 844],
+    [768, 1024],
+    [900, 900],
+    [1024, 768],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    if (width === 1672) await page.mouse.click(1615, 510)
+    else await door.click()
+    await expect(door).toHaveClass(/opening/)
+    await expect(page).toHaveURL('https://write.harryjstevens.com/')
+    await page.goBack()
+    await expect(door).not.toHaveClass(/opening/)
+  }
+})
+
+test('rotation and layout boundaries keep the painted links on screen and clickable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const enabled = await page.locator('.bookcase').count()
+  const sizes = [
+    [320, 568],
+    [360, 800],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+    [280, 653],
+    [360, 601],
+    [540, 720],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+    [720, 720],
+    [1024, 768],
+    [1280, 1024],
+    [1366, 768],
+    [1440, 900],
+    [1536, 864],
+    [1920, 1080],
+    [2560, 1080],
+    [3440, 1440],
+    [3840, 1080],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [915, 412],
+    [812, 320],
+    ...[590, 850, 1160, 1580, 1860].flatMap((w) => [
+      [w - 1, 1000],
+      [w, 1000],
+    ]),
+  ]
+  const layouts = new Set()
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    const result = await page.evaluate(async (enabled) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const room = document.querySelector('#room')
+      const stage = document.querySelector('#stage')
+      const problems = []
+      const areas = ['.desk', '.laptop', '.cabinet', '.lamp', '.switch', '.frame']
+      if (enabled) areas.push('.bookcase')
+      for (const selector of areas) {
+        const el = room.querySelector(selector)
+        const box = el.getBoundingClientRect()
+        if (['.desk', '.laptop', '.cabinet', '.frame'].includes(selector)) {
+          const label = el.querySelector('span').getBoundingClientRect()
+          if (
+            !label.width ||
+            label.left < box.left ||
+            label.right > box.right ||
+            label.top < box.top ||
+            label.bottom > box.bottom
+          )
+            problems.push(selector + ' label missing or outside object')
+        }
+        const left = Math.max(0, box.left),
+          top = Math.max(0, box.top)
+        const w = Math.min(innerWidth, box.right) - left
+        const h = Math.min(innerHeight, box.bottom) - top
+        const hit = document.elementFromPoint(
+          left + w / 2,
+          top + h * (selector === '.cabinet' ? 0.22 : 0.5),
+        )
+        if (!el.contains(hit)) problems.push(selector + ' is blocked by ' + hit?.outerHTML.slice(0, 75))
+        if (selector !== '.bookcase' && (w < box.width - 1 || h < box.height - 1))
+          problems.push(selector + ' partially hidden')
+        if (selector === '.bookcase' && w < 30) problems.push('door too narrow')
+      }
+      const plate = room.querySelector('h1').getBoundingClientRect()
+      if (plate.left < 0 || plate.right > innerWidth || plate.top < 0 || plate.bottom > innerHeight)
+        problems.push('clipped nameplate')
+      const root = document.scrollingElement
+      stage.scrollTo(100, 100)
+      if (
+        root.scrollWidth > innerWidth ||
+        root.scrollHeight > innerHeight ||
+        stage.scrollLeft ||
+        stage.scrollTop
+      )
+        problems.push('scrollable')
+      const clock = room.querySelector('.clock').getBoundingClientRect()
+      if (Math.abs(clock.width - clock.height) > 0.1) problems.push('distorted clock')
+      return { layout: room.dataset.layout, problems }
+    }, enabled)
+    layouts.add(result.layout)
+    expect.soft(result.problems, width + ' × ' + height + ' ' + result.layout).toEqual([])
+  }
+  expect(layouts.size).toBe(6)
+})
+
+test('review opens the real room, rotates it and accepts a custom size', async ({ page }) => {
+  await page.goto('/review/')
+  await expect(page.locator('.card')).toHaveCount(6)
+  await page.getByRole('button', { name: /Phone/ }).click()
+  const office = page.frameLocator('#preview iframe')
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'phone')
+  await office.locator('.laptop').click()
+  await expect(office.locator('.entry').first()).toBeVisible()
+  await office.locator('.back').click()
+  await office.locator('.lamp').click()
+  await page.getByRole('button', { name: 'Rotate' }).click()
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'panorama')
+  await expect(office.locator('.lamp')).toHaveAttribute('aria-pressed', 'false')
+  await expect(office.locator('.laptop')).toBeInViewport()
+  await office.locator('.desk').click()
+  await expect(office.locator('.clip').first()).toBeVisible()
+  await office.locator('.back').click()
+  await page.getByLabel('Width').fill('768')
+  await page.getByLabel('Height').fill('1024')
+  await page.getByRole('button', { name: 'Resize' }).click()
+  await expect(office.locator('#room')).toHaveAttribute('data-layout', 'portrait')
+  await expect(office.locator('.desk')).toBeInViewport()
+  await page.getByRole('button', { name: 'All rooms' }).click()
+  await expect(page.locator('.card').first()).toBeVisible()
+})
+
+test('turning a phone in orb mode keeps the lamp, links and return controls working', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.locator('#room')).toHaveClass(/lit/)
+  await page.locator('.switch').click()
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [820, 820],
+    [1024, 768],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('#room')).toHaveClass(/lit/)
+    await expect(page.locator('#orb')).toBeVisible()
+    await page.locator('.lamp').click()
+    await expect(page.locator('.lamp')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('.lamp').click()
+    for (const selector of ['.laptop', '.desk', '.cabinet']) {
+      await page.locator(selector).click({ timeout: 4000 })
+      await expect(page.locator('#view h1')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('#inside')).toBeHidden()
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#orb')).toBeHidden()
 })

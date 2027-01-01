@@ -10,14 +10,14 @@
     />
     <title>Harry Stevens</title>
     <link rel="icon" href="/img/favicon.ico" />
-    <link rel="preload" as="image" href="/assets/study.webp" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <main id="office">
-      <div id="pan">
+      <div id="stage">
         <div id="room">
+          <div class="wings" aria-hidden="true"></div>
           <canvas id="scene" aria-hidden="true"></canvas>
           <header class="nameplate">
             <h1>Harry Stevens</h1>
@@ -220,27 +220,6 @@
           </button>
         </div>
       </div>
-      <nav class="mobile" aria-label="Office shortcuts">
-        <a href="#articles" aria-label="Articles"
-          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M8 7H16 M8 11H16 M8 15H12" /></svg
-        ></a>
-        <a href="#blog" aria-label="Blog"
-          ><svg viewBox="0 0 24 24"><path d="M4 5H20V16H4Z M4 16L2 19H22L20 16" /></svg
-        ></a>
-        <a href="#libraries" aria-label="Libraries"
-          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M4 12H20 M10 7H14 M10 16H14" /></svg
-        ></a>
-        <a href="/classic/" aria-label="Old site"
-          ><svg viewBox="0 0 24 24">
-            <path d="M3 4H21V20H3Z M3 16L10 9L16 15L18 13L21 16" />
-            <circle cx="16" cy="9" r="1" /></svg
-        ></a>
-        <button class="light" aria-label="Lights" aria-pressed="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M9 18C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 18ZM10 21H14" />
-          </svg>
-        </button>
-      </nav>
       <div id="orb" aria-hidden="true"><i></i></div>
     </main>
     <div id="inside" hidden>

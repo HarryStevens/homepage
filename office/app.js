@@ -1,3 +1,4 @@
+import { arrange } from './arrange.js'
 import { animate } from './atmosphere.js'
 import { startClock } from './clock.js'
 import { showArticles, showBlog, showLibraries } from './views.js'
@@ -5,27 +6,12 @@ const $ = (selector) => document.querySelector(selector)
 const office = $('#office'),
   room = $('#room'),
   view = $('#view'),
-  inside = $('#inside'),
-  pan = $('#pan')
+  inside = $('#inside')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
 startClock($('.clock'), $('.big-ben'))
-// Keep the outline, pointer target, tooltip and zoom anchored to the same
-// coordinates as the original painting, including when the room is panned.
-for (const shape of document.querySelectorAll('.object svg')) {
-  const object = shape.parentElement
-  const label = object.querySelector('span')
-  if (label) object.setAttribute('aria-label', label.textContent)
-  const { x, y, width, height } = shape.viewBox.baseVal
-  Object.assign(object.style, {
-    left: (x / 1672) * 100 + '%',
-    top: (y / 941) * 100 + '%',
-    width: (width / 1672) * 100 + '%',
-    height: (height / 941) * 100 + '%',
-  })
-}
 library.then((content) => {
   const first = content?.articles[0]
   if (!first?.img) return
@@ -38,7 +24,11 @@ library.then((content) => {
 const lightSwitch = $('.switch')
 const lamp = $('.lamp')
 const state = { night: false, lamp: true, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
-animate($('.snow'), $('.steam'), state, reduced)
+arrange(room, state, () => {
+  if (state.night) point(innerWidth / 2, innerHeight / 2)
+})
+const still = window !== window.top && new URLSearchParams(location.search).has('still')
+if (!still) animate($('.snow'), $('.steam'), state, reduced)
 function point(x, y) {
   const r = room.getBoundingClientRect()
   state.x = (x - r.left) / r.width
@@ -46,12 +36,10 @@ function point(x, y) {
   room.style.setProperty('--x', 100 * state.x + '%')
   room.style.setProperty('--y', 100 * state.y + '%')
   // Match the orb falloff on the live details above the projection.
-  const glow = (u, v) => 0.16 + 0.85 * Math.exp(-Math.hypot(state.x - u, (state.y - v) * 0.56) * 10)
-  room.style.setProperty('--clock-light', glow(0.406, 0.449))
-  room.style.setProperty('--mantel-light', glow(0.59, 0.493))
-  room.style.setProperty('--plate-light', glow(0.15, 0.81))
-  room.style.setProperty('--plant-light', glow(0.06, 0.55))
-  room.style.setProperty('--steam-light', glow(0.28, 0.66))
+  for (const [name, [u, v]] of Object.entries(state.centers)) {
+    const distance = Math.hypot(state.x * state.layout.width - u, state.y * state.layout.height - v)
+    room.style.setProperty('--' + name + '-light', 0.16 + 0.85 * Math.exp(-distance / 167))
+  }
   $('#orb').style.transform = 'translate(' + x + 'px,' + y + 'px)'
 }
 let pendingTap
@@ -79,9 +67,6 @@ function clearTap(e) {
 }
 office.addEventListener('pointerup', clearTap)
 office.addEventListener('pointercancel', clearTap)
-pan.addEventListener('scroll', () => {
-  if (state.night) point(innerWidth / 2, innerHeight / 2)
-})
 // The wall switch starts orb mode with the desk lamp dark. The pull
 // chain can still light the desk without turning on the rest of the room.
 let daytimeLamp = true
@@ -99,10 +84,9 @@ function lights(e) {
   updateLamp(!state.night && daytimeLamp)
   point(e.detail ? e.clientX : innerWidth / 2, e.detail ? e.clientY : innerHeight / 2)
   office.classList.toggle('night', state.night)
-  for (const button of [lightSwitch, $('.mobile .light')])
-    button.setAttribute('aria-pressed', !state.night)
+  lightSwitch.setAttribute('aria-pressed', !state.night)
 }
-document.querySelectorAll('.switch,.light').forEach((b) => (b.onclick = lights))
+lightSwitch.onclick = lights
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!inside.hidden) goHome()
@@ -196,19 +180,22 @@ async function navigate() {
 }
 window.addEventListener('popstate', navigate)
 navigate()
-import('./scene.js')
-  .then(({ start }) => start($('#scene'), state))
-  .catch((err) => console.warn('Using the low-power office.', err))
+if (!still)
+  import('./scene.js')
+    .then(({ start }) => start($('#scene'), state))
+    .catch((err) => console.warn('Using the low-power office.', err))
 
 const bookcase = $('.bookcase')
 if (bookcase) {
+  if (window !== window.top) bookcase.target = '_top'
   let passage
   bookcase.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches) return
     event.preventDefault()
     if (passage) return
     bookcase.classList.add('opening')
-    passage = setTimeout(() => location.assign(bookcase.href), 1150)
+    // The writing room disallows embedding, including in the layout inspector.
+    passage = setTimeout(() => window.open(bookcase.href, bookcase.target || '_self'), 1150)
   })
   window.addEventListener('pageshow', () => {
     clearTimeout(passage)
