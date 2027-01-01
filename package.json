@@ -12,7 +12,8 @@
     "write": "node tools/write.js",
     "test": "npm run build && node --test test/site.test.js",
     "preview": "python3 -m http.server 3000 --directory dist",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "room": "node tools/room.js"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "6.0.2",

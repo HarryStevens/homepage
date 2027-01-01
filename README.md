@@ -22,6 +22,8 @@ Visit `http://localhost:3000/`. The development server rebuilds on source change
 
 ## Write a post
 
+For the password-protected online editor and secret bookshelf, see [the writing room](room/README.md). The instructions below cover the local editor.
+
 1. Pull the latest `main` on your own computer and run `npm ci` after dependency changes. For the one-click review flow, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with GitHub.com access to HarryStevens/homepage.
 2. Run `npm run write` in the repository and open `http://127.0.0.1:4174/` on that computer. Use the exact address. The editor listens only on loopback and checks the request origin. Never expose this port publicly.
 3. Write the title, adjust the date and URL, and format the body. Use the image button for PNG, JPEG, GIF or WebP. Images are embedded, so compress them first. The request limit is 12 MiB including embedded data. The date is a display date. Merging publishes immediately once deployment is enabled.

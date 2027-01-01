@@ -1,0 +1,40 @@
+import { build } from 'esbuild'
+import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+const target = '.room/public/'
+mkdirSync(target, { recursive: true })
+mkdirSync('.room/private', { recursive: true })
+for (const [src, name] of Object.entries({
+  'room/index.php': 'index.php',
+  'room/room.css': 'room.css',
+  'office/assets/london.webp': 'study.webp',
+  'writer/editor.js': 'editor.js',
+  'writer/editor.css': 'editor.css',
+  'node_modules/quill/dist/quill.js': 'quill.js',
+  'node_modules/quill/dist/quill.snow.css': 'quill.css',
+}))
+  copyFileSync(src, target + name)
+copyFileSync('room/setup.php', '.room/private/setup.php')
+const template = readFileSync('writer/index.html', 'utf8')
+  .replace('<body>', '<body class="hosted">')
+  .replace(
+    '<script defer src="/editor.js">',
+    '<link rel="stylesheet" href="/room.css"><script defer src="/posts.js"></script><script defer src="/editor.js">',
+  )
+  .replace('Create pull request…', 'Publish…')
+  .replace(
+    '<button id="export">Save to repository</button>',
+    '<button id="logout">Lock &amp; return to office</button>',
+  )
+  .replace(
+    /<footer>[^]*?<\/footer>/,
+    '<footer>Drafts are private. Publishing sends this post to GitHub and starts the site checks.</footer>',
+  )
+writeFileSync('.room/private/editor.html', template)
+await build({
+  entryPoints: ['tools/posts.js'],
+  bundle: true,
+  globalName: 'Post',
+  outfile: target + 'posts.js',
+  minify: true,
+  define: { 'process.env.NODE_ENV': '"production"' },
+})

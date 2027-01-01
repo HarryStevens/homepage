@@ -1249,3 +1249,73 @@ button.object:hover svg {
     }
   }
 }
+
+/* The moving leaf uses the same crop as the fixed camera's bookshelf. */
+.bookcase {
+  position: absolute;
+  inset: 0 0 0 91.866%;
+  perspective: 60cqw;
+  z-index: 2;
+  cursor: pointer;
+}
+.away .bookcase {
+  visibility: hidden;
+}
+.bookcase:is(:hover, :focus-visible) {
+  box-shadow: inset 6px 0 12px -6px #ffcf73;
+}
+.bookcase.opening {
+  background:
+    radial-gradient(ellipse at 55% 50%, #fba23c75, transparent 65%),
+    linear-gradient(#090401f7, #2b120698 40%, #140805bd 76%, #090401),
+    url('/assets/study.webp') right center/1229.41% 100%;
+  box-shadow:
+    inset 0 0 25px 8px #180d06,
+    -20px 0 70px #fc9d3544;
+}
+.bookcase.opening:before {
+  content: '';
+  position: absolute;
+  inset: 20% 14% 23%;
+  background:
+    radial-gradient(ellipse at 50% 81%, #ffbf5a42, transparent 36%),
+    linear-gradient(90deg, transparent 46%, #1c0f07 46% 51%, #8b5721 52%, transparent 54%),
+    linear-gradient(transparent 48%, #130907 48% 49%, #b7762a 49.2%, transparent 49.6%),
+    url('/assets/passage.webp') center / cover;
+  border: 0.37cqw ridge #9c5f26;
+  border-radius: 50% 50% 0 0 / 11% 11% 0 0;
+  box-shadow:
+    inset 0 0 1.5cqw #160907,
+    0 0 0 0.4cqw #2e160b,
+    0 0 0 0.52cqw #a0652d,
+    0 0 2cqw #ffa43f;
+}
+.bookcase.opening:after {
+  content: '';
+  position: absolute;
+  inset: 77% 0 0;
+  background:
+    linear-gradient(#ffb15350, #110703c9),
+    repeating-linear-gradient(#81542e 0 3%, #c9954a 4%, #1b100a 5% 11%, #372111 12% 15%);
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+}
+.bookcase.opening i {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  transform-origin: right;
+  background: url('/assets/study.webp') right center/1229.41% 100%;
+  box-shadow:
+    -5px 0 0 #361e0e,
+    -9px 0 4px #170c07;
+  animation: swing 1.1s ease-in-out forwards;
+}
+.night .bookcase i {
+  filter: brightness(0.28);
+}
+@keyframes swing {
+  to {
+    transform: rotateY(-88deg);
+  }
+}
