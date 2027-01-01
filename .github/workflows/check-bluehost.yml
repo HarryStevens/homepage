@@ -1,0 +1,54 @@
+name: Check Bluehost connection
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/check-bluehost.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 2
+    steps:
+      - name: Verify SFTP access to the existing homepage
+        env:
+          HOST: ${{ vars.BLUEHOST_HOST }}
+          USERNAME: ${{ vars.BLUEHOST_USER }}
+          PORT: ${{ vars.BLUEHOST_PORT }}
+          ROOT: ${{ vars.BLUEHOST_PATH }}
+          KEY: ${{ secrets.BLUEHOST_SSH_KEY }}
+          HOSTS: ${{ secrets.BLUEHOST_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in HOST USERNAME PORT ROOT KEY HOSTS; do
+            if [[ -z ${!name} ]]; then
+              echo "::error::Missing production setting for $name"
+              exit 1
+            fi
+          done
+          if [[ ! $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! $USERNAME =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ || ! $PORT =~ ^[0-9]+$ ]]; then
+            echo "::error::Check the host, username and port."
+            exit 1
+          fi
+          if [[ $ROOT != public_html/harryjstevens ]]; then
+            echo "::error::Check BLUEHOST_PATH against the confirmed document root."
+            exit 1
+          fi
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/key" "$dir/hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$KEY" > "$dir/key"
+          printf '%s\n' "$HOSTS" > "$dir/hosts"
+          unset KEY HOSTS
+          ssh-keygen -y -P '' -f "$dir/key" >/dev/null
+          printf 'cd %s\nls index.html\n' "$ROOT" |
+            sftp -F /dev/null -P "$PORT" -i "$dir/key" -o IdentitiesOnly=yes \
+              -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              -o UserKnownHostsFile="$dir/hosts" -o GlobalKnownHostsFile=/dev/null \
+              -b - "$USERNAME@$HOST" >/dev/null
+          echo "SFTP connected and found index.html. No files changed."
