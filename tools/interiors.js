@@ -63,7 +63,6 @@ function shell(layout, pixels, lit) {
           u = 361 + (u - 334) * 0.6
           v = 382 - mirror(v, 31)
         }
-        if (v > 524 && u > 202 && u <= 300) u = 107 + mirror(u, 71)
       } else if (y < shelf) {
         u = 600 + ((x + 96) % 640)
         v = 6 + mirror(y, 84)
