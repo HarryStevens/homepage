@@ -155,7 +155,7 @@ const door =
   process.env.WRITING_ROOM_ENABLED === 'true'
     ? '<a class="bookcase" href="https://write.harryjstevens.com/" aria-label="Enter the writing room"><i aria-hidden="true"></i></a>'
     : ''
-if (door) copy('office/assets/london.webp', 'assets/passage.webp')
+if (door) await sharp('room/door.webp').resize(500).toFile('dist/assets/passage.webp')
 emit('index.html', read('index.html').replace('<!--gallery-->', frames + door))
 copy('office/style.css', 'style.css')
 copy('office/review/index.html','review/index.html')

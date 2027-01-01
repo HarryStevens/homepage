@@ -1,4 +1,525 @@
-body.locked,
+@font-face {
+  font-family: Study;
+  src: url('/title.woff2');
+  font-display: swap;
+}
+.locked,
+.inside {
+  --gold: #ffde9d;
+  --ice: #a2f7ff;
+  margin: 0;
+  background: #07191f;
+  color: var(--gold);
+  font:
+    600 18px Study,
+    Georgia,
+    serif;
+  color-scheme: dark;
+}
+:is(.locked, .inside) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.locked [hidden] {
+  display: none;
+}
+:is(.locked, .inside) :focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 4px;
+}
+:where(.locked, .inside) svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#error {
+  margin: 0;
+  font:
+    15px/1.35 system-ui,
+    sans-serif;
+  color: #ffbaa5;
+}
+#error:empty {
+  display: none;
+}
+
+/* The two leaves of the door share the keypad's backdrop. */
+.locked::before {
+  content: '';
+}
+.locked::before,
+.entering::before,
+.entering::after {
+  position: fixed;
+  inset: 0;
+  background: url('/door.webp') center / clamp(100vw, 178dvh, 173vw) 100% no-repeat;
+  pointer-events: none;
+}
+.locked {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+.locked main {
+  position: relative;
+  text-align: center;
+  width: min(78vw, 390px, 54dvh);
+  min-width: min(80vw, 306px);
+  padding: 24px 0 6px;
+}
+.locked form {
+  --gap: clamp(8px, 1.5dvh, 13px);
+  --pad: clamp(19px, 3.8dvh, 32px);
+  display: grid;
+  gap: calc(var(--gap) * 1.5);
+  padding: var(--pad);
+  border: 3px solid transparent;
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at top, #27505a, transparent 70%) padding-box,
+    linear-gradient(125deg, #0d232a, #051115 48%, #132b34) padding-box,
+    linear-gradient(133deg, #ffdf92, #8a552a 20%, #ffecba 38%, #573615 60%, #e7b970 85%, #fff1c5)
+      border-box;
+  box-shadow:
+    inset 0 0 0 2px #081116,
+    inset 0 0 0 4px #497079,
+    inset 0 0 0 7px #07161b,
+    inset 0 0 0 8px #ae8a51,
+    inset 0 0 30px 10px #0009,
+    0 2px 0 2px #5c3614,
+    0 5px 0 3px #120f0b,
+    0 19px 35px 9px #000b;
+}
+.emblem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: var(--ice);
+  filter: drop-shadow(0 0 6px #32deffb0);
+}
+.emblem svg {
+  width: clamp(23px, 4dvh, 32px);
+}
+.emblem::before,
+.emblem::after {
+  content: '';
+  width: 25%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #acfcff 78%,
+    transparent 78% 83%,
+    #acfcff 83% 89%,
+    transparent 89% 94%,
+    #acfcff 94%
+  );
+}
+.emblem::after {
+  transform: scaleX(-1);
+}
+.locked h1 {
+  margin: 0.19em 0 0.45em;
+  font:
+    600 clamp(25px, min(7.8vw, 5dvh), 38px)/1.1 Study,
+    Georgia,
+    serif;
+  text-shadow: 0 2px 4px #000;
+}
+.display {
+  display: flex;
+  align-items: center;
+  background: repeating-linear-gradient(#06191f 0 2px, #081e25 2px 4px);
+  border: 1px solid #487681;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 4px 13px #000e,
+    0 1px 0 #8bc9cd66;
+}
+.display:focus-within {
+  border-color: #5ed7e4;
+  box-shadow:
+    inset 0 3px 12px #000b,
+    0 0 9px #53e6ff55;
+}
+.display input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: clamp(44px, 7.2dvh, 60px);
+  padding: 0 0 0 15px;
+  border: 0;
+  color: var(--ice);
+  background: transparent;
+  font:
+    17px ui-monospace,
+    monospace;
+  caret-color: var(--ice);
+}
+.display input:focus-visible {
+  outline: none;
+}
+.display input::placeholder {
+  color: #aad4da;
+  font-size: 15px;
+}
+#reveal {
+  border: none;
+  background: transparent;
+  color: #9ed7df;
+  flex: 0 0 46px;
+  height: 44px;
+}
+#reveal svg {
+  width: 21px;
+}
+#reveal[aria-pressed='false'] .slash {
+  display: none;
+}
+.locked #error {
+  margin-top: 12px;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+.keys button,
+.locked [type='submit'] {
+  height: clamp(44px, 7.5dvh, 64px);
+  border-radius: 9px;
+  border: 1px solid #537983;
+  border-top-color: #8ea6a6;
+  color: #e1fcff;
+  font:
+    500 clamp(21px, 3.3dvh, 27px) system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 9px #39cbffa6;
+  background: linear-gradient(#284650, #152e39 49%, #122833 51%, #18333d);
+  box-shadow:
+    inset 0 0 0 2px #0b1f27,
+    inset 0 -4px 4px #5d93a252,
+    0 3px 0 1px #02090d,
+    0 4px 3px #0009;
+}
+#clear,
+#erase {
+  color: var(--ice);
+  font-size: 19px;
+}
+.locked [type='submit'] {
+  height: clamp(46px, 7dvh, 56px);
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #2b1b0b;
+  font-size: 15px;
+  font-weight: 700;
+  border-color: #ffe9ae;
+  background:
+    linear-gradient(115deg, transparent 10%, #fff4cb99 28%, transparent 45%),
+    linear-gradient(#ffdea1, #dfaf60 55%, #bb873f);
+  text-shadow: 0 1px 1px #ffdda0;
+  box-shadow:
+    inset 0 0 0 2px #86531a,
+    0 3px 0 1px #301801,
+    0 6px 7px #0008;
+}
+.locked [type='submit'] svg {
+  width: 20px;
+  stroke-width: 2.3;
+}
+@media (hover: hover) {
+  .keys button:hover,
+  .locked [type='submit']:hover,
+  #exit:hover {
+    filter: brightness(1.3);
+    border-color: var(--ice);
+  }
+}
+.keys button:active,
+.locked [type='submit']:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 8px #0009;
+}
+.locked a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 12px;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 9px #000;
+  color: #ffe7b6;
+  text-decoration: none;
+}
+.locked a:hover {
+  text-decoration: underline;
+}
+
+@media (max-height: 550px) and (min-width: 530px) {
+  .locked main {
+    width: min(90vw, 600px);
+    padding-block: 8px;
+  }
+  .locked form {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    column-gap: 22px;
+  }
+  .keys {
+    grid-area: 1 / 2 / 3;
+  }
+  .locked a {
+    margin-top: 3px;
+  }
+}
+
+/* Each camera and its hotspots share the painting's coordinate space.
+   Crop the margins uniformly and keep the laptop near the lower third. */
+.inside main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.scene {
+  --w: 1672;
+  --h: 941;
+  --painting: url('/?scene=wide');
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  translate: -50% -60%;
+  width: max(100vw, 100dvh * var(--w) / var(--h));
+  aspect-ratio: var(--w) / var(--h);
+  background: var(--painting) center / 100% 100%;
+}
+.scene > * {
+  position: absolute;
+  left: calc(var(--x) / var(--w) * 100%);
+  top: calc(var(--y) / var(--h) * 100%);
+  width: calc(var(--width) / var(--w) * 100%);
+  height: calc(var(--height) / var(--h) * 100%);
+}
+.routes {
+  display: none;
+  --x: 443;
+  --y: 213;
+  --width: 786;
+  --height: 313;
+  pointer-events: none;
+}
+#laptop {
+  --x: 619;
+  --y: 477;
+  --width: 434;
+  --height: 311;
+  color: var(--gold);
+  text-decoration: none;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.edge path {
+  pointer-events: fill;
+}
+.edge .square,
+.edge .phone {
+  display: none;
+}
+@media (max-aspect-ratio: 13/10) {
+  .scene {
+    --w: 1254;
+    --h: 1254;
+    --painting: url('/?scene=square');
+  }
+  .routes {
+    --x: 286;
+    --y: 382;
+    --width: 682;
+    --height: 271;
+  }
+  #laptop {
+    --x: 388;
+    --y: 645;
+    --width: 480;
+    --height: 331;
+  }
+  .edge .wide {
+    display: none;
+  }
+  .edge .square {
+    display: inline;
+  }
+}
+@media (max-aspect-ratio: 18/25) {
+  .scene {
+    --w: 941;
+    --h: 1672;
+    --painting: url('/?scene=phone');
+    max-width: 125vw;
+  }
+  .routes {
+    --x: 234;
+    --y: 569;
+    --width: 472;
+    --height: 204;
+  }
+  #laptop {
+    --x: 112;
+    --y: 810;
+    --width: 715;
+    --height: 512;
+  }
+  .edge .square {
+    display: none;
+  }
+  .edge .phone {
+    display: inline;
+  }
+}
+/* Continue the racks on ultrawide displays and the ceiling/fascia on
+   especially narrow phones instead of cropping the keyboard. */
+@media (min-aspect-ratio: 12/5), (max-aspect-ratio: 9/20) {
+  .scene::before,
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    pointer-events: none;
+  }
+}
+@media (min-aspect-ratio: 12/5) {
+  .scene {
+    max-width: 240dvh;
+  }
+  .scene::before,
+  .scene::after {
+    mask-image: linear-gradient(to right, #000, #0009 9%, transparent 26%);
+  }
+  .scene::before {
+    transform: translateX(-100%) scaleX(-1);
+  }
+  .scene::after {
+    transform: translateX(100%) scaleX(-1);
+    mask-image: linear-gradient(to left, #000, #0009 9%, transparent 26%);
+  }
+}
+@media (max-aspect-ratio: 9/20) {
+  .scene::before {
+    transform: translateY(-100%) scaleY(-1);
+  }
+  .scene::after {
+    transform: translateY(100%) scaleY(-1);
+  }
+}
+
+#laptop .edge {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  stroke: #fff0b4;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px #ffc463) drop-shadow(0 0 12px #fff2c5);
+}
+#laptop span {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: clamp(16px, 8.5cqw, 46px);
+  font-weight: 650;
+  text-shadow:
+    0 1px 3px #000,
+    0 2px 12px #00142a;
+}
+#laptop:is(:hover, :focus-visible) .edge {
+  opacity: 1;
+}
+#laptop:is(:hover, :focus-visible) span {
+  color: #fff6de;
+}
+#laptop:focus-visible {
+  outline: none;
+}
+#exit,
+.inside #error {
+  position: absolute;
+  top: clamp(12px, 3vmin, 30px);
+  left: clamp(12px, 3vmin, 30px);
+  border: 1px solid #d7af73;
+  border-radius: 30px;
+  padding: 0 18px;
+  min-height: 44px;
+  gap: 9px;
+  background: #071d26f5;
+  box-shadow: 0 3px 10px #0006;
+}
+#exit svg {
+  width: 17px;
+}
+.inside #error:not(:empty) {
+  top: calc(58px + clamp(12px, 3vmin, 30px));
+  padding-block: 10px;
+  min-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entering::before,
+  .entering::after {
+    content: '';
+    z-index: 1;
+    clip-path: inset(0 50% 0 0);
+    animation: open-door 950ms cubic-bezier(0.65, 0, 0.22, 1) both;
+  }
+  .entering::after {
+    clip-path: inset(0 0 0 50%);
+    --slide: 51%;
+  }
+  @keyframes open-door {
+    to {
+      transform: translateX(var(--slide, -51%));
+      visibility: hidden;
+    }
+  }
+  #laptop .edge {
+    transition: opacity 180ms;
+  }
+  .routes {
+    display: block;
+  }
+  .routes path {
+    stroke: #fffce1;
+    stroke-width: 5;
+    stroke-dasharray: 2 550;
+    filter: drop-shadow(0 0 4px #ffba37);
+    animation: transmit 7s linear infinite;
+  }
+  .routes path:nth-child(even) {
+    animation-delay: -3.5s;
+  }
+  .routes path:nth-child(3n) {
+    animation-delay: -1.3s;
+  }
+  @keyframes transmit {
+    to {
+      stroke-dashoffset: -552;
+    }
+  }
+}
+
+/* Hosted editor */
 body.hosted {
   min-height: 100dvh;
   margin: 0;
@@ -8,83 +529,10 @@ body.hosted {
     linear-gradient(#08191ac9, #0a0d0ef0),
     url('/study.webp') center/cover fixed;
 }
-.locked {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font:
-    18px Georgia,
-    serif;
-}
-.locked main {
-  width: min(88vw, 405px);
-}
-.locked form {
-  background: linear-gradient(125deg, #24423b, #0e2425 80%);
-  padding: 40px 12%;
-  box-shadow:
-    0 24px 65px #000a,
-    inset 0 0 35px #0005;
-  border: 2px solid #79532a;
-  outline: 1px solid #bf9256;
-  outline-offset: -9px;
-}
-.lock {
-  margin: auto;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: linear-gradient(130deg, #764407, #ffe5a0, #88531c);
-  border: 3px double #733b15;
-  box-shadow: 0 4px 12px #0008;
-  display: grid;
-  place-items: center;
-}
-.lock:before {
-  content: '';
-  width: 15px;
-  height: 28px;
-  background:
-    radial-gradient(circle at 50% 27%, #221510 31%, transparent 33%),
-    linear-gradient(#221510, #221510) center bottom/6px 60% no-repeat;
-}
-.locked h1 {
-  font-weight: normal;
-  letter-spacing: -0.04em;
-  margin: 18px 0 32px;
-}
-.locked label {
-  display: block;
-  text-align: left;
-}
-.locked input,
-.locked button {
-  font: inherit;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  margin-top: 9px;
-  border: 1px solid #d3b57b;
-  border-radius: 3px;
-  background: #fff8e3;
-  color: #201609;
-}
-.locked button {
-  cursor: pointer;
-  background: linear-gradient(#ffe2a4, #cea264);
-  margin: 0;
-}
-.locked button:hover {
-  filter: brightness(1.1);
-}
-.locked p {
-  color: #ffd3aa;
-  font-size: 16px;
-}
-.locked a {
-  color: inherit;
-  display: inline-block;
-  margin: 24px;
+.hosted .exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .hosted header {
   border-bottom: 3px double #c69353;
@@ -111,4 +559,6 @@ body.hosted {
   opacity: 0.55;
   cursor: default;
 }
-.hosted #publication a { color:inherit }
+.hosted #publication a {
+  color: inherit;
+}

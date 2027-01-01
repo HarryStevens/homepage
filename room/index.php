@@ -61,7 +61,7 @@ if ($post && isset($_POST['password'])) {
     } elseif (is_string($_POST['password']) && password_verify($_POST['password'], $config['hash'])) {
         storeData($file, []);
         session_regenerate_id(true);
-        $_SESSION = ['hash'=>$config['hash'], 'expires'=>time()+7200];
+        $_SESSION = ['hash'=>$config['hash'], 'expires'=>time()+7200, 'entering'=>true];
         header('Location: /', true, 303);
         exit;
     } else {
@@ -71,24 +71,24 @@ if ($post && isset($_POST['password'])) {
     }
     fclose($lock);
 }
+if (!$post && isset($_GET['scene'])) {
+    if (!$loggedIn) fail('Writing room locked.', 401);
+    $scene = $_GET['scene'];
+    if (!in_array($scene, ['wide', 'square', 'phone'], true)) fail('Unknown scene.', 404);
+    session_write_close();
+    header('Content-Type: image/webp');
+    readfile(STORE.$scene.'.webp');
+    exit;
+}
 if (!$post || $error) {
-    if ($loggedIn) { readfile(STORE.'editor.html'); exit; }
-    ?>
-    <!doctype html><html lang="en"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>The writing room · Harry Stevens</title>
-    <link rel="stylesheet" href="/room.css">
-    <body class="locked"><main>
-    <form method="post" action="/">
-      <div class="lock" aria-hidden="true"></div>
-      <h1>The writing room</h1>
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
-      <p role="alert"><?= htmlspecialchars($error) ?></p>
-      <button>Unlock</button>
-    </form>
-    <a href="<?= OFFICE ?>">← Back to the office</a></main></body></html>
-    <?php exit;
+    if ($loggedIn && isset($_GET['editor'])) {
+        readfile(STORE.'editor.html');
+    } else {
+        $entering = $loggedIn && !empty($_SESSION['entering']);
+        unset($_SESSION['entering']);
+        require STORE.'room.php';
+    }
+    exit;
 }
 if (!$loggedIn) fail('Session expired. Sign in again in another tab, then resume editing.',401);
 if (($_SERVER['CONTENT_TYPE'] ?? '') !== 'application/json') fail('Expected JSON.',415);

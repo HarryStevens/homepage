@@ -209,6 +209,7 @@ if (hosted) {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload()
   })
+  action('#back-to-room', 'click', () => location.assign('/'))
   action('#logout', 'click', async () => {
     await api('logout')
     location.replace('https://www.harryjstevens.com/')

@@ -1,8 +1,8 @@
+import { roomAssets } from './room-assets.js'
 import { transfer } from './sftp.js'
 // Stage outside the web root. Never sync or replace entire directories.
 const files = [
-  'private/setup.php',
-  'public/room.css',
+  ...Object.keys(roomAssets),
   'public/posts.js',
   'public/editor.js',
   'private/editor.html',
