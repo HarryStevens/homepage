@@ -13,7 +13,7 @@ npm run dev
 
 Visit `http://localhost:3000/`. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
-- The glowing edges mark the clippings, laptop, cabinet and old site. Articles, Blog and Libraries are always labeled on the objects themselves. Hover or focus with Tab to brighten an outline. Tap the newspapers for articles, the laptop for the blog and the cabinet for libraries.
+- The newspapers, laptop and cabinet carry permanent labels for Articles, Blog and Libraries. Their outlines glow on hover or keyboard focus. The framed old site keeps its faint glow.
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
 - Open the filing cabinet for the five open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
 - The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.

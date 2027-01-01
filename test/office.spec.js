@@ -17,22 +17,18 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   const objects = page.locator('.object')
   await expect(objects).toHaveCount(18)
   await expect(page).toHaveTitle('Harry Stevens')
-  for (const object of await page.locator('a.object:not(.discovery)').all()) {
+  for (const object of await page.locator('.desk, .laptop, .cabinet').all()) {
     const outline = object.locator('svg')
-    await expect(outline).toBeVisible()
+    const label = object.locator('span')
+    await expect(outline).toHaveCSS('opacity', '0')
+    await expect(label).toBeVisible()
+    const before = await label.boundingBox()
+    await object.hover()
+    await expect(outline).toHaveCSS('opacity', '1')
     await expect(outline).toHaveCSS('filter', /drop-shadow/)
-    const opacity = await outline.evaluate((el) => Number(getComputedStyle(el).opacity))
-    expect(opacity).toBeGreaterThan(0)
-    expect(opacity).toBeLessThan(0.6)
-    if ((await object.getAttribute('href')) !== '/classic/') {
-      const label = object.locator('span')
-      await expect(label).toBeVisible()
-      const before = await label.boundingBox()
-      await object.hover()
-      await expect(label).toBeVisible()
-      expect(await label.boundingBox()).toEqual(before)
-      await page.mouse.move(600, 70)
-    }
+    expect(await label.boundingBox()).toEqual(before)
+    await page.mouse.move(600, 70)
+    await expect(outline).toHaveCSS('opacity', '0')
   }
   await expect(page.locator('.lamp span, .switch span, .discovery span, .sound, audio')).toHaveCount(0)
   for (const control of ['.lamp', '.switch']) {
@@ -52,6 +48,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await expect(outline).toHaveCSS('opacity', '1')
   }
   const frame = page.locator('.frame svg')
+  await expect(frame).toHaveCSS('opacity', '0.49')
   const restingGlow = await frame.evaluate((el) => getComputedStyle(el).filter)
   await page.locator('.frame').hover()
   await expect(page.locator('.frame')).toHaveAccessibleName('Old site')
@@ -206,6 +203,17 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await page.mouse.move(620, 210)
   await expect(lights.locator('svg')).toHaveCSS('opacity', '0')
   await expect.poll(brightness).toBeLessThan(on * 0.23)
+  for (const selector of ['.desk', '.laptop', '.cabinet']) {
+    const object = page.locator(selector)
+    await expect(object.locator('svg')).toHaveCSS('opacity', '0')
+    await object.hover()
+    await expect(object.locator('svg')).toHaveCSS('opacity', '1')
+  }
+  await page.mouse.move(600, 70)
+  await page.locator('.desk').focus()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.laptop svg')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.desk svg')).toHaveCSS('opacity', '0')
   await lamp.click()
   await expect(lamp.locator('svg')).toHaveCSS('opacity', '1')
   await page.mouse.move(620, 210)

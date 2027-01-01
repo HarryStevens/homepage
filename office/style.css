@@ -372,7 +372,7 @@ svg {
   stroke-linejoin: round;
   stroke-width: 1.55;
   fill: transparent;
-  opacity: 0.49;
+  opacity: 0;
   filter: drop-shadow(0 0 2px #ffc966ae) drop-shadow(0 0 5px #ffb6428c);
   transition:
     opacity 0.2s,
@@ -504,12 +504,11 @@ button.object:focus-visible {
 .night .object span {
   opacity: 0.75;
 }
-.night a.object:not(.discovery, :hover, :focus-visible) svg {
-  opacity: 0.34;
+.frame svg {
+  opacity: 0.49;
 }
-button.object svg,
-.discovery svg {
-  opacity: 0;
+.night .frame:not(:hover, :focus-visible) svg {
+  opacity: 0.34;
 }
 .object:is(:hover, :focus-visible) {
   color: var(--bright-outline);
