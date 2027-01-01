@@ -323,7 +323,8 @@ test('night orb follows touch drags and leaves object taps alone', async ({ brow
   await at(90, 700)
   await expect(page.locator('#pan')).toHaveJSProperty('scrollLeft', 0)
 
-  const link = await page.locator('.mobile a[href="#articles"]').boundingBox()
+  const articlesLink = page.locator('.mobile a[href="#articles"]')
+  const link = await articlesLink.boundingBox()
   await touch('touchStart', link.x + 15, link.y + 15)
   await at(90, 700)
   await touch('touchMove', 320, 450)
@@ -332,7 +333,7 @@ test('night orb follows touch drags and leaves object taps alone', async ({ brow
   await at(60, 450)
   await touch('touchEnd')
   await expect(page.locator('#inside')).toBeHidden()
-  await page.locator('.desk').tap()
+  await articlesLink.tap()
   await expect(page.locator('#inside')).toBeVisible()
   await at(60, 450)
   await page.close()
