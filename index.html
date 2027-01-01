@@ -10,12 +10,12 @@
     />
     <title>Harry Stevens</title>
     <link rel="icon" href="/img/favicon.ico" />
-    <link rel="stylesheet" href="/style.css" />
-    <script type="module" src="/app.js"></script>
+    <link rel="stylesheet" href="/style.css?v=arrival" />
+    <script type="module" src="/app.js?v=arrival"></script>
   </head>
   <body>
     <main id="office">
-      <div id="stage">
+      <div id="stage" inert>
         <div id="room">
           <div class="wings" aria-hidden="true"></div>
           <canvas id="scene" aria-hidden="true"></canvas>
@@ -113,7 +113,7 @@
             </svg>
           </a>
           <img class="portrait" alt="" src="/assets/old.webp" />
-          <div class="mini" aria-hidden="true"></div>
+          <div class="mini" aria-hidden="true"><!--clip--></div>
           <div class="lever"></div>
           <svg
             class="clock"
@@ -220,15 +220,24 @@
           </button>
         </div>
       </div>
+      <div id="arrival">
+        <progress aria-label="Loading the office" value="0"></progress>
+        <a href="/classic/">Visit the classic site →</a>
+      </div>
       <div id="orb" aria-hidden="true"><i></i></div>
     </main>
     <div id="inside" hidden>
       <a href="#" class="back glass">← &nbsp;Office</a>
       <main id="view" tabindex="-1"></main>
     </div>
-    <noscript
-      >Explore the <a href="/classic/">classic website</a> or enable JavaScript for the interactive
-      office.</noscript
-    >
+    <noscript>
+      <style>
+        #office {
+          display: none;
+        }
+      </style>
+      Explore the <a href="/classic/">classic website</a> or enable JavaScript for the interactive
+      office.
+    </noscript>
   </body>
 </html>

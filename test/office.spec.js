@@ -6,6 +6,44 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
 const { articles, libraries, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
+test('office waits for the current painting and fonts across a resize', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const phone = Promise.withResolvers()
+  const font = Promise.withResolvers()
+  await page.route('**/assets/phone-study.webp', async (route) => {
+    await phone.promise
+    await route.continue()
+  })
+  await page.route('**/assets/karla.woff2', async (route) => {
+    await font.promise
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const bar = page.getByRole('progressbar')
+  const stage = page.locator('#stage')
+  const remaining = () => bar.evaluate((el) => el.max - el.value)
+  await expect.poll(remaining).toBe(1)
+  await expect(stage).toBeHidden()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('#room')).toHaveAttribute('data-layout', 'phone')
+  font.resolve()
+  await page.evaluate(() => document.fonts.ready)
+  await expect.poll(remaining).toBe(1)
+  await expect(stage).toBeHidden()
+  phone.resolve()
+  await expect(stage).toHaveCSS('opacity', '1')
+  await expect(bar).toHaveCount(0)
+  await expect(page.locator('.mini img')).toBeVisible()
+})
+
+test('office offers the classic site if the painting fails', async ({ page }) => {
+  await page.route('**/assets/*study.webp', (route) => route.abort())
+  await page.goto('/')
+  await expect(page.locator('#arrival a')).toBeVisible()
+  await expect(page.locator('#stage')).toBeHidden()
+  await expect(page.locator('#arrival progress')).toBeHidden()
+})
+
 test('desk zoom, links, cabinet browsing, laptop, archive and return controls', async ({ page }) => {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
@@ -498,6 +536,7 @@ test('the secret door opens only in an enabled build and resets on return', asyn
     [844, 390],
   ]) {
     await page.setViewportSize({ width, height })
+    await expect(door).toBeVisible()
     if (width === 1672) await page.mouse.click(1615, 510)
     else await door.click()
     await expect(door).toHaveClass(/opening/)
@@ -512,6 +551,7 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  await expect(page.locator('#stage')).toBeVisible()
   const enabled = await page.locator('.bookcase').count()
   const sizes = [
     [320, 568],
