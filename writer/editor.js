@@ -76,6 +76,42 @@ function changed() {
   message('Saving…')
   timer = setTimeout(() => save().catch((err) => message(err.message, true)), 650)
 }
+let publicationTimer
+async function checkPublication(draft) {
+  clearTimeout(publicationTimer)
+  const status = $('#publication')
+  status.textContent = ''
+  const result = await api('status', { id: draft })
+  if (id !== draft) return
+  if (result.status === 'queued') {
+    status.textContent =
+      'Queued for GitHub. Checks run about every 15 minutes and may be delayed. You can close this tab.'
+    publicationTimer = setTimeout(
+      () => checkPublication(id).catch((err) => message(err.message, true)),
+      30000,
+    )
+  } else if (result.status === 'submitted') {
+    editing = result.slug
+    version = result.version
+    manual = true
+    const link = document.createElement('a')
+    link.href = 'https://github.com/HarryStevens/homepage/commit/' + result.commit
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'View last submission ↗'
+    status.append('Last submitted copy is on GitHub. ', link)
+    if (!published.some((p) => p.id === editing)) {
+      published.unshift({ id: editing, title: editing })
+      await refresh()
+    }
+  } else if (result.status === 'conflict') {
+    status.textContent =
+      'URL taken or post changed. Reopen the repository copy or use a new URL for a new post.'
+  } else if (result.status === 'invalid') {
+    status.textContent =
+      'GitHub rejected this submission. Check the title, URL, date and body before resubmitting.'
+  }
+}
 function load(post = {}, draftId) {
   revision++
   id = draftId || crypto.randomUUID()
@@ -100,6 +136,7 @@ function load(post = {}, draftId) {
   )
   menu.value = draftId ? 'drafts/' + draftId : editing ? 'posts/' + editing : ''
   title.focus()
+  if (hosted) checkPublication(id).catch((err) => message(err.message, true))
 }
 async function refresh() {
   const items = await api('list')
@@ -182,29 +219,13 @@ if (hosted) {
       !confirm(
         'Publish “' +
           post.title +
-          '”? This puts the post on public GitHub immediately. The site updates after checks pass and deployment succeeds.',
+          '”? GitHub will collect this copy and make it public. Site deployment follows successful checks.',
       )
     )
       return
-    const original = id
-    message('Sending to GitHub…')
-    const result = await api('publish', { ...content(), ...post, confirm: true })
-    if (id === original) {
-      version = result.version
-      editing = post.slug
-      dirty = true
-      await save()
-    }
-    message('Submitted to GitHub. ')
-    const link = document.createElement('a')
-    link.href = 'https://github.com/HarryStevens/homepage/commit/' + result.commit + '/checks'
-    link.target = '_blank'
-    link.rel = 'noopener'
-    link.textContent = 'Check deployment ↗'
-    $('output').append(link)
-    if (!published.some((p) => p.id === post.slug))
-      published.unshift({ id: post.slug, title: post.title })
-    await refresh()
+    const draft = id
+    await api('publish', { ...content(), ...post, confirm: true })
+    if (id === draft) await checkPublication(draft)
   })
 } else {
   action('#export', 'click', async () => {

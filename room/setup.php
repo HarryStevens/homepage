@@ -11,8 +11,7 @@ function prompt(string $label): string {
 $password = prompt('New writing room password (16–72 bytes): ');
 if (strlen($password) < 16 || strlen($password)>72 || $password !== prompt('Repeat password: '))
     exit("Check password length and match. Nothing saved.\n");
-$token = prompt('GitHub token (leave empty to test drafts only): ');
-$settings = ['hash'=>password_hash($password, PASSWORD_DEFAULT), 'token'=>$token];
+$settings = ['hash'=>password_hash($password, PASSWORD_DEFAULT)];
 $tmp = tempnam(__DIR__, 'config');
 if (!file_put_contents($tmp, json_encode($settings, JSON_THROW_ON_ERROR)) ||
     !rename($tmp, __DIR__.'/config.json')) exit("Could not save settings.\n");

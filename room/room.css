@@ -111,3 +111,4 @@ body.hosted {
   opacity: 0.55;
   cursor: default;
 }
+.hosted #publication a { color:inherit }

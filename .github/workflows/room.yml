@@ -1,0 +1,75 @@
+name: Writing room
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Writing room operation
+        type: choice
+        required: true
+        options: [install, activate, collect]
+
+concurrency:
+  group: writing-room
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.WRITING_ROOM_ENABLED == 'true' &&
+      (inputs.operation == 'install' || (inputs.operation == 'activate' && vars.BLUEHOST_DEPLOY_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run room && php -l room/index.php && php -l room/setup.php && node tools/test-room.js
+      - name: Update editor files over SFTP
+        run: node tools/install-room.js "${{ inputs.operation }}"
+        env:
+          BLUEHOST_HOST: ${{ vars.BLUEHOST_HOST }}
+          BLUEHOST_USER: ${{ vars.BLUEHOST_USER }}
+          BLUEHOST_PORT: ${{ vars.BLUEHOST_PORT }}
+          BLUEHOST_PATH: ${{ vars.BLUEHOST_PATH }}
+          BLUEHOST_SSH_KEY: ${{ secrets.BLUEHOST_SSH_KEY }}
+          BLUEHOST_KNOWN_HOSTS: ${{ secrets.BLUEHOST_KNOWN_HOSTS }}
+
+  collect:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.WRITING_ROOM_ENABLED == 'true' &&
+      vars.BLUEHOST_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'schedule' || inputs.operation == 'collect')
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Collect confirmed posts over SFTP
+        run: node tools/collect.js
+        env:
+          BLUEHOST_HOST: ${{ vars.BLUEHOST_HOST }}
+          BLUEHOST_USER: ${{ vars.BLUEHOST_USER }}
+          BLUEHOST_PORT: ${{ vars.BLUEHOST_PORT }}
+          BLUEHOST_PATH: ${{ vars.BLUEHOST_PATH }}
+          BLUEHOST_SSH_KEY: ${{ secrets.BLUEHOST_SSH_KEY }}
+          BLUEHOST_KNOWN_HOSTS: ${{ secrets.BLUEHOST_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}

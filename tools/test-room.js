@@ -2,7 +2,15 @@
 import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, copyFileSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import {
+  readdirSync,
+  mkdtempSync,
+  copyFileSync,
+  cpSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -13,25 +21,18 @@ cpSync('.room/public', dir + '/public', { recursive: true })
 copyFileSync('.room/private/editor.html', dir + '/editor.html')
 const root = dir + '/public/index.php'
 const source = readFileSync(root, 'utf8')
-const mock = `function github(string $path, ?array $body=null, bool $raw=false): array|string {
-    if ($path === '') return [];
-    if ($path !== '/example.json' || !$body || $body['branch'] !== 'main') fail('Unexpected request');
-    if (file_exists(STORE.'commit') && ($body['sha'] ?? '') !== str_repeat('a',40)) fail('Missing version');
-    file_put_contents(STORE.'commit',base64_decode($body['content']));
-    return ['content'=>['sha'=>str_repeat('a',40)], 'commit'=>['sha'=>str_repeat('b',40)]];
-}
-`
+const mock = 'function github(string $path, bool $raw=false): array {return [];}\n'
 writeFileSync(
   root,
   source.slice(0, source.indexOf('function github(')) +
     mock +
-    source.slice(source.indexOf("if ($action === 'list')")),
+    source.slice(source.indexOf('// Only an explicitly confirmed')),
 )
 execFileSync(
   php,
   [
     '-r',
-    `mkdir('private');rename('editor.html','private/editor.html');file_put_contents('private/config.json',json_encode(['hash'=>password_hash('example password',PASSWORD_DEFAULT),'token'=>'test']));`,
+    `mkdir('private');mkdir('private/outbox');rename('editor.html','private/editor.html');file_put_contents('private/config.json',json_encode(['hash'=>password_hash('example password',PASSWORD_DEFAULT)]));`,
   ],
   { cwd: dir },
 )
@@ -71,17 +72,33 @@ try {
   await page.frameLocator('iframe').getByText('A winter evening.').waitFor()
   await page.click('dialog button')
   page.on('dialog', (d) => d.accept())
-  for (let i = 0; i < 2; i++) {
-    await page.click('#review')
-    await page.getByText('Check deployment', { exact: false }).waitFor()
-    await page.waitForSelector('#review:enabled')
-  }
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(dir + '/private/commit'))).sort(), [
-    'date',
-    'html',
-    'slug',
-    'title',
-  ])
+  const outbox = dir + '/private/outbox/'
+  assert.deepEqual(readdirSync(outbox), [])
+  await page.click('#review')
+  await page.getByText('Queued for GitHub', { exact: false }).waitFor()
+  const file = outbox + readdirSync(outbox)[0]
+  const snapshot = JSON.parse(readFileSync(file))
+  assert.equal(snapshot.version, null)
+  assert.deepEqual(Object.keys(snapshot.post).sort(), ['date', 'html', 'slug', 'title'])
+  await page.locator('.ql-editor').fill('A later edit.')
+  await page.getByText('Private draft saved').waitFor()
+  assert.deepEqual(JSON.parse(readFileSync(file)), snapshot)
+  writeFileSync(
+    file,
+    JSON.stringify({
+      status: 'submitted',
+      slug: 'example',
+      version: 'a'.repeat(40),
+      commit: 'b'.repeat(40),
+    }),
+  )
+  await page.reload()
+  await page.waitForSelector('#library option[value^="drafts/"]', { state: 'attached' })
+  await page.selectOption('#library', { label: 'Example' })
+  await page.getByText('View last submission', { exact: false }).waitFor()
+  await page.click('#review')
+  await page.getByText('Queued for GitHub', { exact: false }).waitFor()
+  assert.equal(JSON.parse(readFileSync(file)).version, 'a'.repeat(40))
   await page.route('https://**/*', (route) => route.fulfill({ body: 'Office' }))
   await page.click('#logout')
   assert.equal(await request(), 401)

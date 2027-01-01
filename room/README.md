@@ -5,7 +5,7 @@ The office and the editor are separate builds. The public artifact never include
 ## Install on Bluehost
 
 1. Create `write.harryjstevens.com` with its own document root at `~/writing-room/public`. The private sibling directory **must be outside every domain's web root**. If Bluehost forces subdomains under public_html, stop and adapt the storage path before installing. Use a valid certificate and force HTTPS on this subdomain. Select PHP 8.3 or newer with sessions and cURL for this subdomain alone. Leave the main site's PHP setting alone until boxes is tested.
-2. A separate hostname isolates browser sessions. Other PHP apps running under the same Unix account can still access private files. Before supplying a token, review those apps, particularly legacy uploads, or use an isolated hosting account for this service.
+2. A separate hostname isolates browser sessions. Other PHP apps running under the same Unix account can still access private files. Keep those apps patched. Anyone who controls this account could read drafts and forge a queued post. The editor never needs a GitHub credential.
 3. In cPanel Terminal run `mkdir -p ~/writing-room/private && chmod 700 ~/writing-room/private`. Confirm that the public folder exists. On the Mac, from the reviewed branch, run `npm ci && npm run room`. Upload only these files from the repository root. Substitute the verified SSH username and hostname.
 
 ```sh
@@ -17,17 +17,19 @@ put .room/public/* public/
 SFTP
 ```
 
-4. In cPanel Terminal run `/opt/cpanel/ea-php83/root/usr/bin/php ~/writing-room/private/setup.php` or use the host's PHP 8.3+ CLI equivalent. Set a unique password and initially leave the token empty. Nothing is echoed. Config, drafts and server-side sessions stay in private. The login limit is eight failures per ten minutes across this single-author room. Sessions expire after two hours of inactivity.
+4. In cPanel Terminal run `/opt/cpanel/ea-php83/root/usr/bin/php ~/writing-room/private/setup.php` or use the host's PHP 8.3+ CLI equivalent. Set a unique password. Nothing is echoed. Config, drafts and server-side sessions stay in private. The login limit is eight failures per ten minutes across this single-author room. Sessions expire after two hours of inactivity.
 5. Open https://write.harryjstevens.com/ in a private window. Test login, typing, saving, reloading, preview and locking. Check that the config cannot be downloaded. The editor is disabled on unexpected hosts and HTTP. Never put credentials in the repo, screenshots or chat.
-6. To enable publishing, create an expiring fine-grained GitHub token limited to HarryStevens/homepage with Contents read/write only (plus mandatory metadata). This permission covers the entire repository's contents. Rerun setup with the password and token entered interactively. Rotate or revoke the token in GitHub settings. Rerunning setup resets the password and invalidates existing sessions without deleting drafts.
-7. Merge the tested changes with BLUEHOST_DEPLOY_ENABLED unset. Set the repository Actions variable WRITING_ROOM_ENABLED to true when the editor is ready. At launch set BLUEHOST_DEPLOY_ENABLED to true and run Build and publish on main. Verify the site and the bookshelf before publishing a real post. The editor is updated separately by repeating the build and upload in step 3.
+6. Set the repository Actions variable `WRITING_ROOM_ENABLED` to `true`. Use the same production environment and pinned SFTP settings as the public site. Restrict that environment to main. The SFTP login should start in the home directory containing `writing-room`.
+7. For an existing installation, close the editor after saving. Under **Actions → Writing room → Run workflow**, select **main** and **install**. This updates the PHP and editor files without changing config, drafts or the outbox. It does not run setup. Reopen the room and verify draft saving and preview. Revoke any previously created personal token. If an old config contains a token, rerun the updated setup to replace it and invalidate old sessions.
 
-## Publishing
+## Launch and publishing
 
-Only click Publish when ready for public disclosure. Confirming writes one post JSON file directly to main, immediately visible on GitHub. Branch rules must allow this account to commit. GitHub Actions builds, sanitizes, tests and deploys the site. A successful commit does not guarantee deployment. Check the linked commit and Actions run. A failed build leaves the post on GitHub. Correct the post or revert its commit. Never enter secrets in a post.
+1. When ready to launch the public site, set repository variable `BLUEHOST_DEPLOY_ENABLED` to `true` and run **Build and publish** on main. Verify the office and bookshelf. Run **Writing room → activate** on main to install the latest editor and create the private outbox. Scheduled checks require both flags and will fail if the outbox is missing. Reload the editor.
+2. Publish only material ready for public disclosure. Confirmation queues a snapshot. Subsequent draft edits stay private. GitHub checks the outbox via SFTP every 15 minutes. Runs can be delayed or disabled after 60 days of public repository inactivity. Run **Writing room → collect** on main to check immediately. Disabling collection leaves pending submissions in place for the next enabled run.
+3. The workflow validates and sanitizes each post and uses the job's temporary GitHub token to write only `posts/<slug>.json` on main. Branch rules must allow that write. It explicitly dispatches **Build and publish** because a push with that token does not start push workflows. Check both runs. Submission makes the post public on GitHub even if deployment fails. Fix the build and rerun it or revert the commit. A retry after an interrupted submission can repeat the build without duplicating the commit.
 
 Drafts stay private until publication. Back them up separately. Existing posts created through this system can be opened by slug. An update requires the same URL and current GitHub file version. Older static blog pages are left untouched. Use small embedded images and stay under both the PHP request limit and 12 MiB.
 
 ## Test
 
-Run `npm run room && node tools/test-room.js` with PHP 8.3+, Chrome and Node 24. This uses a disposable private folder, local PHP server and simulated GitHub writes. Run `WRITING_ROOM_ENABLED=true npm test && npm run test:browser` for the enabled door. Production defaults to a decorative bookshelf.
+Run `npm run room && node tools/test-room.js` with PHP 8.3+, Chrome and Node 24. This uses a disposable private folder, local PHP server and simulated queue receipts. Run `WRITING_ROOM_ENABLED=true npm test && npm run test:browser` for mocked GitHub writes and the enabled door. Production defaults to a decorative bookshelf.

@@ -10,7 +10,7 @@
     "build": "node tools/build.js",
     "dev": "node tools/dev.js",
     "write": "node tools/write.js",
-    "test": "npm run build && node --test test/site.test.js",
+    "test": "npm run build && node --test test/*.test.js",
     "preview": "python3 -m http.server 3000 --directory dist",
     "test:browser": "playwright test",
     "room": "node tools/room.js"
