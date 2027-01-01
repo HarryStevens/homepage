@@ -1,63 +1,238 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge;chrome=1">
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <meta name="viewport" content="width=device-width">
-
-	<title>Harry Stevens</title>
-
-	<link rel="icon" href="/img/favicon.ico?" type="image/x-icon" />
-
-	<link rel="stylesheet" href="//harryjstevens.com/css/styles.css" />
-	<link rel='stylesheet' href="//harryjstevens.com/lib/prism.css" />
-
-	<link href="https://fonts.googleapis.com/css?family=PT+Serif" rel="stylesheet">
-
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/fonts/FontAwesome.otf" />
-</head>
-<body>
-	<div class="header">
-		<h1><a href="/ ">Harry Stevens</a></h1>
-		<h2>
-			<div class="subhead">New and graphics at <b>The New York Times</b></div>
-
-			<div class="social-links">
-				<a href="http://twitter.com/harry_stevens/">
-					<i class="fa fa-twitter" aria-hidden="true"></i>
-				</a>
-				<a href="https://github.com/harrystevens">
-					<i class="fa fa-github" aria-hidden="true"></i>
-				</a>
-			</div>
-
-		</h2>
-	</div>		<div class="nav-links"><div class="links-sub-wrapper"></div></div>
-		<div class="body-wrapper"></div>
-
-
-		<script src="https://d3js.org/d3.v4.min.js"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore.js"></script>
-		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery_lazyload/1.9.7/jquery.lazyload.min.js"></script>
-		
-		<script src="js/scripts.js"></script>
-		<script src="js/spy.js"></script>
-
-<div class="footer">
-	<div>Harry Stevens, 2025</div>
-	<div><div style="background:#66c2a5" class="swatch"></div><div style="background:#fc8d62" class="swatch"></div><div style="background:#8da0cb" class="swatch"></div></div>
-</div><script>
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-
-  ga('create', 'UA-47877483-1', 'auto');
-  ga('send', 'pageview');
-
-</script>
-
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#100f0e" />
+    <meta
+      name="description"
+      content="Reporting, blog posts and interactive experiments by Harry Stevens, graphics journalist at The New York Times."
+    />
+    <title>Harry Stevens</title>
+    <link rel="icon" href="/img/favicon.ico" />
+    <link rel="preload" as="image" href="/assets/study.webp" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main id="office">
+      <div id="pan">
+        <div id="room">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <header class="nameplate">
+            <h1>Harry Stevens</h1>
+            <div>Graphics Journalist</div>
+          </header>
+          <canvas class="snow" width="600" height="928" aria-hidden="true"></canvas>
+          <canvas class="steam" width="200" height="260" aria-hidden="true"></canvas>
+          <a
+            class="object discovery window"
+            href="https://blocks.roadtolarissa.com/HarryStevens/9b1b42718358717b3aa70a483f9f8263"
+            aria-label="Snow"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 2 304 574" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 2H304V563L0 576" />
+            </svg>
+          </a>
+          <a
+            class="object discovery plant"
+            href="https://blocks.roadtolarissa.com/HarryStevens/4efcfa44173b35ca984d7649a5d16be3"
+            aria-label="Alocasia"
+            target="_blank"
+            rel="noopener"
+          >
+            <img src="/assets/alocasia.webp" alt="" />
+            <svg viewBox="-54 394 268 314" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <filter id="leaf-edge" color-interpolation-filters="sRGB">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="1.2" result="outer" />
+                  <feMorphology in="SourceAlpha" operator="erode" radius=".6" result="inner" />
+                  <feComposite in="outer" in2="inner" operator="out" result="edge" />
+                  <feFlood flood-color="#fff2bd" />
+                  <feComposite in2="edge" operator="in" />
+                </filter>
+              </defs>
+              <image
+                href="/assets/alocasia.webp"
+                x="-54"
+                y="394"
+                width="268"
+                height="314"
+                filter="url(#leaf-edge)"
+              />
+              <path
+                stroke="none"
+                d="M-25 533L-15 450L8 466L47 413L93 395L113 434L95 454L111 475L131 459L155 471L127 430L163 443L193 493L183 530L157 480L136 527L168 561L122 549L109 578Q152 643 91 660Q30 645 62 577L50 584L15 541L15 492L-1 485L0 552Z"
+              />
+            </svg>
+          </a>
+          <!--gallery-->
+          <a
+            class="object discovery globe"
+            aria-label="Risk"
+            href="https://blocks.roadtolarissa.com/HarryStevens/57c0fd41825c1cd1f79b6d07b6a32223"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="1296 105 144 194" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M1346 253A66 65 0 1 1 1383 128L1387 114Q1384 102 1395 106L1395 118C1465 150 1446 263 1364 265L1368 284Q1390 286 1395 299H1319Q1320 289 1347 284L1351 266L1327 258L1331 250Z"
+              />
+            </svg>
+          </a>
+          <a
+            class="object discovery julian"
+            aria-label="Julian’s Head"
+            href="https://blocks.roadtolarissa.com/HarryStevens/a15fac8f9954e94fa32d243c596ab9a7"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="147 528 235 186" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M148 711Q158 689 182 682L209 670L230 661V645Q228 629 217 614Q207 596 215 586C206 504 304 515 302 585Q308 622 296 646V663L310 669L354 683Q371 687 381 706Q309 716 148 711Z"
+              />
+            </svg>
+          </a>
+          <img class="portrait" alt="" src="/assets/old.webp" />
+          <div class="mini" aria-hidden="true"></div>
+          <div class="lever"></div>
+          <svg
+            class="clock"
+            role="img"
+            aria-label="Local time"
+            viewBox="-32 -32 64 64"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <radialGradient id="ivory" cx=".45" cy=".57" r=".58">
+                <stop stop-color="#f9d698" />
+                <stop offset=".7" stop-color="#edc280" />
+                <stop offset=".89" stop-color="#ca9457" />
+                <stop offset="1" stop-color="#60371d" />
+              </radialGradient>
+            </defs>
+            <circle r="31.6" fill="url(#ivory)" stroke="#643a1e" stroke-width=".7" />
+            <g class="dial"></g>
+            <text class="half" y="2.65"></text>
+            <path d="M-3 -31H3L0 -25Z" fill="#b11108" stroke="none" />
+          </svg>
+          <a
+            class="object discovery mantel-books"
+            href="https://www.goodreads.com/user/show/170988382-harry-stevens"
+            aria-label="Harry Stevens on Goodreads"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="492 394 128 101" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M492 420V406H514V394H551V396H582V402H600V415H620V457L610 463V495H515V491Q529 490 534 486L527 461Q519 428 492 420Z"
+              />
+            </svg>
+          </a>
+          <a
+            class="object discovery timepiece"
+            href="https://blocks.roadtolarissa.com/HarryStevens/32966d31139ae61534d8d267e74f19f6"
+            aria-label="Self-rotating analog clock"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="610 381 142 113" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M610 492V463Q639 457 639 419A40 38 0 0 1 720 419Q722 456 751 462V485H645Q638 485 637 492Z"
+              />
+            </svg>
+          </a>
+          <nav class="mantel" aria-label="Social links">
+            <a
+              href="https://twitter.com/harry_stevens/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Twitter"
+            ></a>
+            <a
+              href="https://github.com/harryStevens"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
+            ></a>
+          </nav>
+          <a class="object desk" href="#articles">
+            <svg viewBox="932 640 301 148" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M933 665L940 664L937 659L1077 643L1079 641L1087 642L1094 640L1097 643L1102 642L1115 664L1122 664L1129 658L1232 680L1207 788L1092 766L1096 754L1072 756L1036 748L997 752L992 742L974 737Z"
+              />
+            </svg>
+            <span>Articles</span>
+          </a>
+          <a class="object laptop" href="#blog">
+            <svg viewBox="604 484 332 254" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M632 660L637 496Q637 486 647 486L893 485Q903 485 904 496L909 660L935 727Q936 737 924 737H616Q604 737 605 727Z"
+              />
+            </svg>
+            <span>Blog</span>
+          </a>
+          <a class="object cabinet" href="#libraries">
+            <svg viewBox="1264 300 259 617" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1264 320L1304 300H1523V917H1349V837H1360Q1405 834 1376 801L1264 695Z" />
+            </svg>
+            <span>Libraries</span>
+          </a>
+          <a class="object frame" href="/classic/">
+            <svg viewBox="1054 119 169 262" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M1055 139H1110Q1126 125 1130 132Q1139 107 1148 132Q1154 126 1168 139H1222V375H1151L1139 381L1127 375H1055Z"
+              />
+            </svg>
+            <span>Old site</span>
+          </a>
+          <button class="object lamp" aria-label="Lamp" aria-pressed="true">
+            <svg viewBox="336 389 200 276" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M340 456L346 454Q353 440 368 439Q377 414 404 401Q403 391 415 390Q435 393 421 407L408 406Q384 418 375 437Q385 415 417 415L477 417Q516 418 527 461L534 486Q527 495 413 496V508Q426 516 411 535V602Q416 610 423 616L426 627Q456 631 452 647V657Q407 676 353 657V644Q352 632 381 628Q379 623 385 611L393 601V535Q377 524 390 511Q350 507 343 471L337 468Z"
+              />
+              <path d="M465 495V554a5 5 0 1 0 .1 0" />
+            </svg>
+          </button>
+          <button class="object switch" aria-label="Lights" aria-pressed="true">
+            <svg viewBox="1180 407 36 62" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="1180" y="407" width="36" height="62" rx="2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav class="mobile" aria-label="Office shortcuts">
+        <a href="#articles" aria-label="Articles"
+          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M8 7H16 M8 11H16 M8 15H12" /></svg
+        ></a>
+        <a href="#blog" aria-label="Blog"
+          ><svg viewBox="0 0 24 24"><path d="M4 5H20V16H4Z M4 16L2 19H22L20 16" /></svg
+        ></a>
+        <a href="#libraries" aria-label="Libraries"
+          ><svg viewBox="0 0 24 24"><path d="M4 3H20V21H4Z M4 12H20 M10 7H14 M10 16H14" /></svg
+        ></a>
+        <a href="/classic/" aria-label="Old site"
+          ><svg viewBox="0 0 24 24">
+            <path d="M3 4H21V20H3Z M3 16L10 9L16 15L18 13L21 16" />
+            <circle cx="16" cy="9" r="1" /></svg
+        ></a>
+        <button class="light" aria-label="Lights" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 18C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 18ZM10 21H14" />
+          </svg>
+        </button>
+      </nav>
+      <div id="orb" aria-hidden="true"><i></i></div>
+    </main>
+    <div id="inside" hidden>
+      <a href="#" class="back glass">← &nbsp;Office</a>
+      <main id="view" tabindex="-1"></main>
+    </div>
+    <noscript
+      >Explore the <a href="/classic/">classic website</a> or enable JavaScript for the interactive
+      office.</noscript
+    >
+  </body>
 </html>

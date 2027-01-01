@@ -1,0 +1,183 @@
+const $ = (id) => document.querySelector(id)
+const editor = new Quill('#editor', {
+  theme: 'snow',
+  placeholder: 'Start writing…',
+  modules: {
+    toolbar: [
+      [{ header: [2, 3, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      ['blockquote', 'code-block'],
+      ['link', 'image'],
+      ['clean'],
+    ],
+  },
+})
+const title = $('#title'),
+  date = $('#date'),
+  slug = $('#slug'),
+  menu = $('#library')
+let id,
+  editing,
+  manual,
+  dirty,
+  timer,
+  revision = 0,
+  pending = Promise.resolve()
+function message(text, error = false) {
+  $('output').textContent = text
+  $('output').classList.toggle('error', error)
+}
+async function api(path, body = {}) {
+  const r = await fetch('/' + path, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json' },
+  })
+  const data = await r.json()
+  if (!r.ok) throw Error(data.error)
+  return data
+}
+function content() {
+  return {
+    id,
+    editing,
+    title: title.value,
+    date: date.value,
+    slug: slug.value,
+    html: editor.getSemanticHTML().replaceAll('&nbsp;', ' '),
+  }
+}
+function save() {
+  clearTimeout(timer)
+  if (!dirty) return pending
+  const body = content(),
+    savedRevision = revision
+  pending = pending
+    .catch(() => {})
+    .then(() => api('save', body))
+    .then(() => {
+      if (revision === savedRevision) {
+        dirty = false
+        message('Draft saved on this computer')
+        refresh()
+      }
+    })
+  return pending
+}
+function changed() {
+  dirty = true
+  revision++
+  clearTimeout(timer)
+  message('Saving…')
+  timer = setTimeout(() => save().catch((err) => message(err.message, true)), 650)
+}
+function load(post = {}, draftId) {
+  revision++
+  id = draftId || crypto.randomUUID()
+  editing = post.editing
+  manual = !!post.slug
+  title.value = post.title || ''
+  slug.value = post.slug || ''
+  const now = new Date()
+  date.value = post.date || new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  editor.clipboard.dangerouslyPasteHTML(post.html || '', 'silent')
+  editor.history.clear()
+  dirty = false
+  message(draftId ? 'Draft opened' : editing ? 'Editing a local post' : 'New draft')
+  menu.value = draftId ? 'drafts/' + draftId : editing ? 'posts/' + editing : ''
+  title.focus()
+}
+async function refresh() {
+  const items = await api('list')
+  menu.replaceChildren(new Option('Open a document…', ''))
+  for (const key of ['drafts', 'posts']) {
+    const group = document.createElement('optgroup')
+    group.label = key === 'posts' ? 'In repository' : 'Drafts'
+    for (const item of items[key]) group.append(new Option(item.title, key + '/' + item.id))
+    menu.append(group)
+  }
+  menu.value = items.drafts.some((d) => d.id === id) ? 'drafts/' + id : ''
+}
+function action(node, event, fn) {
+  $(node).addEventListener(event, async () => {
+    $(node).disabled = true
+    try {
+      await save()
+      await fn()
+    } catch (err) {
+      message(err.message, true)
+    } finally {
+      $(node).disabled = false
+    }
+  })
+}
+title.oninput = () => {
+  if (!manual)
+    slug.value = title.value
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/[\u0300-\u036f’']/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .slice(0, 96)
+      .replace(/^-|-$/g, '')
+  changed()
+}
+slug.oninput = () => {
+  manual = !!slug.value
+  changed()
+}
+date.oninput = changed
+editor.on('text-change', changed)
+window.onbeforeunload = (e) => {
+  if (dirty) {
+    e.preventDefault()
+    e.returnValue = true
+  }
+}
+action('#new', 'click', () => load())
+menu.onchange = async () => {
+  const [source, key] = menu.value.split('/')
+  if (!key) return
+  try {
+    await save()
+    load(await api('open', { source, id: key }), source === 'drafts' ? key : null)
+  } catch (err) {
+    message(err.message, true)
+  }
+}
+action('#preview', 'click', async () => {
+  const { page } = await api('preview', content())
+  $('iframe').srcdoc = page
+  $('dialog').showModal()
+})
+action('#export', 'click', async () => {
+  const post = content()
+  const { path } = await api('export', post)
+  editing = post.slug
+  await api('save', content())
+  await refresh()
+  message('Saved ' + path + ' locally. Commit and merge to publish.')
+})
+action('#review', 'click', async () => {
+  const post = content()
+  if (
+    !confirm(
+      'Send “' +
+        post.title +
+        '” to HarryStevens/homepage as a new pull request? The branch will be visible on GitHub. Merge it to publish.',
+    )
+  )
+    return
+  message('Creating pull request…')
+  const { url } = await api('review', { ...post, confirm: true })
+  message('Ready to review. ')
+  const link = document.createElement('a')
+  link.href = url
+  link.target = '_blank'
+  link.rel = 'noopener'
+  link.textContent = 'View pull request ↗'
+  $('output').append(link)
+})
+load()
+refresh()

@@ -1,25 +1,33 @@
 {
-  "name": "homepage",
-  "version": "1.0.0",
-  "description": "My website",
-  "main": "index.js",
+  "name": "harry-stevens-office",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "blocks": "node build/scrape_blocks.js",
-    "blog": "node build/scrape_medium.js; node build/create_blog.js",
-    "home": "node build/create_home.js",
-    "build": "npm run blocks; npm run blog; npm run home"
+    "build": "node tools/build.js",
+    "dev": "node tools/dev.js",
+    "write": "node tools/write.js",
+    "test": "npm run build && node --test test/site.test.js",
+    "preview": "python3 -m http.server 3000 --directory dist",
+    "test:browser": "playwright test"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/HarryStevens/homepage.git"
-  },
-  "author": "Harry Stevens <harryjosephstevens@gmail.com> (http://harryjstevens.com/)",
-  "license": "ISC",
   "dependencies": {
-    "cheerio": "^0.22.0",
-    "moment": "^2.18.1",
-    "request": "^2.81.0",
-    "scraperama": "0.0.4",
-    "underscore": "^1.8.3"
+    "@fontsource-variable/cormorant-garamond": "6.0.2",
+    "@fontsource/karla": "6.0.1",
+    "@fontsource/pt-serif": "5.3.1",
+    "esbuild": "0.28.2",
+    "font-awesome": "4.6.3",
+    "jquery": "3.7.1",
+    "quill": "2.0.3",
+    "sanitize-html": "2.19.0",
+    "sharp": "0.35.6",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3"
   }
 }

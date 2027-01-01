@@ -1,0 +1,171 @@
+import sharp from 'sharp'
+import { pictures } from '../office/gallery.js'
+import { bakeLighting } from './lighting.js'
+import { build } from 'esbuild'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { escape, validatePost, renderPost } from './posts.js'
+
+const read = (path) => readFileSync(path, 'utf8')
+const json = (path) => JSON.parse(read(path))
+function emit(path, content) {
+  mkdirSync(dirname('dist/' + path), { recursive: true })
+  writeFileSync('dist/' + path, content)
+}
+const copy = (src, dest = src) => cpSync(src, 'dist/' + dest, { recursive: true })
+rmSync('dist', { recursive: true, force: true })
+for (const path of ['img/favicon.ico', 'lib', 'css', 'js/blog.js']) copy(path)
+mkdirSync('dist/assets', { recursive: true })
+await Promise.all(
+  ['desk', 'old'].map((name) => {
+    const image = sharp('office/assets/' + name + '.png')
+    if (name === 'old') image.resize(320)
+    return image.webp({ quality: 91 }).toFile('dist/assets/' + name + '.webp')
+  }),
+)
+await bakeLighting()
+for (const file of ['julian.glb', 'alocasia.webp', 'julian.webp'])
+  copy('office/assets/' + file, 'assets/' + file)
+copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')
+copy('node_modules/font-awesome/fonts', 'classic/fonts')
+copy('node_modules/jquery/dist/jquery.min.js', 'classic/jquery.js')
+copy('node_modules/@fontsource/pt-serif/files/pt-serif-latin-400-normal.woff2', 'classic/pt.woff2')
+for (const style of ['normal', 'italic'])
+  copy(
+    'node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-' +
+      style +
+      '.woff2',
+    'assets/title-' + style + '.woff2',
+  )
+copy('node_modules/@fontsource/karla/files/karla-latin-500-normal.woff2', 'assets/karla.woff2')
+
+const articles = json('data/published.json').filter((x) => x.hide !== 'TRUE')
+for (const a of articles) {
+  if (!/^img\/[a-z0-9_.-]+$/i.test(a.img) || !existsSync(a.img)) a.img = null
+  else copy(a.img)
+}
+if (articles[0]?.img)
+  await sharp(articles[0].img, { animated: true })
+    .resize(320)
+    .webp({ quality: 80 })
+    .toFile('dist/assets/clip.webp')
+const links = json('data/blog.json')
+const catalog = json('data/blocks.json')
+const blocks = json('data/selection.json').map((id) => {
+  if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid block ID ' + id)
+  const b = catalog.find((b) => b.url === 'https://blocks.roadtolarissa.com/HarryStevens/' + id)
+  if (!b) throw Error('Unknown block ' + id)
+  const preview = 'assets/blocks/' + id + '.png'
+  copy('office/' + preview, preview)
+  return { ...b, img: '/' + preview }
+})
+const classicBlocks = catalog.map((block) => {
+  const selected = blocks.find((b) => b.url === block.url)
+  if (selected) return selected
+  const id = block.url.split('/').at(-1)
+  if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid block ID ' + id)
+  const path = 'classic/blocks/' + id + '.webp'
+  copy(path)
+  return { ...block, img: '/' + path }
+})
+
+const back = `<a class="return" href="/">← Office</a>
+<style>@font-face{font-family:'PT Serif';src:url(/classic/pt.woff2)}
+.return,.return:visited{position:fixed;z-index:10;top:12px;left:12px;background:#1b201df5;color:#ffeac4;
+padding:10px 16px;font:17px Georgia;border:1px solid #bb9764;border-radius:30px}
+@media(max-width:650px){.return{top:auto;bottom:16px}}</style>`
+function archive(html) {
+  return html
+    .replaceAll('//harryjstevens.com/', '/')
+    .replace(/https:\/\/ajax.googleapis.com[^']+jquery.min.js/g, '/classic/jquery.js')
+    .replace(
+      /https:\/\/cdnjs.cloudflare.com[^"]+font-awesome.min.css/g,
+      '/classic/css/font-awesome.min.css',
+    )
+    .replace(/<link [^>]*(?:FontAwesome.otf|fonts.googleapis.com)[^>]*>/g, '')
+    .replace(/<script>\s*\(function\(i,s,o,g,r,a,m\)[\s\S]*?<\/script>/, '')
+    .replace('<body>', '<body>' + back)
+}
+for (const slug of readdirSync('blog').filter((slug) => existsSync('blog/' + slug + '/index.html'))) {
+  const path = 'blog/' + slug + '/index.html'
+  emit(path, archive(read(path)))
+  const link = links.find((x) => x.slug === slug)
+  if (link) link.url = '/blog/' + slug + '/'
+}
+
+// The archive retains its historical content and styling. Bake lists at build time
+// so neither the obsolete scraping pipeline nor a third-party CDN is needed.
+const lists = { Published: articles, Blog: links, Blocks: classicBlocks }
+let nav = '',
+  sections = ''
+for (const [name, items] of Object.entries(lists)) {
+  const id = name.toLowerCase()
+  nav += `<div class="nav-link-cat ${id}"><a href="#${id}">${name}</a></div>`
+  sections += `<section class="body-section ${id}" id="${id}"><h3>${name}</h3>`
+  sections +=
+    items
+      .map((x) => {
+        const photo =
+          name === 'Published' && x.img
+            ? `<div class="img-wrapper" style="background-image:url('/${x.img}')"></div>`
+            : ''
+        const style =
+          name === 'Blocks'
+            ? `style="background-image:linear-gradient(#fffc,#fff4),url('${escape(x.img)}')"`
+            : ''
+        const pub = name === 'Published' ? x.publication + ' | ' : ''
+        return `<a href="${escape(x.url)}" target="_blank" rel="noopener"><div class="article" ${style}>${photo}<div class="headline">${escape(x.headline)}</div><div class="dateline">${escape(pub + x.date)}</div></div></a>`
+      })
+      .join('') + '</section>'
+}
+emit(
+  'classic/index.html',
+  read('classic/index.html')
+    .replace('<!--nav-->', () => nav)
+    .replace('<!--sections-->', () => sections),
+)
+
+const posts = []
+for (const file of existsSync('posts') ? readdirSync('posts').filter((f) => f.endsWith('.json')) : []) {
+  const p = validatePost(json('posts/' + file))
+  if (file !== p.slug + '.json' || existsSync('blog/' + p.slug))
+    throw Error('Invalid or reserved post filename: ' + file)
+  emit('blog/' + p.slug + '/index.html', renderPost(p))
+  posts.push({
+    headline: p.title,
+    date: p.date,
+    url: '/blog/' + p.slug + '/',
+    publication: 'Harry Stevens',
+  })
+}
+posts.sort((a, b) => b.date.localeCompare(a.date))
+const libraries = json('data/libraries.json')
+emit('library.json', JSON.stringify({ articles, libraries, blog: [...posts, ...links] }))
+const frames = pictures
+  .map(({ id, rect }) => {
+    const { headline, url } = classicBlocks.find((block) => block.url.endsWith('/' + id))
+    const [x, y, width, height] = rect
+    return `<a class="object discovery picture" href="${escape(url)}" aria-label="${escape(headline)}" target="_blank" rel="noopener">
+    <svg viewBox="${rect.join(' ')}" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="1"/>
+    </svg></a>`
+  })
+  .join('\n')
+emit('index.html', read('index.html').replace('<!--gallery-->', frames))
+copy('office/style.css', 'style.css')
+await build({
+  entryPoints: ['office/app.js'],
+  bundle: true,
+  format: 'esm',
+  splitting: true,
+  outdir: 'dist',
+  minify: true,
+  target: 'es2020',
+})
+console.log(
+  `Built ${articles.length} articles, ${libraries.length} libraries, ${classicBlocks.length} archived blocks, ${links.length + posts.length} blog entries`,
+)
+emit(
+  'blog/index.html',
+  '<!doctype html><meta http-equiv="refresh" content="0;url=/#blog"><a href="/#blog">Harry’s Blog</a>',
+)

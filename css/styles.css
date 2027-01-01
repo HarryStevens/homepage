@@ -301,3 +301,60 @@ h2 a:hover {
 /* Custom, iPhone Retina */
 @media only screen and (max-width: 320px) {
 }
+
+/* The close control and the sticky navigation share the same inset and height. */
+nav.nav-links {
+  position: sticky;
+  top: 0;
+  background: white;
+  font-size: clamp(14px, 4.8vw, 20px);
+  --control: 1.7em;
+  --inset: 10px;
+  padding-block: var(--inset);
+}
+nav.nav-links.stuck {
+  box-shadow: 0 1px 3px #0002, 0 2px 4px #0003;
+}
+nav .links-sub-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: 0;
+}
+nav .nav-link-cat { margin: 0; }
+nav.nav-links a {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  font-size: inherit;
+  box-sizing: border-box;
+}
+nav .return {
+  position: fixed;
+  left: var(--inset);
+  top: var(--inset);
+  z-index: 2;
+  width: var(--control);
+  border: 1.6px solid #3a403d;
+  border-radius: 50%;
+  background: white;
+  color: #3a403d;
+}
+nav .return svg {
+  width: 68%;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+nav .return:hover, nav .return:focus-visible { background: #edf0ed; }
+.body-section { scroll-margin-top: 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (max-width: 410px) {
+  nav.nav-links { font-size: 4.3vw; }
+  nav .nav-link-cat a { padding-inline: .4em; }
+  .header h1 { font-size: min(2.5em, 9.6vw); }
+}

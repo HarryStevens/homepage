@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Harry Stevens – Old website</title>
+    <link rel="icon" href="/img/favicon.ico" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/classic/css/font-awesome.min.css" />
+  </head>
+  <body>
+    <div class="header">
+      <h1><a href="/classic/">Harry Stevens</a></h1>
+      <h2>
+        <div class="subhead">News and graphics at <b>The New York Times</b></div>
+        <div class="social-links">
+          <a href="https://twitter.com/harry_stevens/" aria-label="Twitter"
+            ><i class="fa fa-twitter" aria-hidden="true"></i
+          ></a>
+          <a href="https://github.com/harryStevens" aria-label="GitHub"
+            ><i class="fa fa-github" aria-hidden="true"></i
+          ></a>
+        </div>
+      </h2>
+    </div>
+    <nav class="nav-links" aria-label="Sections">
+      <div class="links-sub-wrapper">
+        <a class="return" href="/" aria-label="Return to Harry Stevens">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+        </a>
+        <!--nav-->
+      </div>
+    </nav>
+    <script>
+      const navigation = document.querySelector('nav')
+      function updateShadow() {
+        navigation.classList.toggle('stuck', navigation.getBoundingClientRect().top <= 0)
+      }
+      window.addEventListener('scroll', updateShadow, { passive: true })
+      window.addEventListener('resize', updateShadow)
+      updateShadow()
+    </script>
+    <div class="body-wrapper"><!--sections--></div>
+    <div class="footer">
+      <div>Harry Stevens, 2025</div>
+      <div>
+        <div style="background: #66c2a5" class="swatch"></div>
+        <div style="background: #fc8d62" class="swatch"></div>
+        <div style="background: #8da0cb" class="swatch"></div>
+      </div>
+    </div>
+  </body>
+</html>

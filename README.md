@@ -1,33 +1,68 @@
-This is the code to generate [my homepage](http://www.harryjstevens.com/).
+# Harry Stevens’ office
 
-## Setup
-```bash
-git clone git@github.com:HarryStevens/homepage.git
-cd homepage
-npm install
+The site builds to plain HTML, CSS, JavaScript, fonts and images in `dist/`. It expects the root of a domain. Bluehost needs only static file hosting with SFTP. Node, the local editor, GitHub access and drafts stay off the web server.
+
+## Run locally
+
+Use Node.js 24, npm and Python 3. Run these commands in the repository root.
+
+```sh
+npm ci
+npm run dev
 ```
 
-## Build
-```bash
-npm run build
-```
+Visit `http://localhost:3000/`. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
-This command creates the entire site. But it is made up of other commands, which you can use individually.
+- The glowing edges mark the clippings, laptop, cabinet and old site. Hover or focus with Tab to brighten an outline and see its label. Click the newspapers to open the articles. The lamp and wall switch show their outlines only on hover. On a phone, swipe the room or use the bottom shortcuts.
+- The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
+- Open the filing cabinet for the five open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
+- The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.
+- Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
+- Three.js projects the painted room onto the fixed-camera geometry in `office/room.js`. The orb travels around the furniture and casts soft shadows in WebGL2. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and particles.
 
-### Generate post list
-```bash
-node build/scrape_blocks.js
-node build/scrape_medium.js
-```
+## Write a post
 
-### Build the site
-```bash
-node build/create_blog.js
-node build/create_home.js
-```
+1. Pull the latest `main` on your own computer and run `npm ci` after dependency changes. For the one-click review flow, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with GitHub.com access to HarryStevens/homepage.
+2. Run `npm run write` in the repository and open `http://127.0.0.1:4174/` on that computer. Use the exact address. The editor listens only on loopback and checks the request origin. Never expose this port publicly.
+3. Write the title, adjust the date and URL, and format the body. Use the image button for PNG, JPEG, GIF or WebP. Images are embedded, so compress them first. The request limit is 12 MiB including embedded data. The date is a display date. Merging publishes immediately once deployment is enabled.
+4. Wait for **Draft saved**. Drafts live in the ignored `.drafts/` folder. Reopen them from the document picker. Back up that folder separately for unpublished work. **Preview** uses the same sanitizing and rendering steps as the published page.
+5. Choose **Create pull request…** and confirm. This creates a new remote branch from GitHub’s `main` and submits only `posts/<slug>.json`. It leaves local Git history and unrelated changes alone. The branch is visible to anyone who can read the repository. Open the returned link, check the build and merge. Pull `main` locally before editing the published post again. The editor then lists it under **In repository**.
 
-## Open
-```bash
-python -m SimpleHTTPServer 1234
-```
-Open localhost:1234 in your browser.
+Alternatively, **Save to repository** writes the JSON file locally. Use it for a local preview with `npm run dev`, or commit it on your own branch and open a pull request normally. Choose one submission route per change. To change a published entry, open it from **In repository** and keep its URL. A new slug creates a separate page.
+
+## One-time Bluehost activation
+
+The checkout originally used `master`. Both the editor and the workflow target **main**. In GitHub, rename the default branch to `main` or set up `main` from the current default branch and make it the default. Merge the office code into it, including `.github/workflows/publish.yml`. Keep deployment disabled until the following settings are ready.
+
+1. Back up the existing document root. Confirm the document root for harryjstevens.com in Bluehost, that `index.html` takes precedence over any old index file, and that the account supports SFTP with SSH keys and file replacement via rename. A separate staging directory is useful for a first transfer.
+2. Create a dedicated deployment key on a trusted machine. For example, run `ssh-keygen -t ed25519 -f ~/.ssh/homepage_deploy -C homepage-deploy` and leave the passphrase empty for unattended Actions. Choose a new filename if it exists. Authorize the **public** .pub file through Bluehost’s SSH key manager. Restrict the account to this site if the plan allows it.
+3. Obtain the server’s SSH host key and verify its fingerprint with Bluehost independently. An OpenSSH known_hosts line looks like `hostname ssh-ed25519 AAAA…`, or `[hostname]:port ssh-ed25519 AAAA…` for a nonstandard port. Use the actual algorithm and key for your server. Never trust an unverified scan. Confirm the SFTP path by signing in and running `pwd` and `ls`.
+4. In GitHub **Settings → Environments**, create `production` and restrict it to `main`. Add these environment settings. Keep secrets out of chat, commits, local source files and workflow YAML.
+
+| Setting | Kind | Value |
+| --- | --- | --- |
+| BLUEHOST_HOST | Variable | SFTP hostname matching the verified host key |
+| BLUEHOST_USER | Variable | SSH account username |
+| BLUEHOST_PORT | Variable | Optional, defaults to 22 |
+| BLUEHOST_PATH | Variable | Existing document directory accessible via SFTP, e.g. public_html if confirmed. No spaces or parent traversal |
+| BLUEHOST_SSH_KEY | Secret | Entire multiline private deployment key |
+| BLUEHOST_KNOWN_HOSTS | Secret | Verified OpenSSH known_hosts line |
+
+5. In **Settings → Secrets and variables → Actions → Variables** add the **repository** variable `BLUEHOST_DEPLOY_ENABLED` with value `true`. This switch is evaluated before GitHub loads the production environment. Use **Actions → Build and publish → Run workflow** on `main` for the initial upload. If testing with staging, change BLUEHOST_PATH to the verified live directory and run again.
+6. Check the public site, a blog page and the archive. Protect `main` with required pull requests and the `check` job if only merges should deploy. Every push to `main` triggers the workflow. Pull requests run checks without Bluehost access.
+
+Actions deploys the tested artifact only after checking the current head of `main`. The transfer replaces individual files via temporary names and renames the homepage last. It leaves unrelated files and retired URLs alone. After backing up, manually remove obsolete public files that must no longer be accessible, including any old raw data directories. A failed transfer can leave a mixture of versions. Inspect the log, fix the issue and rerun on the current `main`. To pause, set the repository switch to `false`. For rollback, revert the merge on `main` or restore the backup.
+
+## Maintain and test
+
+- The room model, light maps and interactive outlines share the 1672 × 941 coordinates of `office/assets/study.png`. The build projects the winter skyline into the panes and restores the woodwork in `tools/study.js`. It separates the fixed lamp’s contribution into `lamp.webp` and the room with the lamp off into `unlit.webp`. When changing the artwork, check the material locations in `tools/lighting.js` and the corresponding surfaces in the model.
+- The desk uses visible records from `data/published.json` and local `img/` files. GIFs remain animated. Articles without artwork use a type-only clipping. The first visible item provides the miniature on the desk.
+- `data/blog.json` holds legacy entries. The two existing HTML posts keep their original paths. New posts are generated into `/blog/<slug>/`.
+- `office/assets/alocasia.webp` is a Blender render of the plant from Harry’s [Alocasia block](https://blocks.roadtolarissa.com/HarryStevens/4efcfa44173b35ca984d7649a5d16be3), which credits [Alokaziya on Free3D](https://free3d.com/3d-model/alokaziya-377519.html). The winter skyline is a generated illustration in `office/assets/london.webp`.
+- `office/gallery.js` defines the six wall prints and the positions of the globe and Julian. The build uses `tools/gallery.js` to mount the prints, wrap [Derek Hakkim’s board from the Risk block](https://blocks.roadtolarissa.com/HarryStevens/57c0fd41825c1cd1f79b6d07b6a32223) around the globe and place the brass bust directly on the desk. The board texture is stored in `office/assets/board.webp`.
+- The bust uses the fifth mesh in `JulianHead_at4inches.obj` from [Julian’s Head](https://blocks.roadtolarissa.com/HarryStevens/a15fac8f9954e94fa32d243c596ab9a7). `julian.webp` is the Blender render. `julian.glb` is a simplified mesh in the same camera coordinates for the moving light and shadows.
+- `data/selection.json` lists 15 full-size previews. The gallery and classic site share the 960 × 500 PNGs in `office/assets/blocks/`, named by block ID. The classic site lists every entry from `data/blocks.json` in order. Its other previews are WebP copies of the original thumbnails in `classic/blocks/`. Bar Update Pattern on Canvas had no thumbnail, so its preview is a browser capture of the original chart.
+- The catalog in `data/blocks.json` records the Gist revision in each original thumbnail URL. To retrieve the source, use `https://codeload.github.com/gist/<id>/zip/<revision>`. Nine images are the original `preview.png` files. The two Math and Boxes experiments, Fun with Linear Gradients III, the Playfair chart, the clock and the traffic light shipped only 230 × 120 thumbnails. Their full-size previews are Chromium captures of the corresponding archived D3 code, framed to match the originals in `data/block-thumbnails/`. The Playfair capture uses SVG text offsets to preserve the path labels in current browsers.
+- `classic/index.html` preserves the earlier site’s layout. Its lists are rendered at build time. The framed screenshot in `office/assets/old.png` is a local capture. Some original embedded media still depends on third-party hosts.
+- Run `npm test` to build and check content, post safety, GitHub request construction and deployment. The local SFTP integration check runs where the OpenSSH server executable is installed.
+- Run `npm run test:browser` after a build for desktop, phone and lighting checks. Set CHROME_PATH to a local Chromium or Chrome executable if auto-detection fails, or install the matching browser with `npx playwright install chromium`. The tests start their own static server on port 3131.

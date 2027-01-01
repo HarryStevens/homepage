@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #eeeae2;
+  color: #242019;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+header,
+.meta,
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header {
+  background: #142e29;
+  color: #f9efd7;
+  padding: 18px 4%;
+}
+h1 {
+  margin: 0 auto 0 0;
+  font:
+    30px Georgia,
+    serif;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+  border: 1px solid #8c918880;
+  background: transparent;
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+input {
+  border: 0;
+}
+select {
+  max-width: 230px;
+}
+option,
+optgroup {
+  color: #142e29;
+  background: #fff;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  background: #85867e22;
+}
+#review {
+  background: #e3bf7d;
+  color: #201608;
+}
+main {
+  margin: auto;
+  width: min(94%, 910px);
+}
+.status {
+  justify-content: space-between;
+  margin: 20px 0;
+}
+output,
+footer {
+  font-size: 14px;
+  color: #625642;
+}
+output a {
+  color: #135443;
+}
+output.error {
+  color: #aa2d17;
+}
+.paper {
+  background: #fffef9;
+  padding: 5%;
+  box-shadow: 0 4px 20px #3b270d12;
+}
+#title {
+  width: 100%;
+  font: bold clamp(26px, 4vw, 44px) Georgia;
+  letter-spacing: -0.03em;
+  padding: 8px 0;
+}
+.meta {
+  margin: 8px 0 28px;
+  color: #675942;
+}
+.meta label {
+  display: flex;
+  align-items: center;
+  flex: auto;
+}
+#slug {
+  flex: 1;
+  min-width: 60px;
+  width: 160px;
+  padding-inline: 3px;
+}
+#date,
+#slug {
+  border-radius: 0;
+  border-bottom: 1px dotted #9d917f;
+}
+.ql-toolbar.ql-snow {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8f5ee;
+}
+.ql-container.ql-snow {
+  border: 0;
+  font:
+    20px Georgia,
+    serif;
+}
+.ql-editor {
+  line-height: 1.65;
+  min-height: 40vh;
+  padding: 24px 4px;
+}
+.ql-editor p {
+  margin-bottom: 14px;
+}
+footer {
+  text-align: center;
+  margin: 24px auto;
+}
+dialog {
+  width: min(900px, 96%);
+  height: 92dvh;
+  border: 0;
+  padding: 10px;
+}
+dialog::backdrop {
+  background: #0d201caa;
+}
+dialog form {
+  text-align: right;
+}
+iframe {
+  width: 100%;
+  height: calc(100% - 50px);
+  border: 0;
+  margin-top: 10px;
+}
