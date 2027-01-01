@@ -110,23 +110,28 @@ function slug(string $value): string {
         fail('Choose a different post URL.');
     return $value;
 }
-function github(string $path, ?array $body=null, bool $raw=false): array|string {
-    global $config;
-    if (!$config['token']) fail('Publishing is disabled. Your draft is private.');
+function github(string $path, bool $raw=false): array|string {
     $url = 'https://api.github.com/repos/HarryStevens/homepage/contents/posts'.$path;
-    $ch = curl_init($url.($body ? '' : '?ref=main'));
+    $ch = curl_init($url.'?ref=main');
     curl_setopt_array($ch,[
         CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>30, CURLOPT_USERAGENT=>'HarryStevens-writing-room',
-        CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$config['token'],'Content-Type: application/json',
+        CURLOPT_HTTPHEADER=>[
             'Accept: application/vnd.github.'.($raw?'raw+json':'json')]
     ]);
-    if ($body) curl_setopt_array($ch,[CURLOPT_CUSTOMREQUEST=>'PUT',CURLOPT_POSTFIELDS=>json_encode($body)]);
     $result = curl_exec($ch);
     $code = curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
-    if ($code === 404 && !$body && !$path) return [];
-    if ($code === 409 || $code === 422) fail('URL taken or post changed. Reopen it before updating.',409);
+    if ($code === 404 && !$path) return [];
     if (!$result || $code < 200 || $code >= 300) fail("GitHub request failed ($code). Check the repository before retrying.",502);
     return $raw ? $result : json_decode($result,true,512,JSON_THROW_ON_ERROR);
+}
+// Only an explicitly confirmed snapshot enters the outbox. The runner replaces
+// that file atomically with a receipt. Drafts are never read by the runner.
+const OUTBOX = STORE.'outbox/';
+function receipt(string $id): array {
+    $path = OUTBOX.$id.'.json';
+    if (!is_file($path)) return ['status'=>'draft'];
+    $entry = readData($path);
+    return array_intersect_key($entry, array_flip(['status','version','slug','commit']));
 }
 if ($action === 'list') {
     $drafts = [];
@@ -135,7 +140,7 @@ if ($action === 'list') {
         $drafts[] = ['id'=>$item['id'],'title'=>$item['title'] ?: 'Untitled','time'=>filemtime($file)];
     }
     usort($drafts,fn($a,$b)=>$b['time'] <=> $a['time']);
-    reply(['drafts'=>$drafts, 'posts'=>[], 'enabled'=>!!$config['token']]);
+    reply(['drafts'=>$drafts, 'posts'=>[], 'enabled'=>is_dir(OUTBOX)]);
 }
 if ($action === 'published') {
     $posts = [];
@@ -149,14 +154,23 @@ $id = $data['id'] ?? '';
 if ($action === 'open' && ($data['source'] ?? '') === 'posts') {
     $path = '/'.slug($id).'.json';
     $info = github($path);
-    $json = github($path,null,true);
+    $json = github($path,true);
     if (sha1('blob '.strlen($json)."\0".$json) !== $info['sha']) fail('Post changed. Try again.',409);
     $item = json_decode($json,true,12,JSON_THROW_ON_ERROR);
     reply(['editing'=>$id,'version'=>$info['sha']] + $item);
 }
 if (!preg_match('/^[a-f0-9-]{36}$/D',$id)) fail('Invalid draft.');
 $file = STORE.'draft-'.$id.'.json';
-if ($action === 'open') reply(readData($file));
+if ($action === 'status') reply(receipt($id));
+if ($action === 'open') {
+    $draft = readData($file);
+    $last = receipt($id);
+    if ($last['status'] === 'submitted') {
+        $draft['editing'] = $last['slug'];
+        $draft['version'] = $last['version'];
+    }
+    reply($draft);
+}
 foreach (['title','slug','date','html'] as $key) if (!is_string($data[$key] ?? null)) fail('Invalid post.');
 if ($action === 'save') {
     storeData($file,$data);
@@ -168,12 +182,17 @@ if (!trim($data['title']) || strlen($data['title'])>250 || !trim($data['html']) 
     !preg_match('/^\d{4}-\d\d-\d\d$/D',$data['date']) ||
     date('Y-m-d',strtotime($data['date'])) !== $data['date']) fail('Check the title, body and date.');
 $document = array_intersect_key($data,array_flip(['title','date','slug','html']));
-$commit = ['branch'=>'main','message'=>'Publish '.$name,
-    'content'=>base64_encode(json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n")];
-if (isset($data['editing'])) {
-    if ($data['editing'] !== $name || !preg_match('/^[a-f0-9]{40}$/D',$data['version'] ?? ''))
+if (!is_dir(OUTBOX)) fail('Publishing is disabled. Your draft is private.');
+$lock = fopen(STORE.'outbox.lock','c');
+if (!flock($lock,LOCK_EX)) fail('Try again later.',503);
+$last = receipt($id);
+if ($last['status'] === 'queued') fail('This draft is already queued.',409);
+$version = $data['version'] ?? null;
+if ($last['status'] === 'submitted' && $last['version'] !== $version)
+    fail('Reopen this draft to load its latest version.',409);
+if (isset($data['editing']) || $version !== null) {
+    if (($data['editing'] ?? '') !== $name || !preg_match('/^[a-f0-9]{40}$/D',$version ?? ''))
         fail('Keep the existing URL when editing a post.');
-    $commit['sha'] = $data['version'];
 }
-$result = github('/'.$name.'.json',$commit);
-reply(['version'=>$result['content']['sha'],'commit'=>$result['commit']['sha']]);
+storeData(OUTBOX.$id.'.json', ['status'=>'queued','post'=>$document,'version'=>$version]);
+reply(['status'=>'queued']);

@@ -20,6 +20,8 @@ const template = readFileSync('writer/index.html', 'utf8')
     '<script defer src="/editor.js">',
     '<link rel="stylesheet" href="/room.css"><script defer src="/posts.js"></script><script defer src="/editor.js">',
   )
+  .replace('src="/editor.js"', 'src="/editor.js?v=queue1"')
+  .replace('<div class="paper">', '<p id="publication" role="status"></p><div class="paper">')
   .replace('Create pull request…', 'Publish…')
   .replace(
     '<button id="export">Save to repository</button>',
@@ -27,7 +29,7 @@ const template = readFileSync('writer/index.html', 'utf8')
   )
   .replace(
     /<footer>[^]*?<\/footer>/,
-    '<footer>Drafts are private. Publishing sends this post to GitHub and starts the site checks.</footer>',
+    '<footer>Drafts are private. Publish queues a copy for GitHub. Later edits stay private until you publish again.</footer>',
   )
 writeFileSync('.room/private/editor.html', template)
 await build({
