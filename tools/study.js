@@ -85,10 +85,14 @@ export async function study() {
     .composite([{ input: mask, blend: 'dest-in' }])
     .png()
     .toBuffer()
-  const display = await gallery(data, raw, project)
-  return sharp(data, { raw })
-    .composite([{ input: glass, left: 0, top: 93 }, ...display])
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
+  // Compact rooms place Julian elsewhere. Keep the window intact behind him.
+  const { layers, statue } = await gallery(data, raw, project)
+  const render = (objects) =>
+    sharp(data, { raw })
+      .composite([{ input: glass, left: 0, top: 93 }, ...objects])
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+  const [desktop, background] = await Promise.all([render([...layers, statue]), render(layers)])
+  return { desktop, background, info: raw }
 }

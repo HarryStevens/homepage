@@ -138,5 +138,5 @@ export async function gallery(data, raw, project) {
     </g>
   </svg>`)
   const head = await sharp('office/assets/julian.webp').resize(bust.width, bust.height).png().toBuffer()
-  return [{ input: shadows }, ...frames, { input: head, left: bust.left, top: bust.top }]
+  return { layers: [{ input: shadows }, ...frames], statue: { input: head, left: bust.left, top: bust.top } }
 }
