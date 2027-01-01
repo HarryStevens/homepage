@@ -24,7 +24,7 @@ Visit `http://localhost:3000/`. The development server rebuilds on source change
 
 Open [Room studies](http://localhost:3000/review/) while the site is running. Select a room for a live preview, rotate it or enter a width and height in CSS pixels. The highlighted preset follows the current aspect ratio. The percentage shows the scale used to fit that viewport into the preview. A specific size can be bookmarked, for example `/review/#375x667`.
 
-Run `WRITING_ROOM_ENABLED=true npm run dev` to test the bookcase entrance. This enables the existing link to the separate, password-protected writing room. The bookcase stays decorative in builds without this flag.
+`npm run dev` enables the bookshelf link to the password-protected writing room by default. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable it locally. Standalone builds with `npm run build` still require `WRITING_ROOM_ENABLED=true` to include the link.
 
 The office chooses a composition by viewport width divided by height. The camera crops the margins uniformly between breakpoints. The room fits in one viewport. Long collections still scroll after opening.
 

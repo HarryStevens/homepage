@@ -1,5 +1,8 @@
 import { watch } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
+
+process.env.WRITING_ROOM_ENABLED ??= 'true'
+
 function rebuild() {
   execFileSync(process.execPath, ['tools/build.js'], { stdio: 'inherit' })
 }
