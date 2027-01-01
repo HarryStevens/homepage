@@ -537,7 +537,20 @@ test('the secret door opens only in an enabled build and resets on return', asyn
   ]) {
     await page.setViewportSize({ width, height })
     await expect(door).toBeVisible()
-    if (width === 1672) await page.mouse.click(1615, 510)
+    if (width === 390 || width === 768) {
+      const shelf = await door.boundingBox()
+      const laptop = await page.locator('.laptop').boundingBox()
+      // The bottom row beside the laptop should open the door, while the
+      // overlapping part of the screen still belongs to the blog.
+      const y = laptop.y + laptop.height * 0.35
+      expect(shelf.y + shelf.height).toBeGreaterThan(y)
+      const screen = await page.evaluate(
+        ([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'),
+        [shelf.x + 3, y],
+      )
+      expect(screen).toBe('#blog')
+      await page.mouse.click(shelf.x + shelf.width * 0.85, y)
+    } else if (width === 1672) await page.mouse.click(1615, 510)
     else await door.click()
     await expect(door).toHaveClass(/opening/)
     await expect(page).toHaveURL('https://write.harryjstevens.com/')
