@@ -14,14 +14,13 @@ function soft(a, b, value) {
 }
 const mix = (a, b, t) => a + (b - a) * t
 
-export async function bakeLighting() {
-  const { data, info } = await study()
-  const { width, height } = info
+const linear = Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2))
+
+function exposures(data, { width, height }) {
   if (width !== W || height !== H)
     throw new Error('Study dimensions no longer match the room projection')
   const room = Buffer.from(data)
   const lamp = Buffer.alloc(data.length)
-  const linear = Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2))
   for (let y = 310; y < 900; y++)
     for (let x = 100; x < 790; x++) {
       const i = (y * width + x) * 3
@@ -74,6 +73,13 @@ export async function bakeLighting() {
       }
     }
   }
+  return { room, lamp }
+}
+
+export async function bakeLighting() {
+  const { desktop, background, info } = await study()
+  const { width, height } = info
+  const { room, lamp } = exposures(desktop, info)
   async function save(width, height, prefix, day, dark, glow) {
     await Promise.all(
       [
@@ -87,15 +93,16 @@ export async function bakeLighting() {
       ),
     )
   }
-  await save(width, height, '', data, room, lamp)
-  await stacks(data)
-  await sharp(data, { raw: { width, height, channels: 3 } })
+  await save(width, height, '', desktop, room, lamp)
+  await stacks(desktop)
+  await sharp(desktop, { raw: { width, height, channels: 3 } })
     .extract({ left: 1180, top: 407, width: 36, height: 62 })
     .webp({ lossless: true })
     .toFile('dist/assets/switch.webp')
+  const { room: unlit } = exposures(background, info)
   for (const layout of layouts.filter((l) => l.table)) {
-    const day = await interior(layout, data, true)
-    const dark = await interior(layout, room, false)
+    const day = await interior(layout, background, true)
+    const dark = await interior(layout, unlit, false)
     const glow = Buffer.alloc(day.length)
     for (let i = 0; i < day.length; i++) {
       glow[i] = Math.round(255 * Math.pow(Math.max(0, linear[day[i]] - linear[dark[i]]), 1 / 2.2))

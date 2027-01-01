@@ -1,4 +1,4 @@
-import { doorBounds, identity, layoutFor, picturePlacement, project } from './layouts.js'
+import { doorBounds, doorNotch, identity, layoutFor, picturePlacement, project } from './layouts.js'
 
 export function arrange(room, state, onResize) {
   const stage = room.parentElement
@@ -33,7 +33,8 @@ export function arrange(room, state, onResize) {
     const prefix = table ? layout.id + '-' : ''
     room.dataset.layout = layout.id
     room.classList.toggle('compact', !!table)
-    room.style.setProperty('--study', 'url(/assets/' + prefix + 'study.webp)')
+    state.painting = '/assets/' + prefix + 'study.webp'
+    room.style.setProperty('--study', 'url(' + state.painting + ')')
     room.style.setProperty('--unlit', 'url(/assets/' + prefix + 'unlit.webp)')
     const {
       lamp = identity,
@@ -115,7 +116,23 @@ export function arrange(room, state, onResize) {
     room.style.left = left + 'px'
     const [x, y, full, doorHeight] = doorBounds(layout)
     const visible = Math.max(0, Math.min(full, (w - left) / scale - x))
-    set(get('bookcase'), [x, y, visible, doorHeight])
+    const door = get('bookcase')
+    set(door, [x, y, visible, doorHeight])
+    if (door) {
+      const notch = doorNotch(layout)
+      door.style.clipPath = ''
+      door.style.removeProperty('--leaf')
+      if (notch && visible) {
+        const points = [[0, notch[0][1]], ...notch].map(
+          ([u, v]) => (100 * u) / visible + '% ' + Math.min(100, (100 * v) / doorHeight) + '%',
+        )
+        door.style.clipPath = 'polygon(0 0, 100% 0, 100% 100%, ' + points.reverse().join(', ') + ')'
+        door.style.setProperty(
+          '--leaf',
+          'url(/assets/' + layout.id + '-shelves.webp) left top / ' + (100 * full) / visible + '% 100%',
+        )
+      }
+    }
     room.style.setProperty(
       '--door-size',
       (layout.width / visible) * 100 + '% ' + (layout.height / doorHeight) * 100 + '%',

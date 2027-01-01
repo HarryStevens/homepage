@@ -3,6 +3,8 @@ import { transfer } from './sftp.js'
 // Stage outside the web root. Never sync or replace entire directories.
 const files = [
   ...Object.keys(roomAssets),
+  'public/quill.js',
+  'public/quill.css',
   'public/posts.js',
   'public/editor.js',
   'private/editor.html',

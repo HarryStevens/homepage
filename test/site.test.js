@@ -72,6 +72,9 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     library.articles.map((p) => p.url),
     published.map((p) => p.url),
   )
+  for (const article of library.articles.filter((item) => item.publication === 'Axios')) {
+    assert.ok(article.img, `Missing Axios preview for ${article.slug}`)
+  }
   for (const item of [...library.articles, ...library.blog]) {
     if (item.url.startsWith('/')) assert.ok(existsSync('dist' + item.url + 'index.html'))
     else assert.match(item.url, /^https?:\/\//)
@@ -151,3 +154,19 @@ test(
     }
   },
 )
+
+test('the phone windowsill rises continuously toward the curtain in both exposures', async () => {
+  for (const name of ['study', 'unlit']) {
+    // Follow the blue highlight across the join where the desktop bust used to be.
+    const rows = []
+    for (const left of [0, 36, 80]) {
+      const strip = await sharp('dist/assets/phone-' + name + '.webp')
+        .extract({ left, top: 645, width: 12, height: 30 })
+        .extractChannel('blue')
+        .raw()
+        .toBuffer()
+      rows.push(Math.floor(strip.indexOf(Math.max(...strip)) / 12))
+    }
+    assert.ok(rows[0] > rows[1] && rows[1] > rows[2], name + ' sill rows: ' + rows)
+  }
+})

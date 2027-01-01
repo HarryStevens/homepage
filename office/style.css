@@ -76,6 +76,51 @@ svg {
   overflow: clip;
   touch-action: pinch-zoom;
 }
+#stage[inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+#stage {
+  transition: opacity 0.35s ease-out;
+}
+#arrival {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  color: var(--gold);
+  font:
+    16px Georgia,
+    serif;
+}
+#arrival progress {
+  appearance: none;
+  width: min(42vw, 190px);
+  height: 3px;
+  border: none;
+  background: #403326;
+  animation: arrive-light 0.2s 0.2s backwards;
+}
+#arrival progress::-webkit-progress-bar {
+  background: transparent;
+}
+#arrival progress::-webkit-progress-value {
+  background: var(--gold);
+}
+#arrival progress::-moz-progress-bar {
+  background: var(--gold);
+}
+#arrival progress:not([hidden]) + a {
+  animation: arrive-light 0.3s 8s backwards;
+}
+@keyframes arrive-light {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 #room {
   position: absolute;
   background: var(--study) center / 100% 100%;
@@ -328,7 +373,6 @@ svg {
   position: absolute;
 
   stroke: #2c160b;
-  transition: filter 0.3s;
 }
 .dial {
   stroke-width: 0.57;
@@ -757,20 +801,6 @@ button.object:hover svg {
   line-height: 1;
   border-block: 3px double;
   padding: 22px 0;
-}
-.clip:nth-child(4n + 2):after {
-  content: '';
-  position: absolute;
-  top: -10px;
-  right: 5%;
-  height: 52px;
-  width: 14px;
-  border-radius: 12px;
-  border: 3px solid #9f7941;
-  box-shadow:
-    1px 1px 1px #371f0a,
-    inset 1px 1px 2px #412309;
-  transform: rotate(11deg);
 }
 /* A late-'90s web directory inside the laptop */
 .blog {
@@ -1251,13 +1281,18 @@ button.object:hover svg {
     repeating-linear-gradient(#81542e 0 3%, #c9954a 4%, #1b100a 5% 11%, #372111 12% 15%);
   clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
 }
+/* Load the unobstructed shelves before the first tap. */
+.bookcase i {
+  position: absolute;
+  inset: 0;
+  background: var(--leaf, none);
+  opacity: 0;
+}
 .bookcase.opening i {
-  position: relative;
+  opacity: 1;
   z-index: 1;
-  display: block;
-  height: 100%;
   transform-origin: right;
-  background: var(--study) var(--hinge) top / var(--door-size);
+  background: var(--leaf, var(--study) var(--hinge) top / var(--door-size));
   box-shadow:
     -5px 0 0 #361e0e,
     -9px 0 4px #170c07;

@@ -22,7 +22,7 @@
     "esbuild": "0.28.2",
     "font-awesome": "4.6.3",
     "jquery": "3.7.1",
-    "quill": "2.0.3",
+    "quill": "2.0.2",
     "sanitize-html": "2.19.0",
     "sharp": "0.35.6",
     "three": "0.180.0"

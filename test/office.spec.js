@@ -6,6 +6,44 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
 const { articles, libraries, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
+test('office waits for the current painting and fonts across a resize', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const phone = Promise.withResolvers()
+  const font = Promise.withResolvers()
+  await page.route('**/assets/phone-study.webp', async (route) => {
+    await phone.promise
+    await route.continue()
+  })
+  await page.route('**/assets/karla.woff2', async (route) => {
+    await font.promise
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const bar = page.getByRole('progressbar')
+  const stage = page.locator('#stage')
+  const remaining = () => bar.evaluate((el) => el.max - el.value)
+  await expect.poll(remaining).toBe(1)
+  await expect(stage).toBeHidden()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('#room')).toHaveAttribute('data-layout', 'phone')
+  font.resolve()
+  await page.evaluate(() => document.fonts.ready)
+  await expect.poll(remaining).toBe(1)
+  await expect(stage).toBeHidden()
+  phone.resolve()
+  await expect(stage).toHaveCSS('opacity', '1')
+  await expect(bar).toHaveCount(0)
+  await expect(page.locator('.mini img')).toBeVisible()
+})
+
+test('office offers the classic site if the painting fails', async ({ page }) => {
+  await page.route('**/assets/*study.webp', (route) => route.abort())
+  await page.goto('/')
+  await expect(page.locator('#arrival a')).toBeVisible()
+  await expect(page.locator('#stage')).toBeHidden()
+  await expect(page.locator('#arrival progress')).toBeHidden()
+})
+
 test('desk zoom, links, cabinet browsing, laptop, archive and return controls', async ({ page }) => {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
@@ -67,6 +105,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').click()
+  await expect(page.locator('.articles h1')).toHaveText('Selected clips')
   await expect(page.locator('.clip')).toHaveCount(articles.length)
   await expect(page.locator('.clip').first()).toHaveAttribute('href', articles[0].url)
   for (const [i, article] of articles.entries()) {
@@ -146,6 +185,24 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.locator('.return').click()
   await expect(page).toHaveTitle('Harry Stevens')
   expect(errors).toEqual([])
+})
+test('clock face follows the wall switch without an extra fade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const filters = await page.locator('.clock').evaluate((face) => {
+    const lights = document.querySelector('.switch')
+    const filter = () => [getComputedStyle(face).filter, face.getAnimations().length]
+    const day = filter()
+    lights.click()
+    const night = filter()
+    lights.click()
+    return [day, night, filter()]
+  })
+  expect(filters).toEqual([
+    ['none', 0],
+    [expect.stringMatching(/^brightness/), 0],
+    ['none', 0],
+  ])
 })
 test('clock tracks local hours, minutes and seconds and crosses noon', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'Asia/Kolkata', locale: 'en-US' })
@@ -479,7 +536,21 @@ test('the secret door opens only in an enabled build and resets on return', asyn
     [844, 390],
   ]) {
     await page.setViewportSize({ width, height })
-    if (width === 1672) await page.mouse.click(1615, 510)
+    await expect(door).toBeVisible()
+    if (width === 390 || width === 768) {
+      const shelf = await door.boundingBox()
+      const laptop = await page.locator('.laptop').boundingBox()
+      // The bottom row beside the laptop should open the door, while the
+      // overlapping part of the screen still belongs to the blog.
+      const y = laptop.y + laptop.height * 0.35
+      expect(shelf.y + shelf.height).toBeGreaterThan(y)
+      const screen = await page.evaluate(
+        ([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'),
+        [shelf.x + 3, y],
+      )
+      expect(screen).toBe('#blog')
+      await page.mouse.click(shelf.x + shelf.width * 0.85, y)
+    } else if (width === 1672) await page.mouse.click(1615, 510)
     else await door.click()
     await expect(door).toHaveClass(/opening/)
     await expect(page).toHaveURL('https://write.harryjstevens.com/')
@@ -493,6 +564,7 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  await expect(page.locator('#stage')).toBeVisible()
   const enabled = await page.locator('.bookcase').count()
   const sizes = [
     [320, 568],

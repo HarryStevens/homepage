@@ -12,19 +12,54 @@ const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
 startClock($('.clock'), $('.big-ben'))
-library.then((content) => {
-  const first = content?.articles[0]
-  if (!first?.img) return
-  const photo = new Image(),
-    line = document.createElement('small')
-  photo.src = '/assets/clip.webp'
-  line.textContent = first.publication + '  ·  ' + first.date
-  $('.mini').append(line, photo, first.headline)
-})
 const lightSwitch = $('.switch')
 const lamp = $('.lamp')
 const state = { night: false, lamp: true, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
+const stage = $('#stage')
+const arrival = $('#arrival')
+const progress = arrival?.querySelector('progress')
+let loading
+
+function decode(src) {
+  const image = new Image()
+  image.src = src
+  return image.decode()
+}
+
+async function reveal(layout) {
+  const request = { layout }
+  loading = request
+  progress.hidden = false
+  // Flush the new layout so fonts.ready includes the nameplate and icons.
+  room.getBoundingClientRect()
+  const painting = decode(state.painting)
+  const assets = [
+    painting,
+    document.fonts.ready,
+    decode('/assets/switch.webp'),
+    ...Array.from(room.querySelectorAll('img'), (image) => image.decode()),
+  ]
+  if (layout.id === 'panorama') assets.push(decode('/assets/stacks.webp'))
+  progress.max = assets.length
+  progress.value = 0
+  const [background] = await Promise.allSettled(
+    assets.map((asset) =>
+      asset.finally(() => {
+        if (request === loading) progress.value++
+      }),
+    ),
+  )
+  if (request !== loading) return
+  if (background.status === 'rejected') {
+    progress.hidden = true
+    return
+  }
+  stage.inert = false
+  arrival.remove()
+}
+
 arrange(room, state, () => {
+  if (stage.inert && state.layout !== loading?.layout) reveal(state.layout)
   if (state.night) point(innerWidth / 2, innerHeight / 2)
 })
 const still = window !== window.top && new URLSearchParams(location.search).has('still')
