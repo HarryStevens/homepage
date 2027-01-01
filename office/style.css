@@ -76,6 +76,51 @@ svg {
   overflow: clip;
   touch-action: pinch-zoom;
 }
+#stage[inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+#stage {
+  transition: opacity 0.35s ease-out;
+}
+#arrival {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  color: var(--gold);
+  font:
+    16px Georgia,
+    serif;
+}
+#arrival progress {
+  appearance: none;
+  width: min(42vw, 190px);
+  height: 3px;
+  border: none;
+  background: #403326;
+  animation: arrive-light 0.2s 0.2s backwards;
+}
+#arrival progress::-webkit-progress-bar {
+  background: transparent;
+}
+#arrival progress::-webkit-progress-value {
+  background: var(--gold);
+}
+#arrival progress::-moz-progress-bar {
+  background: var(--gold);
+}
+#arrival progress:not([hidden]) + a {
+  animation: arrive-light 0.3s 8s backwards;
+}
+@keyframes arrive-light {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 #room {
   position: absolute;
   background: var(--study) center / 100% 100%;

@@ -33,7 +33,8 @@ export function arrange(room, state, onResize) {
     const prefix = table ? layout.id + '-' : ''
     room.dataset.layout = layout.id
     room.classList.toggle('compact', !!table)
-    room.style.setProperty('--study', 'url(/assets/' + prefix + 'study.webp)')
+    state.painting = '/assets/' + prefix + 'study.webp'
+    room.style.setProperty('--study', 'url(' + state.painting + ')')
     room.style.setProperty('--unlit', 'url(/assets/' + prefix + 'unlit.webp)')
     const {
       lamp = identity,
