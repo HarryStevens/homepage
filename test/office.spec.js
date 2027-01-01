@@ -67,6 +67,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').click()
+  await expect(page.locator('.articles h1')).toHaveText('Selected clips')
   await expect(page.locator('.clip')).toHaveCount(articles.length)
   await expect(page.locator('.clip').first()).toHaveAttribute('href', articles[0].url)
   for (const [i, article] of articles.entries()) {

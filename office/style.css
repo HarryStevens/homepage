@@ -758,20 +758,6 @@ button.object:hover svg {
   border-block: 3px double;
   padding: 22px 0;
 }
-.clip:nth-child(4n + 2):after {
-  content: '';
-  position: absolute;
-  top: -10px;
-  right: 5%;
-  height: 52px;
-  width: 14px;
-  border-radius: 12px;
-  border: 3px solid #9f7941;
-  box-shadow:
-    1px 1px 1px #371f0a,
-    inset 1px 1px 2px #412309;
-  transform: rotate(11deg);
-}
 /* A late-'90s web directory inside the laptop */
 .blog {
   color-scheme: light;

@@ -72,6 +72,9 @@ test('all visible clips, gifs, blog paths and site assets resolve', () => {
     library.articles.map((p) => p.url),
     published.map((p) => p.url),
   )
+  for (const article of library.articles.filter((item) => item.publication === 'Axios')) {
+    assert.ok(article.img, `Missing Axios preview for ${article.slug}`)
+  }
   for (const item of [...library.articles, ...library.blog]) {
     if (item.url.startsWith('/')) assert.ok(existsSync('dist' + item.url + 'index.html'))
     else assert.match(item.url, /^https?:\/\//)

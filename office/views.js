@@ -17,7 +17,7 @@ function link(url, cls, text) {
 
 export function showArticles(root, { articles }) {
   const stack = element('div', 'papers')
-  const title = element('h1', '', 'Article clippings')
+  const title = element('h1', '', 'Selected clips')
   root.append(title, stack)
   articles.forEach(({ url, headline, publication, date, img }, i) => {
     const clip = link(url, 'clip')
