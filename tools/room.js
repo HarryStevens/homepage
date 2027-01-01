@@ -14,7 +14,9 @@ for (const [src, name] of Object.entries({
 }))
   copyFileSync(src, target + name)
 copyFileSync('room/setup.php', '.room/private/setup.php')
+const quillVersion = JSON.parse(readFileSync('node_modules/quill/package.json', 'utf8')).version
 const template = readFileSync('writer/index.html', 'utf8')
+  .replace(/\/quill\.(js|css)"/g, `/quill.$1?v=${quillVersion}"`)
   .replace('<body>', '<body class="hosted">')
   .replace(
     '<script defer src="/editor.js">',
