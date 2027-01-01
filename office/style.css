@@ -143,8 +143,12 @@ svg {
   top: 43.23%;
   height: 6.6%;
   background: url('/assets/study.webp') 72.17% 46.25%/4545% 1515%;
-  opacity: 0;
+  /* The artwork has the lever down. Flip only the toggle, leaving the plate fixed. */
+  clip-path: inset(26% 20% 26% 20%);
+  transform: scaleY(-1);
+  pointer-events: none;
 }
+.night .lever { display: none; }
 #office:after {
   content: '';
   pointer-events: none;
@@ -157,11 +161,13 @@ svg {
   src: url('/classic/fonts/fontawesome-webfont.woff2') format('woff2');
   font-display: block;
 }
+.big-ben,
 .snow,
 .steam {
   position: absolute;
   pointer-events: none;
 }
+.big-ben,
 .snow {
   left: 0;
   top: 9.883%;
@@ -624,11 +630,6 @@ button.object:hover svg {
 .night #room,
 .night #room * {
   cursor: none;
-}
-.night #room:not(.lit) .lever {
-  opacity: 1;
-  transform: scaleY(-1);
-  filter: brightness(0.6);
 }
 .night #room:not(.lit):after {
   content: '';

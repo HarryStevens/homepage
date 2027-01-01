@@ -129,8 +129,8 @@ export function furnish(scene, materials, julian) {
     }
   }
   // The model is drawn in orb mode, with the switch in its down position.
-  box(1180, 407, 35, 62, 11, 0, 'switch')
-  box(1194, 426, 10, 22, 23, 11, 'switch')
+  box(1180, 407, 35, 62, 11, 0, 'metal')
+  box(1194, 426, 10, 22, 23, 11, 'metal')
   box(359, 493, 906, 22, 64)
   for (let i = 0; i < 7; i++) {
     const h = [87, 99, 96, 97, 94, 81, 79][i]
@@ -387,12 +387,10 @@ export function furnish(scene, materials, julian) {
     const positions = geometry.getAttribute('position')
     const uvs = []
     for (let i = 0; i < positions.count; i++) {
-      const y = positions.getY(i)
-      const v = finish === 'switch' ? 2 * (H - 438) - y : y
-      uvs.push(positions.getX(i) / W, v / H)
+      uvs.push(positions.getX(i) / W, positions.getY(i) / H)
     }
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-    const mesh = new THREE.Mesh(geometry, materials[finish === 'switch' ? 'metal' : finish])
+    const mesh = new THREE.Mesh(geometry, materials[finish])
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
   }

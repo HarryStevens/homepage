@@ -110,15 +110,15 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page).toHaveTitle('Harry Stevens – Old website')
   const catalog = JSON.parse(readFileSync('data/blocks.json', 'utf8'))
   await expect(page.locator('#blocks .article')).toHaveCount(catalog.length)
-  for (const width of [1280, 390]) {
+  for (const width of [1280, 600, 390, 320]) {
     await page.setViewportSize({ width, height: 750 })
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     const bar = page.locator('nav')
     await expect(bar).toHaveCSS('box-shadow', 'none')
     const close = await page.locator('.return').boundingBox()
-    const cross = await page.locator('.return svg').boundingBox()
-    expect(cross.width).toBeCloseTo(cross.height, 1)
-    expect(close.width).toBeCloseTo(close.height, 1)
+    const back = page.locator('.return')
+    await expect(back).toHaveText('← Back to office')
+    await expect(back).toHaveCSS('border-radius', '0px')
     expect(close.x).toBeLessThanOrEqual(16)
     expect(close.y).toBeLessThanOrEqual(16)
     expect((await bar.boundingBox()).y).toBeGreaterThan(close.y + close.height)
@@ -126,6 +126,12 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await expect(bar).not.toHaveCSS('box-shadow', 'none')
     expect(await page.locator('.return').boundingBox()).toEqual(close)
     for (const tab of await page.locator('.nav-link-cat a').all()) {
+      for (const prop of ['font-family', 'font-size', 'font-weight']) {
+        await expect(back).toHaveCSS(
+          prop,
+          await tab.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), prop),
+        )
+      }
       const box = await tab.boundingBox()
       expect(box.x).toBeGreaterThan(close.x + close.width)
       expect(box.y).toBeCloseTo(close.y, 1)
@@ -150,9 +156,13 @@ test('clock tracks local hours, minutes and seconds and crosses noon', async ({ 
   await expect(page.locator('.clock .half')).toHaveText('AM')
   await page.clock.fastForward(1000)
   expect(await angle()).toBe(0)
+  await expect(page.locator('.big-ben .hour')).toHaveAttribute('transform', 'rotate(0)')
+  await expect(page.locator('.big-ben .minute')).toHaveAttribute('transform', 'rotate(0)')
   await expect(page.locator('.clock .half')).toHaveText('PM')
   await page.clock.fastForward(90 * 60 * 1000)
   expect(await angle()).toBe(-45)
+  await expect(page.locator('.big-ben .hour')).toHaveAttribute('transform', 'rotate(45)')
+  await expect(page.locator('.big-ben .minute')).toHaveAttribute('transform', 'rotate(180)')
   for (const text of await dial.locator('text').all()) {
     expect(await text.evaluate((el) => el.getScreenCTM().b)).toBeCloseTo(0)
   }
@@ -184,7 +194,9 @@ test('desk lamp can light the desk in both room modes', async ({ page }) => {
   await expect.poll(brightness).toBeLessThan(on * 0.4)
   const lights = page.locator('.switch')
   await expect(lights).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.lever')).toHaveCSS('transform', 'matrix(1, 0, 0, -1, 0, 0)')
   await lights.click()
+  await expect(page.locator('.lever')).toBeHidden()
   await expect(lights).toHaveAttribute('aria-pressed', 'false')
   await expect(lights).toHaveAccessibleName('Lights')
   await expect(lights.locator('svg')).toHaveCSS('opacity', '1')

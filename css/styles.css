@@ -302,7 +302,7 @@ h2 a:hover {
 @media only screen and (max-width: 320px) {
 }
 
-/* The close control and the sticky navigation share the same inset and height. */
+/* The office link and the sticky navigation share the same inset and height. */
 nav.nav-links {
   position: sticky;
   top: 0;
@@ -335,26 +335,23 @@ nav .return {
   left: var(--inset);
   top: var(--inset);
   z-index: 2;
-  width: var(--control);
-  border: 1.6px solid #3a403d;
-  border-radius: 50%;
-  background: white;
+  white-space: nowrap;
   color: #3a403d;
+  background: white;
 }
-nav .return svg {
-  width: 68%;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+nav .return:hover, nav .return:focus-visible { text-decoration: underline; }
+@media (max-width: 600px) {
+  .header { padding-top: 34px; }
+  nav.nav-links { font-size: min(4.2vw, 20px); }
+  nav .links-sub-wrapper { justify-content: flex-end; padding-right: var(--inset); }
 }
-nav .return:hover, nav .return:focus-visible { background: #edf0ed; }
 .body-section { scroll-margin-top: 64px; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
 
 @media (max-width: 410px) {
-  nav.nav-links { font-size: 4.3vw; }
+  nav.nav-links { --inset: 2vw; }
   nav .nav-link-cat a { padding-inline: .4em; }
   .header h1 { font-size: min(2.5em, 9.6vw); }
 }

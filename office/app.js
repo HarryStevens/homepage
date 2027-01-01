@@ -11,7 +11,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
-startClock($('.clock'))
+startClock($('.clock'), $('.big-ben'))
 // Keep the outline, pointer target, tooltip and zoom anchored to the same
 // coordinates as the original painting, including when the room is panned.
 for (const shape of document.querySelectorAll('.object svg')) {

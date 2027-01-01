@@ -1,6 +1,8 @@
 // Like the self-rotating analog clock block, the scale moves under one
 // stationary pointer. Each number counter-rotates to stay upright.
-export function startClock(clock) {
+export function startClock(clock, tower) {
+  const hour = tower.querySelector('.hour')
+  const minute = tower.querySelector('.minute')
   const dial = clock.querySelector('.dial')
   const half = clock.querySelector('.half')
   const numbers = []
@@ -23,6 +25,8 @@ export function startClock(clock) {
     clearTimeout(timer)
     const now = new Date()
     const angle = (now.getHours() % 12) * 30 + now.getMinutes() / 2 + now.getSeconds() / 120
+    hour.setAttribute('transform', `rotate(${angle})`)
+    minute.setAttribute('transform', `rotate(${now.getMinutes() * 6 + now.getSeconds() / 10})`)
     dial.setAttribute('transform', `rotate(${-angle})`)
     numbers.forEach((number, i) => {
       const a = i * 30
