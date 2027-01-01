@@ -18,13 +18,21 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(objects).toHaveCount(18)
   await expect(page).toHaveTitle('Harry Stevens')
   for (const object of await page.locator('a.object:not(.discovery)').all()) {
-    await expect(object.locator('span')).toBeHidden()
     const outline = object.locator('svg')
     await expect(outline).toBeVisible()
     await expect(outline).toHaveCSS('filter', /drop-shadow/)
     const opacity = await outline.evaluate((el) => Number(getComputedStyle(el).opacity))
     expect(opacity).toBeGreaterThan(0)
     expect(opacity).toBeLessThan(0.6)
+    if ((await object.getAttribute('href')) !== '/classic/') {
+      const label = object.locator('span')
+      await expect(label).toBeVisible()
+      const before = await label.boundingBox()
+      await object.hover()
+      await expect(label).toBeVisible()
+      expect(await label.boundingBox()).toEqual(before)
+      await page.mouse.move(600, 70)
+    }
   }
   await expect(page.locator('.lamp span, .switch span, .discovery span, .sound, audio')).toHaveCount(0)
   for (const control of ['.lamp', '.switch']) {
@@ -46,15 +54,10 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   const frame = page.locator('.frame svg')
   const restingGlow = await frame.evaluate((el) => getComputedStyle(el).filter)
   await page.locator('.frame').hover()
-  const label = page.locator('.frame span')
-  await expect(label).toBeVisible()
+  await expect(page.locator('.frame')).toHaveAccessibleName('Old site')
+  await expect(page.locator('.frame span')).toHaveCount(0)
   await expect(frame).toHaveCSS('opacity', '1')
   await expect(frame).not.toHaveCSS('filter', restingGlow)
-  await expect(label).toHaveCSS('color', await frame.evaluate((el) => getComputedStyle(el).stroke))
-  await expect(label).toHaveCSS('font-family', /Study/)
-  await expect(label).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  const box = await label.boundingBox()
-  expect(box.y + box.height).toBeLessThan((await page.locator('.frame').boundingBox()).y)
   const room = await page.locator('#room').boundingBox()
   const target = (x, y) =>
     page.evaluate(
@@ -457,6 +460,17 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
       for (const selector of areas) {
         const el = room.querySelector(selector)
         const box = el.getBoundingClientRect()
+        if (['.desk', '.laptop', '.cabinet'].includes(selector)) {
+          const label = el.querySelector('span').getBoundingClientRect()
+          if (
+            !label.width ||
+            label.left < box.left ||
+            label.right > box.right ||
+            label.top < box.top ||
+            label.bottom > box.bottom
+          )
+            problems.push(selector + ' label missing or outside object')
+        }
         const left = Math.max(0, box.left),
           top = Math.max(0, box.top)
         const w = Math.min(innerWidth, box.right) - left

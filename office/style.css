@@ -457,27 +457,52 @@ button.object:focus-visible {
 .object span {
   position: absolute;
   z-index: 1;
-  bottom: calc(100% + 9px);
   left: 50%;
-  translate: -50% 3px;
+  translate: -50% -50%;
   font:
-    650 clamp(19px, 1.5vw, 25px)/1.1 Study,
+    650 clamp(14px, 3.8vmin, 19px)/1.1 Study,
     Georgia,
     serif;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  color: currentColor;
-  text-shadow:
-    0 1px 3px #130902,
-    0 0 6px #140b04,
-    0 0 12px #ffa23b8c;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.15s,
-    translate 0.15s,
-    visibility 0.15s;
+  padding: 2px 6px;
   pointer-events: none;
+}
+.object.laptop span {
+  top: 36%;
+  color: var(--outline);
+  text-shadow: 0 1px 2px #000;
+}
+.object.desk span {
+  top: 33%;
+  left: 39%;
+  font-weight: 700;
+  box-shadow: 0 2px 5px #15090466;
+  background: linear-gradient(110deg, #ebcb94, #ffe7b9);
+  color: #321a0b;
+  border-block: 1px solid;
+  transform: rotate(-6deg) skewX(11deg);
+}
+.object.cabinet span {
+  top: var(--drawer-label);
+  border-radius: 2px;
+  left: 57%;
+  color: #3e1d0b;
+  background: linear-gradient(105deg, #deb275, #ffe0a2 56%, #d59e5c);
+  box-shadow:
+    inset 0 0 2px #3e1707,
+    0 0 0 1px #edbf76,
+    0 0 0 3px #4a270c,
+    1px 4px 5px #0c0802;
+  font-weight: 700;
+  font-size: clamp(13px, 3.5vmin, 18px);
+}
+.night .object.cabinet span,
+.night .object.desk span {
+  filter: brightness(0.68);
+}
+.night .object span {
+  opacity: 0.75;
 }
 .night a.object:not(.discovery, :hover, :focus-visible) svg {
   opacity: 0.34;
@@ -498,17 +523,6 @@ button.object:hover svg {
 @media (hover: none) {
   button.object:hover svg {
     opacity: 0;
-  }
-}
-.object:is(:hover, :focus-visible) span {
-  visibility: visible;
-  opacity: 1;
-  translate: -50% 0;
-}
-@media (min-aspect-ratio: 2/1) {
-  .frame span {
-    /* The top of the room is cropped on ultrawide displays. */
-    bottom: calc(100% + min(9px, 50dvh - min(21.04vw, 46.7dvh) - 32px));
   }
 }
 #orb {
@@ -1269,68 +1283,9 @@ button.object:hover svg {
 .compact .plant {
   z-index: 1;
 }
-.compact .cabinet span {
-  bottom: auto;
-  top: 16%;
-}
+
 .compact .nameplate {
   border-width: 0.33cqw;
-}
-@media (hover: none), (max-width: 720px) {
-  .object span {
-    font-size: clamp(14px, 3.8vw, 19px);
-  }
-  .object.laptop span,
-  .object.desk span,
-  .object.cabinet span {
-    visibility: visible;
-    opacity: 1;
-    translate: -50% -50%;
-    bottom: auto;
-    background: #140d06e6;
-    border-radius: 2px;
-    padding: 2px 6px;
-    box-shadow: 0 2px 5px #15090466;
-    text-shadow: 0 1px 2px #000;
-  }
-  .object.laptop span {
-    top: 36%;
-    background: none;
-    box-shadow: none;
-  }
-  .object.desk span {
-    top: 31%;
-    left: 39%;
-    font-weight: 700;
-    line-height: 1.1;
-    background: linear-gradient(110deg, #ebcb94, #ffe7b9);
-    color: #321a0b;
-    border-block: 1px solid;
-    border-radius: 0;
-    text-shadow: none;
-    transform: rotate(-6deg) skewX(11deg);
-  }
-  .object.cabinet span {
-    top: var(--drawer-label);
-    left: 57%;
-    color: #3e1d0b;
-    background: linear-gradient(105deg, #deb275, #ffe0a2 56%, #d59e5c);
-    box-shadow:
-      inset 0 0 2px #3e1707,
-      0 0 0 1px #edbf76,
-      0 0 0 3px #4a270c,
-      1px 4px 5px #0c0802;
-    text-shadow: none;
-    font-weight: 700;
-    font-size: clamp(13px, 3.5vw, 18px);
-  }
-  .night .object.cabinet span,
-  .night .object.desk span {
-    filter: brightness(0.68);
-  }
-  .night .object span {
-    opacity: 0.75;
-  }
 }
 [data-layout='portrait'] .mantel:before {
   content: '';
