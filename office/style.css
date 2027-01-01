@@ -328,7 +328,6 @@ svg {
   position: absolute;
 
   stroke: #2c160b;
-  transition: filter 0.3s;
 }
 .dial {
   stroke-width: 0.57;

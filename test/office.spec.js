@@ -148,6 +148,24 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page).toHaveTitle('Harry Stevens')
   expect(errors).toEqual([])
 })
+test('clock face follows the wall switch without an extra fade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const filters = await page.locator('.clock').evaluate((face) => {
+    const lights = document.querySelector('.switch')
+    const filter = () => [getComputedStyle(face).filter, face.getAnimations().length]
+    const day = filter()
+    lights.click()
+    const night = filter()
+    lights.click()
+    return [day, night, filter()]
+  })
+  expect(filters).toEqual([
+    ['none', 0],
+    [expect.stringMatching(/^brightness/), 0],
+    ['none', 0],
+  ])
+})
 test('clock tracks local hours, minutes and seconds and crosses noon', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'Asia/Kolkata', locale: 'en-US' })
   const page = await context.newPage()
