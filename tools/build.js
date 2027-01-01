@@ -151,7 +151,11 @@ const frames = pictures
     </svg></a>`
   })
   .join('\n')
-emit('index.html', read('index.html').replace('<!--gallery-->', frames))
+const door =
+  process.env.WRITING_ROOM_ENABLED === 'true'
+    ? '<a class="bookcase" href="https://write.harryjstevens.com/" aria-label="Enter the writing room"><i aria-hidden="true"></i></a>'
+    : ''
+emit('index.html', read('index.html').replace('<!--gallery-->', frames + door))
 copy('office/style.css', 'style.css')
 await build({
   entryPoints: ['office/app.js'],

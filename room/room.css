@@ -1,0 +1,113 @@
+body.locked,
+body.hosted {
+  min-height: 100dvh;
+  margin: 0;
+  color: #f9e9be;
+  background:
+    radial-gradient(ellipse at 50% 20%, #86431555, transparent 75%),
+    linear-gradient(#08191ac9, #0a0d0ef0),
+    url('/study.webp') center/cover fixed;
+}
+.locked {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font:
+    18px Georgia,
+    serif;
+}
+.locked main {
+  width: min(88vw, 405px);
+}
+.locked form {
+  background: linear-gradient(125deg, #24423b, #0e2425 80%);
+  padding: 40px 12%;
+  box-shadow:
+    0 24px 65px #000a,
+    inset 0 0 35px #0005;
+  border: 2px solid #79532a;
+  outline: 1px solid #bf9256;
+  outline-offset: -9px;
+}
+.lock {
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #764407, #ffe5a0, #88531c);
+  border: 3px double #733b15;
+  box-shadow: 0 4px 12px #0008;
+  display: grid;
+  place-items: center;
+}
+.lock:before {
+  content: '';
+  width: 15px;
+  height: 28px;
+  background:
+    radial-gradient(circle at 50% 27%, #221510 31%, transparent 33%),
+    linear-gradient(#221510, #221510) center bottom/6px 60% no-repeat;
+}
+.locked h1 {
+  font-weight: normal;
+  letter-spacing: -0.04em;
+  margin: 18px 0 32px;
+}
+.locked label {
+  display: block;
+  text-align: left;
+}
+.locked input,
+.locked button {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 9px;
+  border: 1px solid #d3b57b;
+  border-radius: 3px;
+  background: #fff8e3;
+  color: #201609;
+}
+.locked button {
+  cursor: pointer;
+  background: linear-gradient(#ffe2a4, #cea264);
+  margin: 0;
+}
+.locked button:hover {
+  filter: brightness(1.1);
+}
+.locked p {
+  color: #ffd3aa;
+  font-size: 16px;
+}
+.locked a {
+  color: inherit;
+  display: inline-block;
+  margin: 24px;
+}
+.hosted header {
+  border-bottom: 3px double #c69353;
+}
+.hosted .status,
+.hosted output,
+.hosted footer,
+.hosted output a {
+  color: #fff0c9;
+}
+.hosted output.error {
+  color: #ffc594;
+}
+.hosted .paper {
+  color: #251e15;
+  box-shadow: 0 8px 48px #0008;
+  outline: 1px solid #e1d1b1;
+  outline-offset: -9px;
+}
+.hosted dialog {
+  color: #24180c;
+}
+.hosted button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

@@ -1,3 +1,6 @@
+const hosted = document.body.classList.contains('hosted')
+let version,
+  published = []
 const $ = (id) => document.querySelector(id)
 const editor = new Quill('#editor', {
   theme: 'snow',
@@ -29,7 +32,7 @@ function message(text, error = false) {
   $('output').classList.toggle('error', error)
 }
 async function api(path, body = {}) {
-  const r = await fetch('/' + path, {
+  const r = await fetch(hosted ? '/?action=' + path : '/' + path, {
     method: 'POST',
     body: JSON.stringify(body),
     headers: { 'Content-Type': 'application/json' },
@@ -42,6 +45,7 @@ function content() {
   return {
     id,
     editing,
+    version,
     title: title.value,
     date: date.value,
     slug: slug.value,
@@ -59,7 +63,7 @@ function save() {
     .then(() => {
       if (revision === savedRevision) {
         dirty = false
-        message('Draft saved on this computer')
+        message(hosted ? 'Private draft saved' : 'Draft saved on this computer')
         refresh()
       }
     })
@@ -76,6 +80,7 @@ function load(post = {}, draftId) {
   revision++
   id = draftId || crypto.randomUUID()
   editing = post.editing
+  version = post.version
   manual = !!post.slug
   title.value = post.title || ''
   slug.value = post.slug || ''
@@ -84,12 +89,21 @@ function load(post = {}, draftId) {
   editor.clipboard.dangerouslyPasteHTML(post.html || '', 'silent')
   editor.history.clear()
   dirty = false
-  message(draftId ? 'Draft opened' : editing ? 'Editing a local post' : 'New draft')
+  message(
+    draftId
+      ? 'Draft opened'
+      : editing
+        ? hosted
+          ? 'Editing a published post'
+          : 'Editing a local post'
+        : 'New draft',
+  )
   menu.value = draftId ? 'drafts/' + draftId : editing ? 'posts/' + editing : ''
   title.focus()
 }
 async function refresh() {
   const items = await api('list')
+  if (hosted) items.posts = published
   menu.replaceChildren(new Option('Open a document…', ''))
   for (const key of ['drafts', 'posts']) {
     const group = document.createElement('optgroup')
@@ -97,7 +111,8 @@ async function refresh() {
     for (const item of items[key]) group.append(new Option(item.title, key + '/' + item.id))
     menu.append(group)
   }
-  menu.value = items.drafts.some((d) => d.id === id) ? 'drafts/' + id : ''
+  menu.value = items.drafts.some((d) => d.id === id) ? 'drafts/' + id : editing ? 'posts/' + editing : ''
+  return items
 }
 function action(node, event, fn) {
   $(node).addEventListener(event, async () => {
@@ -147,37 +162,90 @@ menu.onchange = async () => {
   }
 }
 action('#preview', 'click', async () => {
-  const { page } = await api('preview', content())
+  const { page } = hosted
+    ? { page: Post.renderPost(Post.validatePost(content())) }
+    : await api('preview', content())
   $('iframe').srcdoc = page
   $('dialog').showModal()
 })
-action('#export', 'click', async () => {
-  const post = content()
-  const { path } = await api('export', post)
-  editing = post.slug
-  await api('save', content())
-  await refresh()
-  message('Saved ' + path + ' locally. Commit and merge to publish.')
-})
-action('#review', 'click', async () => {
-  const post = content()
-  if (
-    !confirm(
-      'Send “' +
-        post.title +
-        '” to HarryStevens/homepage as a new pull request? The branch will be visible on GitHub. Merge it to publish.',
+if (hosted) {
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload()
+  })
+  action('#logout', 'click', async () => {
+    await api('logout')
+    location.replace('https://www.harryjstevens.com/')
+  })
+  action('#review', 'click', async () => {
+    const post = Post.validatePost(content())
+    if (
+      !confirm(
+        'Publish “' +
+          post.title +
+          '”? This puts the post on public GitHub immediately. The site updates after checks pass and deployment succeeds.',
+      )
     )
-  )
-    return
-  message('Creating pull request…')
-  const { url } = await api('review', { ...post, confirm: true })
-  message('Ready to review. ')
-  const link = document.createElement('a')
-  link.href = url
-  link.target = '_blank'
-  link.rel = 'noopener'
-  link.textContent = 'View pull request ↗'
-  $('output').append(link)
-})
+      return
+    const original = id
+    message('Sending to GitHub…')
+    const result = await api('publish', { ...content(), ...post, confirm: true })
+    if (id === original) {
+      version = result.version
+      editing = post.slug
+      dirty = true
+      await save()
+    }
+    message('Submitted to GitHub. ')
+    const link = document.createElement('a')
+    link.href = 'https://github.com/HarryStevens/homepage/commit/' + result.commit + '/checks'
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Check deployment ↗'
+    $('output').append(link)
+    if (!published.some((p) => p.id === post.slug))
+      published.unshift({ id: post.slug, title: post.title })
+    await refresh()
+  })
+} else {
+  action('#export', 'click', async () => {
+    const post = content()
+    const { path } = await api('export', post)
+    editing = post.slug
+    await api('save', content())
+    await refresh()
+    message('Saved ' + path + ' locally. Commit and merge to publish.')
+  })
+  action('#review', 'click', async () => {
+    const post = content()
+    if (
+      !confirm(
+        'Send “' +
+          post.title +
+          '” to HarryStevens/homepage as a new pull request? The branch will be visible on GitHub. Merge it to publish.',
+      )
+    )
+      return
+    message('Creating pull request…')
+    const { url } = await api('review', { ...post, confirm: true })
+    message('Ready to review. ')
+    const link = document.createElement('a')
+    link.href = url
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'View pull request ↗'
+    $('output').append(link)
+  })
+}
 load()
 refresh()
+  .then(async ({ enabled }) => {
+    if (!hosted) return
+    if (!enabled) {
+      $('#review').disabled = true
+      message('Private drafts only. Publishing is disabled.')
+      return
+    }
+    published = (await api('published')).posts
+    await refresh()
+  })
+  .catch((err) => message(err.message, true))

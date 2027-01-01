@@ -363,3 +363,21 @@ test('local editor saves a draft, restores rich text and previews and exports th
     rmSync(folder, { recursive: true, force: true })
   }
 })
+
+test('the secret door opens only in an enabled build and resets on return', async ({ page }) => {
+  await page.setViewportSize({ width: 1672, height: 941 })
+  await page.route('https://write.harryjstevens.com/**', (route) =>
+    route.fulfill({ body: 'Writing room', contentType: 'text/html' }),
+  )
+  await page.goto('/')
+  const door = page.locator('.bookcase')
+  if (!readFileSync('dist/index.html', 'utf8').includes('class="bookcase"')) {
+    await expect(door).toHaveCount(0)
+    return
+  }
+  await page.mouse.click(1615, 510)
+  await expect(door).toHaveClass(/opening/)
+  await expect(page).toHaveURL('https://write.harryjstevens.com/')
+  await page.goBack()
+  await expect(door).not.toHaveClass(/opening/)
+})

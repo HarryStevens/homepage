@@ -180,3 +180,20 @@ navigate()
 import('./scene.js')
   .then(({ start }) => start($('#scene'), state))
   .catch((err) => console.warn('Using the low-power office.', err))
+
+const bookcase = $('.bookcase')
+if (bookcase) {
+  let passage
+  bookcase.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches) return
+    event.preventDefault()
+    if (passage) return
+    bookcase.classList.add('opening')
+    passage = setTimeout(() => location.assign(bookcase.href), 1150)
+  })
+  window.addEventListener('pageshow', () => {
+    clearTimeout(passage)
+    passage = null
+    bookcase.classList.remove('opening')
+  })
+}

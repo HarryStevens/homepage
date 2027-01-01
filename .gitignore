@@ -4,3 +4,4 @@ dist/
 .drafts/
 test-results/
 playwright-report/
+.room/

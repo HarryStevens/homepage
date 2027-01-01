@@ -1249,3 +1249,53 @@ button.object:hover svg {
     }
   }
 }
+
+/* The moving leaf uses the same crop as the fixed camera's bookshelf. */
+.bookcase {
+  position: absolute;
+  inset: 0 0 0 91.866%;
+  perspective: 60cqw;
+  z-index: 2;
+  cursor: pointer;
+}
+.away .bookcase {
+  visibility: hidden;
+}
+.bookcase:is(:hover, :focus-visible) {
+  box-shadow: inset 6px 0 12px -6px #ffcf73;
+}
+.bookcase.opening {
+  background: radial-gradient(ellipse at 65% 43%, #ffefbb, #b06928 26%, #321908 65%, #100c07 82%);
+  box-shadow:
+    inset 0 0 25px 8px #180d06,
+    -20px 0 70px #fc9d3566;
+}
+.bookcase.opening:before {
+  content: '';
+  position: absolute;
+  inset: 23% 15% 22%;
+  background:
+    linear-gradient(#47250f88, #be7728aa),
+    repeating-linear-gradient(90deg, #4d2809 0 2px, transparent 3px 13px);
+  border: 4px ridge #995923;
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+  box-shadow: 0 0 18px #ffe399;
+}
+.bookcase.opening i {
+  display: block;
+  height: 100%;
+  transform-origin: right;
+  background: url('/assets/study.webp') right center/1229.41% 100%;
+  box-shadow:
+    -5px 0 0 #361e0e,
+    -9px 0 4px #170c07;
+  animation: swing 1.1s ease-in-out forwards;
+}
+.night .bookcase i {
+  filter: brightness(0.28);
+}
+@keyframes swing {
+  to {
+    transform: rotateY(-88deg);
+  }
+}

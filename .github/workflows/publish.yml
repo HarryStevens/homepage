@@ -21,7 +21,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        env:
+          WRITING_ROOM_ENABLED: ${{ github.event_name == 'pull_request' || vars.WRITING_ROOM_ENABLED == 'true' }}
       - run: npm run test:browser
+      - run: npm run room && php -l room/index.php && php -l room/setup.php && node tools/test-room.js
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
