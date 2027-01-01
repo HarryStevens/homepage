@@ -15,7 +15,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
-  await expect(objects).toHaveCount(18)
+  await expect(objects).toHaveCount(19)
   await expect(page).toHaveTitle('Harry Stevens')
   for (const object of await page.locator('a.object:not(.discovery)').all()) {
     await expect(object.locator('span')).toBeHidden()
@@ -37,7 +37,15 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await page.mouse.move(600, 70)
     await expect(outline).toHaveCSS('opacity', '0')
   }
-  for (const control of ['.window', '.plant', '.timepiece', '.julian', '.globe', '.bookshelf']) {
+  for (const control of [
+    '.window',
+    '.plant',
+    '.timepiece',
+    '.julian',
+    '.globe',
+    '.mantel-books',
+    '.bookshelf',
+  ]) {
     const outline = page.locator(control + ' svg')
     await expect(outline).toHaveCSS('opacity', '0')
     await page.locator(control).hover()
@@ -67,6 +75,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   expect(await target(1025, 766)).toBeNull()
   expect(await target(1274, 535)).toBe('#libraries')
   expect(await target(1310, 768)).toBeNull()
+  expect(await target(532, 445)).toBe('https://www.goodreads.com/user/show/170988382-harry-stevens')
+  expect(await target(510, 445)).toBeNull()
   await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').click()
@@ -225,6 +235,7 @@ test('steam and snow move, respect reduced motion, and the decorative links open
     [112, 508, base + '4efcfa44173b35ca984d7649a5d16be3'],
     [1363, 189, base + '57c0fd41825c1cd1f79b6d07b6a32223'],
     [256, 560, base + 'a15fac8f9954e94fa32d243c596ab9a7'],
+    [561, 446, 'https://www.goodreads.com/user/show/170988382-harry-stevens'],
     [1615, 510, 'https://www.goodreads.com/user/show/170988382-harry-stevens'],
     [488, 169, base + '14346a5a472066401c6b6e7ab7a9f89b'],
     [507, 331, base + '838d1b9962ea424c63188321014bcad2'],

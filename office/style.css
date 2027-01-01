@@ -413,6 +413,7 @@ svg {
 .julian,
 .window,
 .plant,
+.mantel-books,
 .timepiece,
 .desk,
 .cabinet {
@@ -423,10 +424,15 @@ svg {
 .julian path,
 .window path,
 .plant path,
+.mantel-books path,
 .timepiece path,
 .desk path,
 .cabinet path {
   pointer-events: fill;
+}
+/* Let the curved book outline take priority over the lamp's wider tap area. */
+.mantel-books {
+  z-index: 2;
 }
 /* The bust stands between the glass and the viewer. */
 .window svg {
