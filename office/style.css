@@ -1293,13 +1293,18 @@ button.object:hover svg {
     repeating-linear-gradient(#81542e 0 3%, #c9954a 4%, #1b100a 5% 11%, #372111 12% 15%);
   clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
 }
+/* Load the unobstructed shelves before the first tap. */
+.bookcase i {
+  position: absolute;
+  inset: 0;
+  background: var(--leaf, none);
+  opacity: 0;
+}
 .bookcase.opening i {
-  position: relative;
+  opacity: 1;
   z-index: 1;
-  display: block;
-  height: 100%;
   transform-origin: right;
-  background: var(--study) var(--hinge) top / var(--door-size);
+  background: var(--leaf, var(--study) var(--hinge) top / var(--door-size));
   box-shadow:
     -5px 0 0 #361e0e,
     -9px 0 4px #170c07;

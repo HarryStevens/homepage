@@ -2,7 +2,7 @@
 // time. Only the exposures for the active layout are needed in the browser.
 import sharp from 'sharp'
 import { bust, pictures } from '../office/gallery.js'
-import { picturePlacement, project } from '../office/layouts.js'
+import { doorBounds, doorNotch, picturePlacement, project } from '../office/layouts.js'
 
 const mirror = (x, length) => Math.abs(((x + length) % (2 * length)) - length)
 const frame =
@@ -161,7 +161,16 @@ export async function interior(layout, pixels, lit) {
     <g fill="#070301" opacity=".92" filter="url(#soft)">${shadows.join('')}</g>`,
   )
   const raw = { width, height, channels: 3 }
-  return sharp(shell(layout, pixels, lit), { raw })
+  const walls = shell(layout, pixels, lit)
+  // The rotating panel needs the books behind the laptop, before compositing.
+  if (lit && doorNotch(layout)) {
+    const [left, top, width, height] = doorBounds(layout).map(Math.round)
+    await sharp(walls, { raw })
+      .extract({ left, top, width, height })
+      .webp({ quality: 91 })
+      .toFile('dist/assets/' + layout.id + '-shelves.webp')
+  }
+  return sharp(walls, { raw })
     .composite([{ input: shade }, ...(await Promise.all(layers))])
     .removeAlpha()
     .raw()

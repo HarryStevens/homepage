@@ -134,6 +134,23 @@ export function picturePlacement(layout, [x, y], index) {
 export function doorBounds(layout) {
   if (!layout.table) return [1536, 0, 136, 941]
   const [x] = project(layout.cabinet, [1536, 0, 0, 0])
-  const [right, top] = project(layout.laptop, [909, 484, 0, 0])
-  return [x, 0, layout.width - x, right > x ? top : layout.table]
+  return [x, 0, layout.width - x, layout.table]
+}
+
+// The upper-right corner of the laptop overlaps the shelves in tall rooms.
+// Follow the rounded bezel down to the desktop in painting coordinates.
+export function doorNotch(layout) {
+  if (!layout.laptop) return null
+  const [left] = doorBounds(layout)
+  const [right] = project(layout.laptop, [909, 660, 0, 0])
+  if (right <= left) return null
+  return [
+    [893, 485],
+    [901, 488],
+    [904, 496],
+    [909, 660],
+  ].map(([x, y]) => {
+    const [u, v] = project(layout.laptop, [x, y, 0, 0])
+    return [u - left, v]
+  })
 }
