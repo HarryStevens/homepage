@@ -881,7 +881,7 @@ button.object:hover svg {
 /* Five staggered manila folders seated in a painted steel drawer. */
 .libraries {
   display: grid;
-  align-content: safe center;
+  align-content: start;
   padding: 34px 0 54px;
   background:
     radial-gradient(ellipse, #1e140dc2, #120b05d9),

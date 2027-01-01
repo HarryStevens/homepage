@@ -82,11 +82,14 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('.filetab').last()).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.filetab').first()).toHaveAttribute('aria-expanded', 'true')
+  const drawer = page.locator('.drawer')
+  const drawerTop = (await drawer.boundingBox()).y
   for (const [index, library] of libraries.entries()) {
     const folder = page.locator('.folder').nth(index)
     await folder.locator('button').click()
     await expect(page.locator('.contents:visible')).toHaveCount(1)
     await expect(folder.locator('.contents')).toBeVisible()
+    expect((await drawer.boundingBox()).y).toBe(drawerTop)
     for (const [title, url] of Object.entries(library.links)) {
       const link = folder.getByRole('link', { name: library.name + ' — ' + title })
       await expect(link).toHaveAttribute('href', url)
