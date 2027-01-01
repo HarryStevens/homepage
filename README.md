@@ -13,12 +13,29 @@ npm run dev
 
 Visit `http://localhost:3000/`. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
-- The glowing edges mark the clippings, laptop, cabinet and old site. Hover or focus with Tab to brighten an outline and see its label. Click the newspapers to open the articles. The lamp and wall switch show their outlines only on hover. On a phone, swipe the room or use the bottom shortcuts.
+- The newspapers, laptop, cabinet and frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
 - Open the filing cabinet for the five open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
 - The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.
 - Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
 - Three.js projects the painted room onto the fixed-camera geometry in `office/room.js`. The orb travels around the furniture and casts soft shadows in WebGL2. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and particles.
+
+## Review the office
+
+Open [Room studies](http://localhost:3000/review/) while the site is running. Select a room for a live preview, rotate it or enter a width and height in CSS pixels. The highlighted preset follows the current aspect ratio. The percentage shows the scale used to fit that viewport into the preview. A specific size can be bookmarked, for example `/review/#375x667`.
+
+`npm run dev` enables the bookshelf link to the password-protected writing room by default. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable it locally. Standalone builds with `npm run build` still require `WRITING_ROOM_ENABLED=true` to include the link.
+
+The office chooses a composition by viewport width divided by height. The camera crops the margins uniformly between breakpoints. The room fits in one viewport. Long collections still scroll after opening.
+
+| Layout | Width / height | Composition |
+| --- | --- | --- |
+| Phone | Below 0.59 | Deep desk, clippings in front of the laptop, two prints |
+| Portrait | 0.59 to below 0.85 | Wider desk, mantel books and brass social links |
+| Square | 0.85 to below 1.16 | Four prints and a wider mantel |
+| Landscape | 1.16 to below 1.58 | All six prints and side-by-side clippings and laptop |
+| Desktop | 1.58 to below 1.86 | Original study |
+| Ultrawide | 1.86 and up | Additional shelves beyond the study |
 
 ## Write a post
 
@@ -57,7 +74,7 @@ Actions deploys the tested artifact only after checking the current head of `mai
 
 ## Maintain and test
 
-- The room model, light maps and interactive outlines share the 1672 × 941 coordinates of `office/assets/study.png`. The build projects the winter skyline into the panes and restores the woodwork in `tools/study.js`. It separates the fixed lamp’s contribution into `lamp.webp` and the room with the lamp off into `unlit.webp`. When changing the artwork, check the material locations in `tools/lighting.js` and the corresponding surfaces in the model.
+- The source painting in `office/assets/study.png` measures 1672 × 941. `tools/study.js` restores the woodwork and projects the skyline. `office/layouts.js` places each object using an anchor in the painting, a destination and a uniform scale. The image compositor in `tools/interiors.js`, live elements in `office/arrange.js` and light model in `office/room.js` share those placements. `tools/lighting.js` builds the daylight, lamp-off and lamp-only textures. Check the interactive outlines and the orb in the inspector after changing a placement.
 - The desk uses visible records from `data/published.json` and local `img/` files. GIFs remain animated. Articles without artwork use a type-only clipping. The first visible item provides the miniature on the desk.
 - `data/blog.json` holds legacy entries. The two existing HTML posts keep their original paths. New posts are generated into `/blog/<slug>/`.
 - `office/assets/alocasia.webp` is a Blender render of the plant from Harry’s [Alocasia block](https://blocks.roadtolarissa.com/HarryStevens/4efcfa44173b35ca984d7649a5d16be3), which credits [Alokaziya on Free3D](https://free3d.com/3d-model/alokaziya-377519.html). The winter skyline is a generated illustration in `office/assets/london.webp`.
