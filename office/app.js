@@ -54,12 +54,31 @@ function point(x, y) {
   room.style.setProperty('--steam-light', glow(0.28, 0.66))
   $('#orb').style.transform = 'translate(' + x + 'px,' + y + 'px)'
 }
-office.addEventListener('pointermove', (e) => {
-  if (state.night) point(e.clientX, e.clientY)
-})
+let pendingTap
 office.addEventListener('pointerdown', (e) => {
-  if (state.night) point(e.clientX, e.clientY)
+  if (!state.night || !e.isPrimary) return
+  if (e.pointerType === 'touch' && e.target.closest('a, button')) {
+    pendingTap = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    return
+  }
+  point(e.clientX, e.clientY)
 })
+office.addEventListener('pointermove', (e) => {
+  if (!state.night || !e.isPrimary) return
+  if (pendingTap?.id === e.pointerId) {
+    // Allow a little finger movement on taps. Once dragging, route the
+    // release to the office so it can't activate the original link.
+    if (Math.hypot(e.clientX - pendingTap.x, e.clientY - pendingTap.y) < 8) return
+    office.setPointerCapture(e.pointerId)
+    pendingTap = null
+  }
+  point(e.clientX, e.clientY)
+})
+function clearTap(e) {
+  if (pendingTap?.id === e.pointerId) pendingTap = null
+}
+office.addEventListener('pointerup', clearTap)
+office.addEventListener('pointercancel', clearTap)
 pan.addEventListener('scroll', () => {
   if (state.night) point(innerWidth / 2, innerHeight / 2)
 })

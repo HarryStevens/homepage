@@ -75,6 +75,10 @@ svg {
   overflow-x: auto;
   scrollbar-width: none;
 }
+#office.night,
+.night #pan {
+  touch-action: pinch-zoom;
+}
 #room {
   position: absolute;
   width: max(100%, min(177.68dvh, 110vw));

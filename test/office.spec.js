@@ -296,6 +296,47 @@ test('the cabinet handle casts its shadow away from the orb', async ({ page }) =
   await expect(page.locator('#orb')).toBeHidden()
   expect(failures).toEqual([])
 })
+test('night orb follows touch drags and leaves object taps alone', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  await page.goto('/')
+  const light = page.locator('.mobile .light')
+  await light.tap()
+  const orb = page.locator('#orb')
+  const at = (x, y) => expect(orb).toHaveAttribute('style', `transform: translate(${x}px, ${y}px);`)
+  await page.touchscreen.tap(190, 700)
+  await at(190, 700)
+
+  const session = await page.context().newCDPSession(page)
+  const touch = (type, x, y) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    })
+  await touch('touchStart', 320, 700)
+  await touch('touchMove', 210, 700)
+  await touch('touchMove', 90, 700)
+  await touch('touchEnd')
+  await at(90, 700)
+  await expect(page.locator('#pan')).toHaveJSProperty('scrollLeft', 0)
+
+  const link = await page.locator('.mobile a[href="#articles"]').boundingBox()
+  await touch('touchStart', link.x + 15, link.y + 15)
+  await at(90, 700)
+  await touch('touchMove', 320, 450)
+  await at(320, 450)
+  await touch('touchMove', 60, 450)
+  await at(60, 450)
+  await touch('touchEnd')
+  await expect(page.locator('#inside')).toBeHidden()
+  await page.locator('.desk').tap()
+  await expect(page.locator('#inside')).toBeVisible()
+  await at(60, 450)
+  await page.close()
+})
 test('phone navigation works without WebGL', async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
