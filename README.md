@@ -17,6 +17,7 @@ Visit `http://localhost:3000/`. The development server rebuilds on source change
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
 - Open the filing cabinet for the five open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
 - The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.
+- With the wall lights off, tap empty space to move the orb or drag it with one finger. A drag can start on a link or button without activating it. Tap the object to use it.
 - Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
 - Three.js projects the painted room onto the fixed-camera geometry in `office/room.js`. The orb travels around the furniture and casts soft shadows in WebGL2. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and particles.
 

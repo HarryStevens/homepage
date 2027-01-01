@@ -301,6 +301,73 @@ test('the cabinet handle casts its shadow away from the orb', async ({ page }) =
   await expect(page.locator('#orb')).toBeHidden()
   expect(failures).toEqual([])
 })
+test('night orb follows touch drags and preserves taps across responsive layouts', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  await page.goto('/')
+  const orb = page.locator('#orb')
+  const articlesLink = page.locator('.desk')
+  const light = page.locator('.switch')
+  await light.tap()
+  await expect(orb).toBeVisible()
+  const at = (x, y) => expect(orb).toHaveAttribute('style', `transform: translate(${x}px, ${y}px);`)
+  const session = await page.context().newCDPSession(page)
+  const touch = (type, x, y) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    })
+
+  for (const [width, height, layout] of [
+    [390, 844, 'phone'],
+    [844, 390, 'panorama'],
+    [768, 1024, 'portrait'],
+    [900, 900, 'square'],
+    [1024, 768, 'landscape'],
+    [1440, 900, 'study'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('#room')).toHaveAttribute('data-layout', layout)
+    const x = width / 2,
+      y = height / 2
+    await page.touchscreen.tap(x, 20)
+    await at(x, 20)
+    await touch('touchStart', x, 20)
+    await touch('touchMove', x + 90, 20)
+    await touch('touchMove', x - 90, 20)
+    await touch('touchEnd')
+    await at(x - 90, 20)
+
+    // Begin on the painted newspaper, allowing a small wobble before dragging.
+    const link = await articlesLink.boundingBox()
+    const left = Math.round(link.x + link.width / 2)
+    const top = Math.round(link.y + link.height / 2)
+    await touch('touchStart', left, top)
+    await touch('touchMove', left + 3, top + 2)
+    await at(x - 90, 20)
+    await touch('touchMove', x, y)
+    await at(x, y)
+    await touch('touchMove', 60, y)
+    await touch('touchEnd')
+    await at(60, y)
+    await expect(page.locator('#inside')).toBeHidden()
+    await expect(page.locator('#stage')).toHaveJSProperty('scrollLeft', 0)
+    await articlesLink.tap()
+    await expect(page.locator('#view.articles')).toBeVisible()
+    await at(60, y)
+    await page.locator('.back').tap()
+    await expect(page.locator('#inside')).toBeHidden()
+  }
+  await light.tap()
+  await expect(orb).toBeHidden()
+  await page.close()
+})
 test('phone navigation works without WebGL', async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
