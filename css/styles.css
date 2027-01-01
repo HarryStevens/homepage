@@ -344,7 +344,7 @@ nav.nav-links .return {
   color: #3a403d;
 }
 nav .return span { font-size: 16px; }
-nav .return:hover, nav .return:focus-visible { text-decoration: underline; }
+nav .return:focus-visible { text-decoration: underline; }
 @media (max-width: 660px) {
   nav .return span { display: none; }
 }
