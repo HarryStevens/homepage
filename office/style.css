@@ -27,9 +27,12 @@
 [hidden] {
   display: none !important;
 }
+body,
+#office {
+  background: #0e0e0d;
+}
 body {
   margin: 0;
-  background: #0e0e0d;
   color: var(--cream);
   font:
     20px Study,
@@ -575,10 +578,15 @@ button.object:focus-visible {
   color: var(--bright-outline);
 }
 a.object:is(:hover, :focus-visible) svg,
+.art-cup:focus-visible svg,
 button.object:hover svg {
   opacity: 1;
   stroke-width: 2.5;
   filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 6px #ffb342) drop-shadow(0 0 13px #ffac31eb);
+}
+button.art-cup:is(:hover, :focus-visible) svg {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 7px #ffac31);
 }
 @media (hover: none) {
   button.object:hover svg {
@@ -709,6 +717,216 @@ button.object:hover svg {
 @keyframes orbit {
   to {
     transform: rotate(390deg);
+  }
+}
+/* Paint cuts through all the office layers, including live DOM details. */
+body:has(#paint[open]) {
+  background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+body:has(#paint[open]) #office {
+  mask: url(#paper);
+}
+body:has(#paint[open]) :is(#orb, .object svg) {
+  visibility: hidden;
+}
+#paint {
+  --raised: inset -1px -1px #111, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --inset: inset 1px 1px #111, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+  --left: max(18px, env(safe-area-inset-left));
+  --top: max(18px, env(safe-area-inset-top));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  background: transparent;
+  color-scheme: light;
+  color: #000;
+  font:
+    14px Tahoma,
+    Arial,
+    sans-serif;
+  user-select: none;
+}
+#paint::backdrop {
+  background: transparent;
+}
+#paint canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#paint > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.paint-tools,
+.paint-back {
+  position: absolute;
+  left: var(--left);
+  background: #c0c0c0;
+  box-shadow:
+    var(--raised),
+    3px 4px 0 #0006;
+}
+.paint-back {
+  top: var(--top);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 15px;
+}
+.paint-tools {
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px;
+  width: 68px;
+}
+.paint-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: linear-gradient(90deg, navy, #1674bd);
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+.paint-title svg,
+.paint-back svg,
+.paint-buttons svg {
+  stroke: none;
+  shape-rendering: crispEdges;
+  width: 16px;
+  height: 16px;
+}
+.paint-buttons,
+.swatches {
+  display: grid;
+  padding: 4px;
+}
+.paint-buttons button {
+  height: 44px;
+  box-shadow: var(--raised);
+  display: grid;
+  place-items: center;
+}
+.paint-buttons svg {
+  width: 32px;
+  height: 32px;
+}
+.paint-undo:disabled {
+  cursor: default;
+}
+.paint-undo:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.paint-buttons [aria-pressed='true'],
+.paint-buttons button:enabled:active,
+.paint-back:active {
+  box-shadow: var(--inset);
+  padding-top: 2px;
+}
+.paint-buttons [aria-pressed='true'] {
+  background: repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px;
+}
+.paint-color {
+  margin-top: 6px;
+  box-shadow: var(--inset);
+  padding: 3px;
+  background: linear-gradient(to right, red, #ff0, #0f0, cyan, blue, magenta, red) center bottom 3px /
+    calc(100% - 6px) 7px no-repeat;
+}
+.paint-color input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 0 7px;
+}
+.paint-color input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.paint-color input::-webkit-color-swatch {
+  border: none;
+}
+.paint-color input::-moz-color-swatch {
+  border: none;
+}
+.swatches {
+  grid-template-columns: 1fr 1fr;
+  padding-top: 0;
+}
+.swatches button {
+  height: 26px;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px white,
+    inset 2px 2px #111,
+    inset -2px -2px #dfdfdf;
+}
+.swatches [aria-pressed='true'] {
+  outline: 1px solid white;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 4px black;
+}
+#paint :focus-visible {
+  outline: 2px dotted black;
+  outline-offset: -4px;
+}
+#paint button:enabled:hover {
+  outline: 1px solid #000;
+  outline-offset: -1px;
+}
+@media (max-width: 650px), (max-height: 600px) {
+  #paint {
+    --left: max(8px, env(safe-area-inset-left));
+    --top: max(8px, env(safe-area-inset-top));
+  }
+}
+@media (max-height: 600px) {
+  .paint-tools {
+    width: 120px;
+    top: calc(50% + 22px);
+  }
+  .paint-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+  .paint-color {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .paint-color input {
+    height: 22px;
+  }
+  .swatches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-height: 330px) {
+  .paint-tools {
+    top: calc(50% + 24px);
+    max-height: calc(100% - var(--top) - 56px);
+    overflow: auto;
+  }
+  .paint-buttons button {
+    height: 40px;
+  }
+  .swatches button {
+    height: 24px;
   }
 }
 /* Clippings on the desktop */

@@ -385,31 +385,33 @@ export function furnish(scene, materials, julian, layout) {
     ],
     0.26,
   )
-  for (const [x, y] of [
-    [501, 557],
-    [515, 555],
-    [528, 568],
-    [545, 555],
-    [560, 554],
-  ]) {
-    tube(
-      [
-        [x, y, 250],
-        [(x + 529) / 2, 606, 251],
-      ],
-      2,
-    )
-  }
-  turned(
-    588,
-    251,
+  // Colored pencil, brush and block eraser above the brass rim.
+  tube(
     [
-      [660, 23],
-      [630, 26],
-      [623, 9],
-      [611, 2],
+      [498, 542, 250],
+      [518, 602, 250],
     ],
-    0.25,
+    4.5,
+    'wood',
+  )
+  tube(
+    [
+      [529, 535, 250],
+      [526, 602, 250],
+    ],
+    4,
+  )
+  ball(529, 523, 250, 6, 14, 6, 'matte')
+  slab(
+    [
+      [531, 601],
+      [547, 551],
+      [564, 556],
+      [549, 601],
+    ],
+    260,
+    244,
+    'matte',
   )
   // Porcelain rim, saucer and handle. The steam doesn't cast a shadow.
   turned(

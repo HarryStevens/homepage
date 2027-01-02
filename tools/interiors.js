@@ -17,7 +17,7 @@ const lamp = `M338 457L347 454Q355 438 368 439Q373 418 404 401Q403 391 415 390Q4
   M464 494H467V554A5 5 0 1 1 464 554Z
   M435 669Q472 650 507 668L507 675C533 662 525 692 507 696Q552 704 508 723Q467 741 419 716Q400 703 440 694Z
   M506 679L501 695Q530 676 506 679Z
-  M505 599L516 600L499 557L504 558L519 599H523L512 554H517L527 599H531L529 568L533 567L535 597L543 555H548L539 598L558 554L562 554L544 598L554 596V603L550 606V662Q524 669 506 661V606Z`
+  M506 601Q502 597 510 596L497 556L496 536L506 553L522 600H523L524 563L525 536Q519 527 525 519Q531 513 532 507Q538 527 532 536V596L545 555Q547 550 551 551L561 554Q565 555 563 560L550 596Q556 598 551 602V659Q551 666 529 665Q504 665 505 659Z`
 
 function shell(layout, pixels, lit) {
   const { width, height, table, shelf, edge, window, cabinet, lamp } = layout
@@ -143,7 +143,7 @@ export async function interior(layout, pixels, lit) {
     .png()
   place(layout.clock, [611, 477, 139, 17], null, false, sharp(await plinth.toBuffer()))
   place(layout.clock, [610, 381, 142, 113], clock)
-  place(layout.lamp, [335, 388, 228, 347], lamp, true)
+  place(layout.lamp, [335, 388, 231, 347], lamp, true)
   place(layout.laptop, [604, 484, 332, 254], laptop, true)
   place(layout.desk, [932, 640, 301, 148], papers, true)
   place(
