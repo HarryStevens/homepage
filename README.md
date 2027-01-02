@@ -24,7 +24,7 @@ The development server rebuilds on source changes. Refresh the browser after the
 - The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The glass placard beside the globe opens [Boxes](https://harryjstevens.com/boxes/). The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.
 - With the wall lights off, tap empty space to move the orb or drag it with one finger. A drag can start on a link or button without activating it. Tap the object to use it.
 - Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
-- Three.js projects the painted room onto the fixed-camera geometry in `office/room.js`. The orb travels around the furniture and casts soft shadows in WebGL2. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and particles.
+- Three.js projects the painted room onto the fixed-camera geometry in `office/room.js`. The orb travels around the furniture and casts soft shadows in WebGL2. A CSS spotlight works without WebGL. Motion preferences are respected for transitions and snowfall.
 
 ## Review the office
 

@@ -4,38 +4,6 @@ import * as THREE from 'three'
 import { softenOrbShadows } from './shadows.js'
 import { W, H, furnish, orbDepth } from './room.js'
 
-function atmosphere(scene) {
-  const dust = new Float32Array(85 * 3)
-  const motes = new THREE.BufferGeometry()
-  motes.setAttribute('position', new THREE.BufferAttribute(dust, 3))
-  const points = new THREE.Points(
-    motes,
-    new THREE.PointsMaterial({
-      color: 0xffdfa1,
-      size: 1.65,
-      transparent: true,
-      opacity: 0.42,
-      blending: THREE.AdditiveBlending,
-    }),
-  )
-  points.frustumCulled = false
-  scene.add(points)
-  return (time, night, layout) => {
-    points.visible = !night
-    for (let i = 0; i < dust.length / 3; i++) {
-      dust.set(
-        [
-          layout.width * (0.15 + ((i * 139) % 946) / W) + 14 * Math.sin(time * 0.44 + i),
-          H - layout.height * (0.28 + ((i * 73 + time * (3 + (i % 5))) % 350) / H),
-          535,
-        ],
-        i * 3,
-      )
-    }
-    motes.attributes.position.needsUpdate = true
-  }
-}
-
 function lighting(room, layout, map, emissiveMap, julian) {
   const surfaces = {}
   // Painted diffuse detail stays registered with the original camera. Vary
@@ -109,7 +77,6 @@ export async function start(canvas, state) {
   const camera = new THREE.OrthographicCamera(0, W, H, 0, 1, 2000)
   camera.position.z = 1400
   scene.add(room)
-  const move = atmosphere(scene)
   const loader = new THREE.TextureLoader()
   const julian = await new GLTFLoader().loadAsync('/assets/julian.glb')
   let current,
@@ -163,6 +130,8 @@ export async function start(canvas, state) {
       current = state.layout
       changeProjection(current).catch((err) => console.warn('Using the low-power office.', err))
     }
+    // The painted room needs no further WebGL frames once the orb is cleared.
+    if (!night && lastNight === false && !resized) return
     const moved = resized || x !== lastX || y !== lastY || night !== lastNight
     if (!moved && lamp === lastLamp && !resized && (reduced || ms - last < 50)) return
     if (resized) {
@@ -172,11 +141,8 @@ export async function start(canvas, state) {
     }
     last = ms
     const t = reduced ? 0 : ms / 1000
-    // In the lit room the two precomputed exposures are sufficient. Leave
-    // only transparent dust on the canvas until orb mode starts.
     room.visible = night && !!illuminate
     if (room.visible) illuminate(x, y, t, lamp, moved)
-    move(t, night, current)
     renderer.render(scene, camera)
     if (illuminate) canvas.parentElement.classList.add('lit')
     lastX = x
