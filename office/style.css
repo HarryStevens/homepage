@@ -1433,6 +1433,14 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   border-radius: 2px;
 }
 /* Keep the original projection in the centre of very wide screens. */
+.panorama #arrival {
+  width: calc(100vh * 1672 / 900);
+  height: calc(100vh * 941 / 900);
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+.panorama #arrival:before,
+.panorama #arrival:after,
 #room[data-layout='panorama'] .wings:before,
 #room[data-layout='panorama'] .wings:after {
   content: '';
@@ -1442,9 +1450,11 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   width: 47%;
   background: url('/assets/stacks.webp') left top / 100% 100%;
 }
+.panorama #arrival:before,
 #room[data-layout='panorama'] .wings:before {
   left: 100%;
 }
+.panorama #arrival:after,
 #room[data-layout='panorama'] .wings:after {
   right: 100%;
   transform: scaleX(-1);

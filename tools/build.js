@@ -1,5 +1,6 @@
 import { blogIndex, escape, standaloneStyles, weblogStyles } from '../office/weblog.js'
 import sharp from 'sharp'
+import { layouts } from '../office/layouts.js'
 import { pictures } from '../office/gallery.js'
 import { bakeLighting } from './lighting.js'
 import { build } from 'esbuild'
@@ -186,7 +187,27 @@ const first = articles[0]
 const clip = first?.img
   ? `<small>${escape(first.publication)}  ·  ${escape(first.date)}</small><img src="/assets/clip.webp" alt="">${escape(first.headline)}`
   : ''
-emit('index.html', read('index.html').replace('<!--gallery-->', frames + door).replace('<!--clip-->', () => clip))
+// Embed only the selected painting in a render-blocking stylesheet. A normal
+// background URL can leave a blank frame while the browser fetches the image.
+for (const { id, table } of layouts) {
+  const name = table ? id + '-study' : 'study'
+  const picture = await sharp('dist/assets/' + name + '.webp')
+    .resize(1100, 1100, { fit: 'inside' })
+    .webp({ quality: 80 })
+    .toBuffer()
+  const position = id === 'study' ? '61%' : 'center'
+  emit('assets/return-' + id + '.css', `#office #arrival {
+    background: url(data:image/webp;base64,${picture.toString('base64')}) ${position} center / cover;
+  }
+  #arrival progress { visibility: hidden; }`)
+}
+emit(
+  'index.html',
+  read('index.html')
+    .replace('<!--return-layouts-->', JSON.stringify(layouts.map(({ id, until }) => [id, until])))
+    .replace('<!--gallery-->', frames + door)
+    .replace('<!--clip-->', () => clip),
+)
 emit('style.css', read('office/style.css') + weblogStyles)
 copy('office/review/index.html','review/index.html')
 copy('office/review/review.css','review/review.css')

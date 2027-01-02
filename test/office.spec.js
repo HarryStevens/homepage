@@ -36,6 +36,49 @@ test('office waits for the current painting and fonts across a resize', async ({
   await expect(page.locator('.mini img')).toBeVisible()
 })
 
+test('the office stays painted during the secret room handoff', async ({ page }) => {
+  const pixels = async () =>
+    sharp(await page.screenshot())
+      .resize(48, 32, { fit: 'fill' })
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+  for (const [width, height] of [
+    [1280, 720],
+    [390, 844],
+    [1800, 760],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('about:blank')
+    // Hold the interactive office back to inspect what the browser paints first.
+    const ready = Promise.withResolvers()
+    await page.route(
+      '**/app.js*',
+      async (route) => {
+        await ready.promise
+        await route.continue()
+      },
+      { times: 1 },
+    )
+    let first
+    try {
+      await page.goto('/#office', { waitUntil: 'commit' })
+      await expect(page.locator('#arrival')).toBeVisible()
+      await expect(page.locator('#arrival progress')).toBeHidden()
+      await expect(page.locator('#stage')).toBeHidden()
+      first = await pixels()
+    } finally {
+      ready.resolve()
+    }
+    await expect(page.locator('#arrival')).toHaveCount(0)
+    await expect(page.locator('#stage')).toBeVisible()
+    await expect(page).toHaveURL('/')
+    const live = await pixels()
+    const difference = live.reduce((sum, value, i) => sum + Math.abs(value - first[i]), 0)
+    expect(difference / live.length).toBeLessThan(12)
+  }
+})
+
 test('office offers the classic site if the painting fails', async ({ page }) => {
   await page.route('**/assets/*study.webp', (route) => route.abort())
   await page.goto('/')
