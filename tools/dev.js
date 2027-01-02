@@ -23,9 +23,8 @@ function rebuild() {
   execFileSync(process.execPath, build, { stdio: 'inherit' })
 }
 rebuild()
-console.log('Open ' + office)
 if (room) console.log('Local secret room code: ' + code)
-const server = spawn('python3', ['-m', 'http.server', String(port), '--directory', 'dist'], {
+const server = spawn('python3', ['tools/serve-dev.py', String(port)], {
   stdio: 'inherit',
 })
 let timer
@@ -46,8 +45,10 @@ const watcher = watch('.', { recursive: true }, (_, path) => {
     }
   }, 200)
 })
-server.on('exit', () => {
+server.on('exit', (code) => {
+  clearTimeout(timer)
   watcher.close()
   room?.close()
+  process.exitCode = code ?? (server.killed ? 0 : 1)
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.kill())

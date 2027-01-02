@@ -537,7 +537,7 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     symlinkSync(resolve(path), resolve(folder, path))
   const dev = spawn(process.execPath, [resolve('tools/dev.js')], {
     cwd: folder,
-    env: { ...process.env, DEV_PORT: '3132', WRITING_ROOM_ENABLED: 'true' },
+    env: { ...process.env, DEV_PORT: '3132', WRITING_ROOM_ENABLED: 'true', BROWSER: 'none' },
   })
   let log = ''
   dev.stdout.on('data', (data) => (log += data))
@@ -795,4 +795,30 @@ test('turning a phone in orb mode keeps the lamp, links and return controls work
   }
   await page.keyboard.press('Escape')
   await expect(page.locator('#orb')).toBeHidden()
+})
+
+test('local posts follow the weblog and classic index styles', async ({ page, context }) => {
+  await context.route('https://**/*', (route) => route.abort())
+  const posts = blog.filter((item) => item.url.startsWith('/blog/') && item.publication === 'Medium')
+  expect(posts.length).toBeGreaterThan(0)
+  for (const post of posts) {
+    await page.goto('/#blog')
+    await page.locator(`.entry a[href="${post.url}"]`).click()
+    await expect(page.locator('.web article h1')).toHaveText(post.headline)
+    for (const width of [1200, 375]) {
+      await page.setViewportSize({ width, height: 820 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await expect(page.locator('article pre + pre')).toHaveCount(0)
+    }
+    await page.locator('nav a[href="/#blog"]').click()
+    await expect(page.locator('.blog .entry').first()).toBeVisible()
+    await page.goto('/classic/#blog')
+    const opened = page.waitForEvent('popup')
+    await page.locator(`#blog a[href="/classic${post.url}"]`).click()
+    const classic = await opened
+    await expect(classic.locator('.header h1')).toHaveText('Harry Stevens')
+    await expect(classic.locator('.blog-wrapper h1')).toHaveText(post.headline)
+    await expect(classic.locator('.blog-wrapper pre code').first()).toBeVisible()
+    await classic.close()
+  }
 })
