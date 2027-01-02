@@ -1,20 +1,40 @@
-import { watch } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
+import { randomInt } from 'node:crypto'
+import { watch } from 'node:fs'
+import { once } from 'node:events'
+import { localRoom } from './local-room.js'
+import { createWriter } from './write.js'
 
 process.env.WRITING_ROOM_ENABLED ??= 'true'
 
+const port = Number(process.env.DEV_PORT || 3000)
+const office = 'http://localhost:' + port + '/'
+const build = ['tools/build.js']
+let room, code
+if (process.env.WRITING_ROOM_ENABLED === 'true') {
+  code = String(randomInt(100000, 1000000))
+  room = createWriter(localRoom(office, code))
+  room.listen(0, '127.0.0.1')
+  await once(room, 'listening')
+  build.push('--dev-room', String(room.address().port))
+}
+
 function rebuild() {
-  execFileSync(process.execPath, ['tools/build.js'], { stdio: 'inherit' })
+  execFileSync(process.execPath, build, { stdio: 'inherit' })
 }
 rebuild()
-const server = spawn('python3', ['-m', 'http.server', '3000', '--directory', 'dist'], {
+console.log('Open ' + office)
+if (room) console.log('Local secret room code: ' + code)
+const server = spawn('python3', ['-m', 'http.server', String(port), '--directory', 'dist'], {
   stdio: 'inherit',
 })
 let timer
 const watcher = watch('.', { recursive: true }, (_, path) => {
   if (
     !path ||
-    !/^(?:index\.html$|(?:office|data|img|lib|css|js|classic|blog|posts|tools)[/\\])/.test(path)
+    !/^(?:index\.html$|(?:office|data|img|lib|css|js|classic|blog|posts|tools|room|writer)[/\\])/.test(
+      path,
+    )
   )
     return
   clearTimeout(timer)
@@ -26,4 +46,8 @@ const watcher = watch('.', { recursive: true }, (_, path) => {
     }
   }, 200)
 })
-server.on('exit', () => watcher.close())
+server.on('exit', () => {
+  watcher.close()
+  room?.close()
+})
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.kill())

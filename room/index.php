@@ -81,12 +81,18 @@ if (!$post && isset($_GET['scene'])) {
     exit;
 }
 if (!$post || $error) {
-    if ($loggedIn && isset($_GET['editor'])) {
+    if (!$loggedIn) {
+        echo strtr(file_get_contents(STORE.'keypad.html'), [
+            '{{office}}'=>OFFICE, '{{error}}'=>htmlspecialchars($error)
+        ]);
+    } elseif (isset($_GET['editor'])) {
         readfile(STORE.'editor.html');
     } else {
-        $entering = $loggedIn && !empty($_SESSION['entering']);
+        $entering = !empty($_SESSION['entering']);
         unset($_SESSION['entering']);
-        require STORE.'room.php';
+        echo strtr(file_get_contents(STORE.'inside.html'), [
+            '{{office}}'=>OFFICE, '{{entering}}'=>$entering ? ' entering' : ''
+        ]);
     }
     exit;
 }

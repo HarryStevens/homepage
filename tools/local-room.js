@@ -1,0 +1,100 @@
+// Only npm run dev imports this module. The hosted site authenticates in PHP.
+import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { roomAssets } from './room-assets.js'
+
+const files = new Map([
+  ['/room.css', 'text/css'],
+  ['/room.js', 'text/javascript'],
+  ['/door.webp', 'image/webp'],
+  ['/title.woff2', 'font/woff2'],
+])
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url))
+
+export function localRoom(office, code) {
+  let session, entering
+  let expires = 0
+  let failures = []
+
+  return async (req, res) => {
+    const { method, headers } = req
+    const url = new URL(req.url, 'http://' + headers.host)
+    const reply = (status, type, body) => {
+      res.writeHead(status, { 'Content-Type': type })
+      res.end(body)
+      return true
+    }
+    const html = (template, status = 200) =>
+      reply(status, 'text/html; charset=utf-8', template.replace('{{office}}', office))
+    const keypad = (error = '', status) =>
+      html(
+        read('room/keypad.html')
+          .toString()
+          .replace('Enter password', 'Terminal code')
+          .replace('current-password', 'off')
+          .replace('{{error}}', error),
+        status,
+      )
+
+    if (method === 'GET' && files.has(url.pathname))
+      return reply(200, files.get(url.pathname), read(roomAssets['public' + url.pathname]))
+
+    const loggedIn = Date.now() < expires && headers.cookie?.split('; ').includes('devRoom=' + session)
+    if (method === 'POST') {
+      if (headers.origin !== 'http://' + headers.host) return reply(403, 'text/plain', 'Invalid origin')
+      if (req.url === '/' && headers['content-type'] === 'application/x-www-form-urlencoded') {
+        let form = ''
+        for await (const chunk of req) {
+          form += chunk
+          if (form.length > 1024) return reply(413, 'text/plain', 'Form too large')
+        }
+        failures = failures.filter((time) => Date.now() - time < 600000)
+        if (failures.length >= 8) return keypad('Too many attempts. Try again in ten minutes.', 429)
+        if (new URLSearchParams(form).get('password') !== code) {
+          failures.push(Date.now())
+          return keypad('Incorrect code. Check the terminal running npm run dev.')
+        }
+        failures = []
+        session = randomUUID()
+        expires = Date.now() + 7200000
+        entering = true
+        res.setHeader('Set-Cookie', 'devRoom=' + session + '; HttpOnly; SameSite=Strict; Path=/')
+        res.writeHead(303, { Location: '/' })
+        res.end()
+        return true
+      }
+      if (loggedIn && req.url === '/?action=logout') {
+        expires = 0
+        res.setHeader('Set-Cookie', 'devRoom=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/')
+        return reply(200, 'application/json', '{}')
+      }
+    }
+
+    if (method === 'GET' && url.pathname === '/' && !url.searchParams.has('scene')) {
+      if (!loggedIn) return keypad()
+      if (url.searchParams.has('editor'))
+        return html(
+          read('writer/index.html')
+            .toString()
+            .replace(
+              '<button id="export">',
+              '<button id="back-to-room">← Secret room</button><button id="export">',
+            ),
+        )
+      const room = read('room/inside.html')
+        .toString()
+        .replace('{{entering}}', entering ? ' entering' : '')
+      entering = false
+      return html(room)
+    }
+    if (!loggedIn) return reply(401, 'application/json', '{"error":"Secret room locked."}')
+    if (method === 'GET' && url.searchParams.has('scene')) {
+      const scene = url.searchParams.get('scene')
+      if (!['phone', 'square', 'wide'].includes(scene)) return reply(404, 'text/plain', 'Unknown scene')
+      return reply(200, 'image/webp', read('room/' + scene + '.webp'))
+    }
+    // Authenticated requests for Quill, the editor scripts and draft APIs
+    // continue to the same local writer that serves npm run write.
+    return false
+  }
+}

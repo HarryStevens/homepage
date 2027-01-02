@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -512,6 +512,86 @@ test('local editor saves a draft, restores rich text and previews and exports th
     expect(saved.html).toContain('<strong>rain</strong>')
   } finally {
     server.kill()
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('dev bookcase opens the local keypad, room and writer without a hosted login', async ({ page }) => {
+  // Isolate the dev build from the static test server, drafts and repository posts.
+  const folder = mkdtempSync(resolve(tmpdir(), 'dev-office-'))
+  for (const path of [
+    'index.html',
+    'tools',
+    'office',
+    'room',
+    'writer',
+    'node_modules',
+    'blog',
+    'css',
+    'classic',
+    'data',
+    'img',
+    'js',
+    'lib',
+  ])
+    symlinkSync(resolve(path), resolve(folder, path))
+  const dev = spawn(process.execPath, [resolve('tools/dev.js')], {
+    cwd: folder,
+    env: { ...process.env, DEV_PORT: '3132', WRITING_ROOM_ENABLED: 'true' },
+  })
+  let log = ''
+  dev.stdout.on('data', (data) => (log += data))
+  dev.stderr.on('data', (data) => (log += data))
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.route('https://**/*', (route) => route.abort())
+    const office = 'http://localhost:3132/'
+    await expect
+      .poll(
+        async () => {
+          if (dev.exitCode !== null) throw Error('Development server exited during startup')
+          return fetch(office).then(
+            (r) => r.ok,
+            () => false,
+          )
+        },
+        { timeout: 50000 },
+      )
+      .toBe(true)
+    const code = log.match(/Local secret room code: (\d{6})/)[1]
+    await page.goto(office)
+    await page.locator('.bookcase').click()
+    await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:\d+\/$/)
+    const room = page.url()
+    const drafts = () =>
+      page.request.post(room + 'list', { headers: { Origin: new URL(room).origin }, data: {} })
+    expect((await drafts()).status()).toBe(401)
+    expect((await page.request.get(room + '?scene=phone')).status()).toBe(401)
+    await expect(page.getByRole('group', { name: 'Keypad' })).toBeVisible()
+    await page.fill('#password', 'wrong')
+    await page.press('#password', 'Enter')
+    await expect(page.getByRole('alert')).toContainText('Incorrect code')
+    for (const digit of code) await page.getByRole('button', { name: digit, exact: true }).click()
+    await page.click('button[type=submit]')
+    await expect(page.locator('#laptop')).toBeVisible()
+    await expect(page.locator('#editor')).toHaveCount(0)
+    await page.click('#laptop')
+    await page.fill('#title', 'Local draft')
+    await page.locator('.ql-editor').fill('Saved locally')
+    await page.click('#back-to-room')
+    await expect(page.locator('#laptop')).toBeVisible()
+    expect((await (await drafts()).json()).drafts[0].title).toBe('Local draft')
+    await page.click('#exit')
+    await expect(page).toHaveURL(office)
+    expect((await drafts()).status()).toBe(401)
+    await page.goto(room + '?editor')
+    await expect(page.locator('#password')).toBeVisible()
+    await expect(page.locator('.ql-editor')).toHaveCount(0)
+  } finally {
+    if (dev.exitCode === null) {
+      dev.kill()
+      await once(dev, 'exit')
+    }
     rmSync(folder, { recursive: true, force: true })
   }
 })

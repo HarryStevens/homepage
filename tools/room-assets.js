@@ -1,7 +1,8 @@
 // Shared by the build and SFTP update. Never copy the entire private directory.
 export const roomAssets = {
   'private/setup.php': 'room/setup.php',
-  'private/room.php': 'room/room.php',
+  'private/keypad.html': 'room/keypad.html',
+  'private/inside.html': 'room/inside.html',
   'private/wide.webp': 'room/wide.webp',
   'private/square.webp': 'room/square.webp',
   'private/phone.webp': 'room/phone.webp',

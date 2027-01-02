@@ -1,8 +1,10 @@
-# The writing room
+# The secret room
 
 The office and the editor are separate builds. The public artifact never includes the PHP service, login configuration, or drafts. The local Node editor still works independently.
 
-Open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Blog editor** on the laptop to write. **← Writing room** saves pending edits before leaving the editor. Use **Lock & exit** in the room to end the session and return to the office.
+For local development, run `npm run dev` and open `http://localhost:3000/`. The right bookcase opens a local keypad. Use the six-digit code printed in the terminal at startup. The laptop opens the local editor and uses the same drafts as `npm run write`. Restarting the server resets the code and login session.
+
+On the hosted site, open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Blog editor** on the laptop to write. **← Secret room** saves pending edits before leaving the editor. Use **Lock & exit** in the room to end the session and return to the office.
 
 ## Install on Bluehost
 
@@ -13,7 +15,8 @@ Open the bookcase on the right of the office. Type, paste or autofill the existi
 ```sh
 sftp -i ~/.ssh/homepage_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -b - USER@HOST <<'SFTP'
 cd writing-room
-put .room/private/room.php private/room.php
+put .room/private/keypad.html private/keypad.html
+put .room/private/inside.html private/inside.html
 put .room/private/wide.webp private/wide.webp
 put .room/private/square.webp private/square.webp
 put .room/private/phone.webp private/phone.webp
@@ -38,7 +41,7 @@ Drafts stay private until publication. Back them up separately. Existing posts c
 
 ## Room artwork
 
-The generated door illustration also appears behind the swinging bookcase. The phone, square and wide interior paintings live outside the web root. PHP serves the selected painting only during an authenticated session. In `room/room.css`, the scene dimensions and each object's position and size are in pixels of the corresponding source painting. The laptop outlines in `room/room.php` also define the click targets. Check all three compositions when moving the laptop or adding objects. Include new assets in `tools/room-assets.js` for both building and installing the room.
+The generated door illustration also appears behind the swinging bookcase. The phone, square and wide interior paintings live outside the web root. PHP serves the selected painting only during an authenticated session. In `room/room.css`, the scene dimensions and each object's position and size are in pixels of the corresponding source painting. The laptop outlines in `room/inside.html` also define the click targets. Check all three compositions when moving the laptop or adding objects. Include new assets in `tools/room-assets.js` for both building and installing the room.
 
 ## Test
 

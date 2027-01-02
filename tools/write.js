@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync } from 'node:fs'
 import { renderPost, validatePost, slugPattern } from './posts.js'
@@ -13,8 +14,6 @@ const assets = new Map(
     '/quill.css': 'node_modules/quill/dist/quill.snow.css',
   }),
 )
-const port = Number(process.env.WRITER_PORT || 4174)
-const host = '127.0.0.1:' + port
 const draftPattern = /^[a-f0-9-]{36}$/
 function save(path, post) {
   const tmp = path + '.' + randomUUID() + '.tmp'
@@ -37,9 +36,13 @@ function list(dir) {
     })
     .sort((a, b) => b.updated.localeCompare(a.updated))
 }
-for (const dir of ['.drafts', 'posts']) mkdirSync(dir, { recursive: true })
+export function createWriter(room) {
+  for (const dir of ['.drafts', 'posts']) mkdirSync(dir, { recursive: true })
+  return createServer((req, res) => handle(req, res, room))
+}
 
-const server = createServer(async (req, res) => {
+async function handle(req, res, room) {
+  const host = '127.0.0.1:' + req.socket.localPort
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -47,6 +50,8 @@ const server = createServer(async (req, res) => {
   const send = (object) => res.end(JSON.stringify(object))
   try {
     if (req.headers.host !== host) throw Error('Open the editor on ' + host)
+    // The dev office wraps the entire writer, including draft APIs, in the room session.
+    if (room && (await room(req, res))) return
     if (req.method === 'GET' && assets.has(req.url)) {
       res.setHeader(
         'Content-Type',
@@ -112,7 +117,11 @@ const server = createServer(async (req, res) => {
     res.statusCode = 400
     send({ error: err.message })
   }
-})
-server.listen(port, '127.0.0.1', () =>
-  console.log('Open http://' + host + ' in your browser to write. Press Ctrl+C to stop.'),
-)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.WRITER_PORT || 4174)
+  createWriter().listen(port, '127.0.0.1', () =>
+    console.log('Open http://127.0.0.1:' + port + ' in your browser to write. Press Ctrl+C to stop.'),
+  )
+}

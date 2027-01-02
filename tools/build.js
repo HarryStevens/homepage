@@ -151,9 +151,11 @@ const frames = pictures
     </svg></a>`
   })
   .join('\n')
+const localPort = process.argv[2] === '--dev-room' && Number(process.argv[3])
+const entrance = localPort ? `http://127.0.0.1:${localPort}/` : 'https://write.harryjstevens.com/'
 const door =
   process.env.WRITING_ROOM_ENABLED === 'true'
-    ? '<a class="bookcase" href="https://write.harryjstevens.com/" aria-label="Enter the writing room"><i aria-hidden="true"></i></a>'
+    ? `<a class="bookcase" href="${entrance}" aria-label="Enter the secret room"><i aria-hidden="true"></i></a>`
     : ''
 if (door) await sharp('room/door.webp').resize(500).toFile('dist/assets/passage.webp')
 // Include the newspaper in the first paint, independently of the collection request.

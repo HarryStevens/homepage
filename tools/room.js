@@ -27,7 +27,7 @@ const template = readFileSync('writer/index.html', 'utf8')
   .replace('Create pull request…', 'Publish…')
   .replace(
     '<button id="export">Save to repository</button>',
-    '<div class="exits"><button id="back-to-room">← Writing room</button><button id="logout">Lock &amp; return to office</button></div>',
+    '<div class="exits"><button id="back-to-room">← Secret room</button><button id="logout">Lock &amp; return to office</button></div>',
   )
   .replace(
     /<footer>[^]*?<\/footer>/,

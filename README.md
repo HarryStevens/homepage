@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Visit `http://localhost:3000/`. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
+Visit `http://localhost:3000/` on the same computer. Open the right bookcase and enter the six-digit **Local secret room code** printed in the terminal by `npm run dev`. Select **Blog editor** on the laptop inside. Each restart generates a new code. Refresh the office after restarting.
+
+The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
 - The newspapers, laptop, cabinet and frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
@@ -25,7 +27,7 @@ Visit `http://localhost:3000/`. The development server rebuilds on source change
 
 Open [Room studies](http://localhost:3000/review/) while the site is running. Select a room for a live preview, rotate it or enter a width and height in CSS pixels. The highlighted preset follows the current aspect ratio. The percentage shows the scale used to fit that viewport into the preview. A specific size can be bookmarked, for example `/review/#375x667`.
 
-`npm run dev` enables the bookshelf link to the password-protected writing room by default. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable it locally. Standalone builds with `npm run build` still require `WRITING_ROOM_ENABLED=true` to include the link.
+The development room runs on loopback, uses the local editor and saves drafts in `.drafts/`. No PHP setup or production password is needed. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable the local room. Standalone builds with `npm run build` require `WRITING_ROOM_ENABLED=true` to link to the separately installed hosted room.
 
 The office chooses a composition by viewport width divided by height. The camera crops the margins uniformly between breakpoints. The room fits in one viewport. Long collections still scroll after opening.
 
