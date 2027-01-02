@@ -43,6 +43,25 @@ Drafts stay private until publication. Back them up separately. Existing posts c
 
 The generated door illustration also appears behind the swinging bookcase. The phone, square and wide interior paintings live outside the web root. PHP serves the selected painting only during an authenticated session. In `room/room.css`, the scene dimensions and each object's position and size are in pixels of the corresponding source painting. The laptop outlines in `room/inside.html` also define the click targets. Check all three compositions when moving the laptop or adding objects. Include new assets in `tools/room-assets.js` for both building and installing the room.
 
+### Wall map
+
+The cyan coastline uses [Natural Earth 1:110m land, v5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson) (public domain). Gold light shows relative population concentrations from [WorldPop 2020, University of Southampton](https://hub.worldpop.org/geodata/summary?id=24777) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), using [Naci Dilekli’s 10 km aggregation](https://github.com/ndilekli/covid-19-risk-map/tree/c5e77725cb3525312da209008fbb25db3af9c680) of the 1 km grid.
+
+The renderer projects land and population cell centers together using Natural Earth I fitted to the display, cropping the view at 60° S. It keeps the strongest population signal in each output pixel, applies a nonlinear brightness curve, then adds a gold glow at three scales. Brightness is illustrative. The room serves the finished paintings without a runtime map service.
+
+To regenerate the map from the repository root after `npm ci`, use GDAL, curl and unzip on a little-endian system.
+
+```sh
+work=$(mktemp -d)
+curl -fLsS https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson -o "$work/ne_110m_land.geojson"
+curl -fLsS https://raw.githubusercontent.com/ndilekli/covid-19-risk-map/c5e77725cb3525312da209008fbb25db3af9c680/ppp_2020_10km_Aggregated.zip -o "$work/population.zip"
+unzip "$work/population.zip" -d "$work"
+gdal_translate -of ENVI "$work/ppp_2020_10km_Aggregated.tif" "$work/population.bin"
+node tools/room-map.js "$work" "$work/render"
+```
+
+The script checks the source hashes and writes `map.png` plus three room WebPs in the output folder. Review them before copying the WebPs to `room/`. To avoid re-encoding the surroundings, pass a third argument pointing to a folder of original `wide.png`, `square.png` and `phone.png` paintings. Otherwise the script uses the existing room WebPs as backgrounds.
+
 ## Test
 
 Run `npm run room && node tools/test-room.js` with PHP 8.3+, Chrome and Node 24. This uses a disposable private folder, local PHP server and simulated queue receipts. Run `WRITING_ROOM_ENABLED=true npm test && npm run test:browser` for mocked GitHub writes and the enabled door. Production defaults to a decorative bookshelf.
