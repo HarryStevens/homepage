@@ -230,7 +230,7 @@ if (hosted) {
     await api('publish', { ...content(), ...post, confirm: true })
     if (id === draft) await checkPublication(draft)
   })
-} else {
+} else if ($('#export')) {
   action('#export', 'click', async () => {
     const post = content()
     const { path } = await api('export', post)

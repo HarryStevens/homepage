@@ -1,5 +1,4 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { randomInt } from 'node:crypto'
 import { watch } from 'node:fs'
 import { once } from 'node:events'
 import { localRoom } from './local-room.js'
@@ -10,10 +9,9 @@ process.env.WRITING_ROOM_ENABLED ??= 'true'
 const port = Number(process.env.DEV_PORT || 3000)
 const office = 'http://localhost:' + port + '/'
 const build = ['tools/build.js']
-let room, code
+let room
 if (process.env.WRITING_ROOM_ENABLED === 'true') {
-  code = String(randomInt(100000, 1000000))
-  room = createWriter(localRoom(office, code))
+  room = createWriter(localRoom(office))
   room.listen(0, '127.0.0.1')
   await once(room, 'listening')
   build.push('--dev-room', String(room.address().port))
@@ -23,7 +21,6 @@ function rebuild() {
   execFileSync(process.execPath, build, { stdio: 'inherit' })
 }
 rebuild()
-if (room) console.log('Local secret room code: ' + code)
 const server = spawn('python3', ['tools/serve-dev.py', String(port)], {
   stdio: 'inherit',
 })

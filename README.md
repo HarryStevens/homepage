@@ -13,7 +13,7 @@ npm run dev
 
 Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually on the same computer.
 
-Open the right bookcase and enter the six-digit **Local secret room code** printed in the terminal by `npm run dev`. Select **Blog editor** on the laptop inside. Each restart generates a new code. Refresh the office after restarting.
+Open the right bookcase and enter any nonempty password. A single tap on a number works. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
 The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 

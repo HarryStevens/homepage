@@ -539,9 +539,8 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     cwd: folder,
     env: { ...process.env, DEV_PORT: '3132', WRITING_ROOM_ENABLED: 'true', BROWSER: 'none' },
   })
-  let log = ''
-  dev.stdout.on('data', (data) => (log += data))
-  dev.stderr.on('data', (data) => (log += data))
+  dev.stdout.resume()
+  dev.stderr.resume()
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.route('https://**/*', (route) => route.abort())
@@ -558,7 +557,6 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
         { timeout: 50000 },
       )
       .toBe(true)
-    const code = log.match(/Local secret room code: (\d{6})/)[1]
     await page.goto(office)
     await page.locator('.bookcase').click()
     await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:\d+\/$/)
@@ -568,16 +566,26 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     expect((await drafts()).status()).toBe(401)
     expect((await page.request.get(room + '?scene=phone')).status()).toBe(401)
     await expect(page.getByRole('group', { name: 'Keypad' })).toBeVisible()
-    await page.fill('#password', 'wrong')
-    await page.press('#password', 'Enter')
-    await expect(page.getByRole('alert')).toContainText('Incorrect code')
-    for (const digit of code) await page.getByRole('button', { name: digit, exact: true }).click()
+    await page.fill('#password', 'anything goes!')
+    await page.getByRole('button', { name: '7', exact: true }).click()
     await page.click('button[type=submit]')
     await expect(page.locator('#laptop')).toBeVisible()
     await expect(page.locator('#editor')).toHaveCount(0)
     await page.click('#laptop')
     await page.fill('#title', 'Local draft')
     await page.locator('.ql-editor').fill('Saved locally')
+    await expect(page.locator('#review, #export')).toHaveCount(0)
+    await expect(page.locator('footer')).toContainText('Publishing is disabled')
+    await page.click('#preview')
+    await expect(page.frameLocator('iframe').locator('article')).toContainText('Saved locally')
+    await page.click('dialog button')
+    for (const action of ['export', 'review', 'publish', '?action=publish']) {
+      const response = await page.request.post(room + action, {
+        headers: { Origin: new URL(room).origin },
+        data: { confirm: true },
+      })
+      expect(response.status()).toBe(403)
+    }
     await page.click('#back-to-room')
     await expect(page.locator('#laptop')).toBeVisible()
     expect((await (await drafts()).json()).drafts[0].title).toBe('Local draft')
@@ -587,6 +595,9 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     await page.goto(room + '?editor')
     await expect(page.locator('#password')).toBeVisible()
     await expect(page.locator('.ql-editor')).toHaveCount(0)
+    await page.getByRole('button', { name: '1', exact: true }).click()
+    await page.click('button[type=submit]')
+    await expect(page.locator('#laptop')).toBeVisible()
   } finally {
     if (dev.exitCode === null) {
       dev.kill()

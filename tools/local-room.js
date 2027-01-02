@@ -11,10 +11,9 @@ const files = new Map([
 ])
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url))
 
-export function localRoom(office, code) {
+export function localRoom(office) {
   let session, entering
   let expires = 0
-  let failures = []
 
   return async (req, res) => {
     const { method, headers } = req
@@ -30,7 +29,7 @@ export function localRoom(office, code) {
       html(
         read('room/keypad.html')
           .toString()
-          .replace('Enter password', 'Terminal code')
+          .replace('Enter password', 'Any password')
           .replace('current-password', 'off')
           .replace('{{error}}', error),
         status,
@@ -48,13 +47,7 @@ export function localRoom(office, code) {
           form += chunk
           if (form.length > 1024) return reply(413, 'text/plain', 'Form too large')
         }
-        failures = failures.filter((time) => Date.now() - time < 600000)
-        if (failures.length >= 8) return keypad('Too many attempts. Try again in ten minutes.', 429)
-        if (new URLSearchParams(form).get('password') !== code) {
-          failures.push(Date.now())
-          return keypad('Incorrect code. Check the terminal running npm run dev.')
-        }
-        failures = []
+        if (!new URLSearchParams(form).get('password')) return keypad('Enter any password.', 400)
         session = randomUUID()
         expires = Date.now() + 7200000
         entering = true
@@ -76,9 +69,14 @@ export function localRoom(office, code) {
         return html(
           read('writer/index.html')
             .toString()
+            .replace('<button id="review">Create pull request…</button>', '')
             .replace(
-              '<button id="export">',
-              '<button id="back-to-room">← Secret room</button><button id="export">',
+              '<button id="export">Save to repository</button>',
+              '<button id="back-to-room">← Secret room</button>',
+            )
+            .replace(
+              /<footer>[^]*?<\/footer>/,
+              '<footer>Local drafts only. Publishing is disabled in development.</footer>',
             ),
         )
       const room = read('room/inside.html')
@@ -93,6 +91,9 @@ export function localRoom(office, code) {
       if (!['phone', 'square', 'wide'].includes(scene)) return reply(404, 'text/plain', 'Unknown scene')
       return reply(200, 'image/webp', read('room/' + scene + '.webp'))
     }
+    // Only draft and preview operations may reach the writer from the dev room.
+    if (method === 'POST' && !['/list', '/open', '/save', '/preview'].includes(req.url))
+      return reply(403, 'application/json', '{"error":"Publishing is disabled in development."}')
     // Authenticated requests for Quill, the editor scripts and draft APIs
     // continue to the same local writer that serves npm run write.
     return false
