@@ -292,13 +292,6 @@ export function furnish(scene, materials, julian, layout) {
   quad([632, 662, 278], [909, 662, 278], [935, 730, 444], [605, 730, 444], 'metal')
   box(606, 730, 328, 8, 446, 420, 'metal')
   placement = layout.desk || identity
-  tube(
-    [
-      [954, 753, deskZ(753) + 8],
-      [1087, 771, deskZ(771) + 8],
-    ],
-    6,
-  )
   const sheet = (corners, lift, finish = 'matte') =>
     quad(...corners.map(([x, y]) => [x, y, deskZ(y) + lift]), finish)
   sheet(
