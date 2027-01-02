@@ -1,3 +1,33 @@
+export const escape = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+
+// The office laptop and the standalone /blog/ page share the same directory.
+export function blogIndex(blog) {
+  let last = ''
+  let entries = ''
+  for (const row of blog) {
+    const year = row.date.match(/\d{4}/)[0]
+    if (year !== last) {
+      entries += `<h2>${year}</h2>`
+      last = year
+    }
+    const target = row.url.startsWith('/') ? '' : ' target="_blank" rel="noopener"'
+    entries += `<p class="entry"><a href="${escape(row.url)}"${target}>${escape(row.headline)}</a>
+      <small>${escape(row.publication)} · ${escape(row.date)}</small></p>`
+  }
+  return `<section class="browser">
+    <div class="titlebar"><b>◈ &nbsp; Harry’s Blog — Internet Explorer</b><a href="/" aria-label="Back to office">×</a></div>
+    <div class="address">Address <span>http://harryjstevens.com/blog/</span></div>
+    <div class="web"><h1>Harry’s Blog</h1><p class="welcome">✧ &nbsp; Notes, talks &amp; links &nbsp; ✧</p><hr>
+      ${entries}<hr><a href="/">Return home</a>
+    </div>
+    <div class="status">✓ &nbsp; Done</div>
+  </section>`
+}
+
 export const weblogStyles = `
 /* A late-'90s web directory inside the laptop */
 .blog {
@@ -125,7 +155,7 @@ export const weblogStyles = `
 }
 `
 
-export const postStyles = `
+export const standaloneStyles = `
 * {
   box-sizing: border-box;
 }
@@ -144,6 +174,17 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (max-width: 650px) {
+  .browser {
+    margin: 12px auto;
+  }
+  .web {
+    padding-block: 18px;
+  }
+}
+`
+
+export const postStyles = `
 .blog-name {
   display: block;
   text-align: center;
@@ -219,14 +260,8 @@ footer {
   padding-top: 10px;
 }
 @media (max-width: 650px) {
-  .browser {
-    margin: 12px auto;
-  }
   article {
     font-size: 18px;
-  }
-  .web {
-    padding-block: 18px;
   }
 }
 `
