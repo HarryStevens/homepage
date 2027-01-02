@@ -38,6 +38,25 @@ if (password) {
 } else {
   const exit = document.querySelector('#exit')
   const room = document.querySelector('main')
+  const scene = room.querySelector('.scene')
+
+  // Decode the same background CSS selected for this viewport. Rotation can
+  // change the painting while the first request is still in flight.
+  async function revealScene() {
+    const background = getComputedStyle(scene).backgroundImage
+    const image = new Image()
+    try {
+      const [, url] = background.match(/^url\("(.+)"\)$/)
+      image.src = url
+      await image.decode()
+    } catch {
+      // Keep the editor accessible even on a failed image request.
+    }
+    if (getComputedStyle(scene).backgroundImage !== background) return revealScene()
+    document.body.classList.remove('loading')
+  }
+  revealScene()
+
   exit.addEventListener('click', async () => {
     exit.disabled = true
     error.textContent = ''

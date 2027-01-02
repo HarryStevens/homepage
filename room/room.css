@@ -292,6 +292,15 @@
   inset: 0;
   overflow: hidden;
 }
+@media (scripting: enabled) {
+  .loading .scene {
+    visibility: hidden;
+  }
+  .loading.entering::before,
+  .loading.entering::after {
+    animation-play-state: paused;
+  }
+}
 .scene {
   --w: 1672;
   --h: 941;
