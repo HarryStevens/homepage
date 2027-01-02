@@ -19,6 +19,11 @@ const lamp = `M338 457L347 454Q355 438 368 439Q373 418 404 401Q403 391 415 390Q4
   M506 679L501 695Q530 676 506 679Z
   M506 601Q502 597 510 596L497 556L496 536L506 553L522 600H523L524 563L525 536Q519 527 525 519Q531 513 532 507Q538 527 532 536V596L545 555Q547 550 551 551L561 554Q565 555 563 560L550 596Q556 598 551 602V659Q551 666 529 665Q504 665 505 659Z`
 
+// Stagger overlapping strips from the leather below the keyboard. Vary the
+// offset per strip so the same marks don't line up in columns or diagonals.
+const leatherX = (x, strip) => 611 + ((x + strip * (199 + strip * 23)) % 270)
+const leatherOverlap = 14
+
 function shell(layout, pixels, lit) {
   const { width, height, table, shelf, edge, window, cabinet, lamp } = layout
   const data = Buffer.alloc(width * height * 3)
@@ -27,6 +32,8 @@ function shell(layout, pixels, lit) {
     for (let x = 0; x < width; x++) {
       let u,
         v,
+        nextSource,
+        blend = 0,
         exposure = 1
       if (y >= edge) {
         // Carved lip and drawer fronts, centred on the middle drawer.
@@ -34,13 +41,20 @@ function shell(layout, pixels, lit) {
         v = Math.min(940, 793 + y - edge)
         exposure = Math.exp(-Math.max(0, y - edge - 85) / 48)
       } else if (y >= table) {
-        // Leather from the clear strip just in front of the keyboard.
         const front = edge - y
-        u = 588 + mirror(x + 35 * Math.sin(y / 51), 326)
-        v = front < 16 ? 793 - front : 748 + mirror(y, 26)
         if (y < table + 13) {
           u = 915 + mirror(x, 130)
           v = 634 + Math.min(y - table, 6)
+        } else if (front < 16) {
+          u = 588 + mirror(x, 326)
+          v = 793 - front
+        } else {
+          const row = (front - 16) % leatherOverlap
+          const strip = Math.floor((front - 16) / leatherOverlap)
+          u = leatherX(x, strip)
+          v = 762 - row
+          nextSource = 3 * ((v + leatherOverlap) * 1672 + leatherX(x, strip + 1))
+          blend = row / leatherOverlap
         }
         exposure = 0.83 + 0.16 * Math.sin((Math.PI * x) / width)
       } else if (x >= cabinet.x + 1256 * cabinet.scale) {
@@ -79,7 +93,9 @@ function shell(layout, pixels, lit) {
       const glow = lit && y < edge ? Math.exp(-dx * dx - dy * dy) : 0
       for (let c = 0; c < 3; c++) {
         const warmth = glow * [1, 0.58, 0.16][c]
-        data[dest + c] = Math.min(255, pixels[source + c] * (exposure + 2 * warmth) + 39 * warmth)
+        let colour = pixels[source + c]
+        if (blend) colour += blend * (pixels[nextSource + c] - colour)
+        data[dest + c] = Math.min(255, colour * (exposure + 2 * warmth) + 39 * warmth)
       }
     }
   }
