@@ -1,3 +1,4 @@
+import { weblogStyles } from '../office/weblog.js'
 import sharp from 'sharp'
 import { pictures } from '../office/gallery.js'
 import { bakeLighting } from './lighting.js'
@@ -88,14 +89,35 @@ function archive(html) {
 }
 for (const slug of readdirSync('blog').filter((slug) => existsSync('blog/' + slug + '/index.html'))) {
   const path = 'blog/' + slug + '/index.html'
-  emit(path, archive(read(path)))
+  const source = read(path)
+  emit('classic/' + path, archive(source).replaceAll("src='../../", "src='/"))
   const link = links.find((x) => x.slug === slug)
-  if (link) link.url = '/blog/' + slug + '/'
+  const body = source.match(
+    /<div class='blog-wrapper'>[\s\S]*?<\/h1>([\s\S]*?)<\/div><div class="footer">/,
+  )
+  if (!link || !body) throw Error('Missing blog listing or article body for ' + slug)
+  emit(
+    path,
+    renderPost({
+      ...link,
+      title: link.headline,
+      // The Medium export splits individual code samples across adjacent blocks.
+      html: body[1].replace(/<\/pre><pre[^>]*>/g, '\n'),
+      original: link.url,
+    }),
+  )
+  link.url = '/blog/' + slug + '/'
 }
 
 // The archive retains its historical content and styling. Bake lists at build time
 // so neither the obsolete scraping pipeline nor a third-party CDN is needed.
-const lists = { Published: articles, Blog: links, Blocks: classicBlocks }
+const lists = {
+  Published: articles,
+  Blog: links.map((link) =>
+    link.url.startsWith('/blog/') ? { ...link, url: '/classic' + link.url } : link,
+  ),
+  Blocks: classicBlocks,
+}
 let nav = '',
   sections = ''
 for (const [name, items] of Object.entries(lists)) {
@@ -162,7 +184,7 @@ const clip = first?.img
   ? `<small>${escape(first.publication)}  ·  ${escape(first.date)}</small><img src="/assets/clip.webp" alt="">${escape(first.headline)}`
   : ''
 emit('index.html', read('index.html').replace('<!--gallery-->', frames + door).replace('<!--clip-->', () => clip))
-copy('office/style.css', 'style.css')
+emit('style.css', read('office/style.css') + weblogStyles)
 copy('office/review/index.html','review/index.html')
 copy('office/review/review.css','review/review.css')
 await build({
