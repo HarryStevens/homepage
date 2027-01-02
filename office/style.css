@@ -1364,39 +1364,27 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   box-shadow: inset 6px 0 12px -6px #ffcf73;
 }
 .bookcase.opening {
-  background:
-    radial-gradient(ellipse at 55% 50%, #fba23c75, transparent 65%),
-    linear-gradient(#090401f7, #2b120698 40%, #140805bd 76%, #090401),
-    var(--study) var(--hinge) top / var(--door-size);
+  background: radial-gradient(ellipse, #1e5868, #06141d 70%, #030608);
   box-shadow:
-    inset 0 0 25px 8px #180d06,
-    -20px 0 70px #fc9d3544;
+    inset 0 0 20px 5px #030709,
+    -20px 0 70px #5acbff44;
 }
 .bookcase.opening:before {
   content: '';
   position: absolute;
-  inset: 20% 14% 23%;
-  background:
-    radial-gradient(ellipse at 50% 81%, #ffbf5a42, transparent 36%),
-    linear-gradient(90deg, transparent 46%, #1c0f07 46% 51%, #8b5721 52%, transparent 54%),
-    linear-gradient(transparent 48%, #130907 48% 49%, #b7762a 49.2%, transparent 49.6%),
-    url('/assets/passage.webp') center / cover;
-  border: 0.37cqw ridge #9c5f26;
-  border-radius: 50% 50% 0 0 / 11% 11% 0 0;
-  box-shadow:
-    inset 0 0 1.5cqw #160907,
-    0 0 0 0.4cqw #2e160b,
-    0 0 0 0.52cqw #a0652d,
-    0 0 2cqw #ffa43f;
+  inset: 20% 10% 23%;
+  background: url('/assets/passage.webp') center / 174% 100%;
+  border: 0.3cqw ridge #9c6f36;
+  box-shadow: 0 0 2cqw #68d5ef80;
 }
 .bookcase.opening:after {
   content: '';
   position: absolute;
   inset: 77% 0 0;
   background:
-    linear-gradient(#ffb15350, #110703c9),
+    linear-gradient(#7feaff70, #100804dd),
     repeating-linear-gradient(#81542e 0 3%, #c9954a 4%, #1b100a 5% 11%, #372111 12% 15%);
-  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
 }
 /* Load the unobstructed shelves before the first tap. */
 .bookcase i {
@@ -1445,6 +1433,14 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   border-radius: 2px;
 }
 /* Keep the original projection in the centre of very wide screens. */
+.panorama #arrival {
+  width: calc(100vh * 1672 / 900);
+  height: calc(100vh * 941 / 900);
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+.panorama #arrival:before,
+.panorama #arrival:after,
 #room[data-layout='panorama'] .wings:before,
 #room[data-layout='panorama'] .wings:after {
   content: '';
@@ -1454,9 +1450,11 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   width: 47%;
   background: url('/assets/stacks.webp') left top / 100% 100%;
 }
+.panorama #arrival:before,
 #room[data-layout='panorama'] .wings:before {
   left: 100%;
 }
+.panorama #arrival:after,
 #room[data-layout='panorama'] .wings:after {
   right: 100%;
   transform: scaleX(-1);

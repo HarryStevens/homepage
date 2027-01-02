@@ -1,6 +1,10 @@
-# The writing room
+# The secret room
 
 The office and the editor are separate builds. The public artifact never includes the PHP service, login configuration, or drafts. The local Node editor still works independently.
+
+Run `npm run dev` and open `http://localhost:3000/`. Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+
+On the hosted site, open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Blog editor** on the laptop to write. **← Secret room** saves pending edits before leaving the editor. Use **Lock & exit** in the room to end the session and return to the office.
 
 ## Install on Bluehost
 
@@ -11,6 +15,11 @@ The office and the editor are separate builds. The public artifact never include
 ```sh
 sftp -i ~/.ssh/homepage_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -b - USER@HOST <<'SFTP'
 cd writing-room
+put .room/private/keypad.html private/keypad.html
+put .room/private/inside.html private/inside.html
+put .room/private/wide.webp private/wide.webp
+put .room/private/square.webp private/square.webp
+put .room/private/phone.webp private/phone.webp
 put .room/private/editor.html private/editor.html
 put .room/private/setup.php private/setup.php
 put .room/public/* public/
@@ -18,7 +27,7 @@ SFTP
 ```
 
 4. In cPanel Terminal run `/opt/cpanel/ea-php83/root/usr/bin/php ~/writing-room/private/setup.php` or use the host's PHP 8.3+ CLI equivalent. Set a unique password. Nothing is echoed. Config, drafts and server-side sessions stay in private. The login limit is eight failures per ten minutes across this single-author room. Sessions expire after two hours of inactivity.
-5. Open https://write.harryjstevens.com/ in a private window. Test login, typing, saving, reloading, preview and locking. Check that the config cannot be downloaded. The editor is disabled on unexpected hosts and HTTP. Never put credentials in the repo, screenshots or chat.
+5. Open https://write.harryjstevens.com/ in a private window. Test the keypad, the laptop, typing, saving, reloading, preview and locking. Check that the config cannot be downloaded. The editor is disabled on unexpected hosts and HTTP. Never put credentials in the repo, screenshots or chat.
 6. Set the repository Actions variable `WRITING_ROOM_ENABLED` to `true`. Use the same production environment and pinned SFTP settings as the public site. Restrict that environment to main. The SFTP login should start in the home directory containing `writing-room`.
 7. For an existing installation, close the editor after saving. Under **Actions → Writing room → Run workflow**, select **main** and **install**. This updates the PHP and editor files without changing config, drafts or the outbox. It does not run setup. Reopen the room and verify draft saving and preview. Revoke any previously created personal token. If an old config contains a token, rerun the updated setup to replace it and invalidate old sessions.
 
@@ -29,6 +38,29 @@ SFTP
 3. The workflow validates and sanitizes each post and uses the job's temporary GitHub token to write only `posts/<slug>.json` on main. Branch rules must allow that write. It explicitly dispatches **Build and publish** because a push with that token does not start push workflows. Check both runs. Submission makes the post public on GitHub even if deployment fails. Fix the build and rerun it or revert the commit. A retry after an interrupted submission can repeat the build without duplicating the commit.
 
 Drafts stay private until publication. Back them up separately. Existing posts created through this system can be opened by slug. An update requires the same URL and current GitHub file version. Older static blog pages are left untouched. Use small embedded images and stay under both the PHP request limit and 12 MiB.
+
+## Room artwork
+
+The generated door illustration also appears behind the swinging bookcase. The phone, square and wide interior paintings live outside the web root. PHP serves the selected painting only during an authenticated session. In `room/room.css`, the scene dimensions and each object's position and size are in pixels of the corresponding source painting. The laptop outlines in `room/inside.html` also define the click targets. Check all three compositions when moving the laptop or adding objects. Include new assets in `tools/room-assets.js` for both building and installing the room.
+
+### Wall map
+
+The cyan coastline uses [Natural Earth 1:110m land, v5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson) (public domain). Gold light shows relative population concentrations from [WorldPop 2020, University of Southampton](https://hub.worldpop.org/geodata/summary?id=24777) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), using [Naci Dilekli’s 10 km aggregation](https://github.com/ndilekli/covid-19-risk-map/tree/c5e77725cb3525312da209008fbb25db3af9c680) of the 1 km grid.
+
+The renderer projects land and population cell centers together using Natural Earth I fitted to the display, cropping the view at 60° S. It keeps the strongest population signal in each output pixel, applies a nonlinear brightness curve, then adds a gold glow at three scales. Brightness is illustrative. The room serves the finished paintings without a runtime map service.
+
+To regenerate the map from the repository root after `npm ci`, use GDAL, curl and unzip on a little-endian system.
+
+```sh
+work=$(mktemp -d)
+curl -fLsS https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson -o "$work/ne_110m_land.geojson"
+curl -fLsS https://raw.githubusercontent.com/ndilekli/covid-19-risk-map/c5e77725cb3525312da209008fbb25db3af9c680/ppp_2020_10km_Aggregated.zip -o "$work/population.zip"
+unzip "$work/population.zip" -d "$work"
+gdal_translate -of ENVI "$work/ppp_2020_10km_Aggregated.tif" "$work/population.bin"
+node tools/room-map.js "$work" "$work/render"
+```
+
+The script checks the source hashes and writes `map.png` plus three room WebPs in the output folder. Review them before copying the WebPs to `room/`. To avoid re-encoding the surroundings, pass a third argument pointing to a folder of original `wide.png`, `square.png` and `phone.png` paintings. Otherwise the script uses the existing room WebPs as backgrounds.
 
 ## Test
 

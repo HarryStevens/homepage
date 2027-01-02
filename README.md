@@ -11,7 +11,11 @@ npm ci
 npm run dev
 ```
 
-Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually. The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
+Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually on the same computer.
+
+Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+
+The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
 - The newspapers, laptop, cabinet and frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
 - Click the brass cup to the left of the laptop to draw on the office. Choose a swatch or click the rainbow strip for a custom color. The eraser cuts through both ink and scenery. Use **Undo**, **⌘Z** on Mac or **Ctrl+Z** on Windows to reverse one stroke, including erasures. **Back to office** or Escape discards the drawing and restores the room.
@@ -26,7 +30,7 @@ Once the server starts, it opens `http://localhost:3000/` in a new tab in your d
 
 Open [Room studies](http://localhost:3000/review/) while the site is running. Select a room for a live preview, rotate it or enter a width and height in CSS pixels. The highlighted preset follows the current aspect ratio. The percentage shows the scale used to fit that viewport into the preview. A specific size can be bookmarked, for example `/review/#375x667`.
 
-`npm run dev` enables the bookshelf link to the password-protected writing room by default. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable it locally. Standalone builds with `npm run build` still require `WRITING_ROOM_ENABLED=true` to include the link.
+The development room runs on loopback, uses the local editor and saves drafts in `.drafts/`. No PHP setup or production password is needed. Run `WRITING_ROOM_ENABLED=false npm run dev` to disable the local room. Standalone builds with `npm run build` require `WRITING_ROOM_ENABLED=true` to link to the separately installed hosted room.
 
 The office chooses a composition by viewport width divided by height. The camera crops the margins uniformly between breakpoints. The room fits in one viewport. Long collections still scroll after opening.
 
@@ -41,7 +45,7 @@ The office chooses a composition by viewport width divided by height. The camera
 
 ## Write a post
 
-For the password-protected online editor and secret bookshelf, see [the writing room](room/README.md). The instructions below cover the local editor.
+For the online editor, open the right bookcase and unlock [the writing room](room/README.md). Select **Blog editor** on the laptop inside. The room has its own installer. The instructions below cover the local editor.
 
 1. Pull the latest `main` on your own computer and run `npm ci` after dependency changes. For the one-click review flow, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with GitHub.com access to HarryStevens/homepage.
 2. Run `npm run write` in the repository and open `http://127.0.0.1:4174/` on that computer. Use the exact address. The editor listens only on loopback and checks the request origin. Never expose this port publicly.

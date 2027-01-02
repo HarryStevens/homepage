@@ -10,8 +10,23 @@
     />
     <title>Harry Stevens</title>
     <link rel="icon" href="/img/favicon.ico" />
-    <link rel="stylesheet" href="/style.css?v=paint-undo" />
-    <script type="module" src="/app.js?v=paint-undo"></script>
+    <script data-layouts='<!--return-layouts-->'>
+      // Keep the last frame of the crossfade on screen through the navigation.
+      if (location.hash === '#office') {
+        const layouts = JSON.parse(document.currentScript.dataset.layouts)
+        const ratio = innerWidth / innerHeight
+        const [name] = layouts.find(([, until]) => ratio < until) || layouts.at(-1)
+        const sheet = document.createElement('link')
+        if (name === 'panorama') document.documentElement.classList.add('panorama')
+        sheet.id = 'return-art'
+        sheet.rel = 'stylesheet'
+        sheet.setAttribute('blocking', 'render')
+        sheet.href = '/assets/return-' + name + '.css'
+        document.head.append(sheet)
+      }
+    </script>
+    <link rel="stylesheet" href="/style.css?v=office-return" />
+    <script type="module" src="/app.js?v=office-return"></script>
   </head>
   <body>
     <main id="office">

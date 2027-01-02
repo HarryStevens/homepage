@@ -57,8 +57,24 @@ async function reveal(layout) {
     progress.hidden = true
     return
   }
+  // The doorway iframe and the new document show the same painting. Only
+  // the interactive office fades in the live details over that painting.
+  const art = $('#return-art')
+  if (art) stage.style.transition = 'none'
   stage.inert = false
+  if (art && window !== window.top) {
+    if (!art.sheet) arrival.remove()
+    window.parent.postMessage('office-ready', '*')
+    return
+  }
+  if (location.hash === '#office')
+    history.replaceState(history.state, '', location.pathname + location.search)
+  if (art?.sheet && !reduced.matches) {
+    arrival.inert = true
+    await arrival.animate({ opacity: [1, 0] }, { duration: 250, easing: 'ease-out' }).finished
+  }
   arrival.remove()
+  art?.remove()
 }
 
 arrange(room, state, () => {

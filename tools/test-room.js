@@ -3,6 +3,7 @@ import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import {
+  existsSync,
   readdirSync,
   mkdtempSync,
   copyFileSync,
@@ -14,11 +15,11 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { roomAssets } from './room-assets.js'
 const dir = mkdtempSync(join(tmpdir(), 'desk-'))
 const php = process.env.PHP || 'php'
 cpSync('.room/public', dir + '/public', { recursive: true })
-copyFileSync('.room/private/editor.html', dir + '/editor.html')
+
 const root = dir + '/public/index.php'
 const source = readFileSync(root, 'utf8')
 const mock = 'function github(string $path, bool $raw=false): array {return [];}\n'
@@ -32,10 +33,13 @@ execFileSync(
   php,
   [
     '-r',
-    `mkdir('private');mkdir('private/outbox');rename('editor.html','private/editor.html');file_put_contents('private/config.json',json_encode(['hash'=>password_hash('example password',PASSWORD_DEFAULT)]));`,
+    `mkdir('private');mkdir('private/outbox');file_put_contents('private/config.json',json_encode(['hash'=>password_hash('example password7',PASSWORD_DEFAULT)]));`,
   ],
   { cwd: dir },
 )
+for (const path of ['private/editor.html', ...Object.keys(roomAssets)]) {
+  if (path.startsWith('private/')) copyFileSync('.room/' + path, dir + '/' + path)
+}
 const server = spawn(php, ['-S', '127.0.0.1:4186', '-t', 'public'], { cwd: dir })
 let browser
 try {
@@ -44,25 +48,89 @@ try {
     executablePath:
       process.env.CHROME_PATH || ['/usr/bin/chromium', '/usr/bin/google-chrome'].find(existsSync),
   })
-  const page = await browser.newPage({ viewport: { width: 1080, height: 760 } })
+  const page = await browser.newPage({
+    viewport: { width: 1080, height: 760 },
+    reducedMotion: 'no-preference',
+  })
   page.setDefaultTimeout(12000)
-  page.on('pageerror', (err) => console.error(err.message))
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
   const url = 'http://127.0.0.1:4186'
   await page.goto(url)
   assert.equal((await page.request.get(url + '/config.json')).status(), 404)
   const request = async (origin = url) =>
     (await page.request.post(url + '/?action=list', { headers: { Origin: origin }, data: {} })).status()
   assert.equal(await request(), 401)
-  assert.equal(await page.locator('#editor').count(), 0)
+  assert.equal(await page.locator('#editor, #laptop').count(), 0)
+  assert.equal((await page.request.get(url + '/?scene=wide')).status(), 401)
+  assert.equal((await page.request.get(url + '/wide.webp')).status(), 404)
+  await page.goto(url + '/?editor')
+  assert.equal(await page.locator('#editor, #laptop').count(), 0)
   if (process.env.SHOTS) await page.screenshot({ path: '/tmp/lock.png' })
+
+  const key = (name) => page.getByRole('button', { name, exact: true })
+  await key('1').click()
+  await key('0').click()
+  await key('Backspace').click()
+  assert.equal(await page.inputValue('#password'), '1')
+  await key('Clear password').click()
+  assert.equal(await page.inputValue('#password'), '')
+  assert.equal(await page.locator('#password').evaluate((field) => field.required), true)
+  const empty = await page.request.post(url, { headers: { Origin: url }, form: { password: '' } })
+  assert.match(await empty.text(), /Incorrect password/)
+  assert.equal(await request(), 401)
+  await page.fill('#password', 'incorrect')
+  await page.press('#password', 'Enter')
+  await page.getByText('Incorrect password.').waitFor()
+  assert.equal(await page.locator('#laptop').count(), 0)
+
   await page.fill('#password', 'example password')
-  await page.click('button')
+  await key('7').click()
+  await page.click('button[type=submit]')
+  await page.waitForSelector('#laptop')
+  assert.equal(await page.locator('#editor, .ql-editor').count(), 0)
+  await page.waitForFunction(() => getComputedStyle(document.body, '::after').visibility === 'hidden')
+  assert.equal((await page.request.get(url + '/?scene=config')).status(), 404)
+  for (const name of ['wide', 'square', 'phone']) {
+    const response = await page.request.get(url + '/?scene=' + name)
+    assert.equal(response.headers()['content-type'], 'image/webp')
+    assert.ok((await response.body()).equals(readFileSync('room/' + name + '.webp')))
+  }
+  for (const [width, height, scene] of [
+    [320, 568, 'phone'],
+    [390, 844, 'phone'],
+    [844, 390, 'wide'],
+    [768, 1024, 'square'],
+    [900, 900, 'square'],
+    [1024, 768, 'wide'],
+    [2560, 1080, 'wide'],
+    [1080, 760, 'wide'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    assert.ok(
+      await page
+        .locator('.scene')
+        .evaluate(
+          (node, name) => getComputedStyle(node).backgroundImage.includes('?scene=' + name),
+          scene,
+        ),
+    )
+    for (const selector of ['#laptop', '#exit']) {
+      const box = await page.locator(selector).boundingBox()
+      assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height)
+      await page.locator(selector).click({ trial: true })
+    }
+  }
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/room.png' })
+  await page.focus('#laptop')
+  await page.keyboard.press('Enter')
   await page.waitForSelector('.ql-editor')
   assert.equal(await request('https://elsewhere.invalid'), 403)
   await page.fill('#title', 'Example')
   await page.locator('.ql-editor').fill('A winter evening.')
-  await page.getByText('Private draft saved').waitFor()
-  await page.reload()
+  // Returning to the room flushes edits made inside the autosave delay.
+  await page.click('#back-to-room')
+  await page.click('#laptop')
   await page.waitForSelector('#library option[value^="drafts/"]', { state: 'attached' })
   await page.selectOption('#library', { label: 'Example' })
   await page.getByText('Draft opened').waitFor()
@@ -101,7 +169,43 @@ try {
   assert.equal(JSON.parse(readFileSync(file)).version, 'a'.repeat(40))
   await page.route('https://**/*', (route) => route.fulfill({ body: 'Office' }))
   await page.click('#logout')
+  await page.waitForURL('https://www.harryjstevens.com/')
   assert.equal(await request(), 401)
+
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  phone.on('pageerror', (err) => errors.push(err.message))
+  await phone.route('https://**/*', (route) => route.fulfill({ body: 'Office' }))
+  await phone.goto(url)
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await phone.setViewportSize({ width, height })
+    assert.ok(
+      await phone.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.documentElement.scrollHeight <= innerHeight,
+      ),
+    )
+  }
+  await phone.fill('#password', 'example password')
+  await phone.getByRole('button', { name: '7', exact: true }).tap()
+  await phone.tap('button[type=submit]')
+  await phone.waitForSelector('#laptop')
+  assert.equal(await phone.evaluate(() => getComputedStyle(document.body, '::after').content), 'none')
+  await phone.tap('#laptop')
+  await phone.waitForSelector('.ql-editor')
+  await phone.tap('#back-to-room')
+  await phone.tap('#exit')
+  await phone.waitForURL('https://www.harryjstevens.com/')
+  assert.equal((await phone.request.get(url + '/?scene=phone')).status(), 401)
+  assert.deepEqual(errors, [])
   for (let i = 0; i < 9; i++) {
     const r = await page.request.post(url, { headers: { Origin: url }, form: { password: 'wrong' } })
     assert.equal(r.status(), i === 8 ? 429 : 200)

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#07191f">
+    <title>The secret room · Harry Stevens</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/room.css?v=vault2">
+    <script defer src="/room.js?v=vault2"></script>
+  </head>
+  <body class="inside{{entering}}">
+    <main aria-label="The secret room" aria-describedby="wall-map">
+      <p id="wall-map" hidden>
+        The wall map shows 2020 population concentrations in gold on a cyan coastline.
+        Land by Natural Earth at 1:110 million. Population adapted from WorldPop,
+        University of Southampton (CC BY 4.0), aggregated to 10 km by Naci Dilekli.
+      </p>
+      <div class="scene">
+        <a id="laptop" href="/?editor" aria-label="Open blog editor on laptop">
+          <svg class="edge" viewBox="0 0 440 320" preserveAspectRatio="none" aria-hidden="true">
+            <path class="wide" d="M46 13Q46 1 59 1H381Q394 1 394 13L398 224L439 305Q440 319 425 319H15Q0 319 1 305L42 224Z"/>
+            <path class="square" d="M52 13Q52 1 65 1H375Q388 1 388 13L393 227L439 305Q440 319 425 319H15Q0 319 1 305L47 227Z"/>
+            <path class="phone" d="M65 13Q65 1 78 1H362Q375 1 375 13L380 217L439 305Q440 319 425 319H15Q0 319 1 305L60 217Z"/>
+          </svg>
+          <span>Blog editor</span>
+        </a>
+      </div>
+      <button id="exit" data-office="{{office}}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+        </svg>
+        Lock &amp; exit
+      </button>
+      <p role="alert" id="error"></p>
+    </main>
+  </body>
+</html>

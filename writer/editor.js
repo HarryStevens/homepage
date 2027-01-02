@@ -205,10 +205,13 @@ action('#preview', 'click', async () => {
   $('iframe').srcdoc = page
   $('dialog').showModal()
 })
-if (hosted) {
+if ($('#back-to-room')) {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload()
   })
+  action('#back-to-room', 'click', () => location.assign('/'))
+}
+if (hosted) {
   action('#logout', 'click', async () => {
     await api('logout')
     location.replace('https://www.harryjstevens.com/')
@@ -227,7 +230,7 @@ if (hosted) {
     await api('publish', { ...content(), ...post, confirm: true })
     if (id === draft) await checkPublication(draft)
   })
-} else {
+} else if ($('#export')) {
   action('#export', 'click', async () => {
     const post = content()
     const { path } = await api('export', post)

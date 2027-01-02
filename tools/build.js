@@ -1,5 +1,6 @@
 import { blogIndex, escape, standaloneStyles, weblogStyles } from '../office/weblog.js'
 import sharp from 'sharp'
+import { layouts } from '../office/layouts.js'
 import { pictures } from '../office/gallery.js'
 import { bakeLighting } from './lighting.js'
 import { build } from 'esbuild'
@@ -174,17 +175,39 @@ const frames = pictures
     </svg></a>`
   })
   .join('\n')
+const localPort = process.argv[2] === '--dev-room' && Number(process.argv[3])
+const entrance = localPort ? `http://127.0.0.1:${localPort}/` : 'https://write.harryjstevens.com/'
 const door =
   process.env.WRITING_ROOM_ENABLED === 'true'
-    ? '<a class="bookcase" href="https://write.harryjstevens.com/" aria-label="Enter the writing room"><i aria-hidden="true"></i></a>'
+    ? `<a class="bookcase" href="${entrance}" aria-label="Enter the secret room"><i aria-hidden="true"></i></a>`
     : ''
-if (door) copy('office/assets/london.webp', 'assets/passage.webp')
+if (door) await sharp('room/door.webp').resize(500).toFile('dist/assets/passage.webp')
 // Include the newspaper in the first paint, independently of the collection request.
 const first = articles[0]
 const clip = first?.img
   ? `<small>${escape(first.publication)}  ·  ${escape(first.date)}</small><img src="/assets/clip.webp" alt="">${escape(first.headline)}`
   : ''
-emit('index.html', read('index.html').replace('<!--gallery-->', frames + door).replace('<!--clip-->', () => clip))
+// Embed only the selected painting in a render-blocking stylesheet. A normal
+// background URL can leave a blank frame while the browser fetches the image.
+for (const { id, table } of layouts) {
+  const name = table ? id + '-study' : 'study'
+  const picture = await sharp('dist/assets/' + name + '.webp')
+    .resize(1100, 1100, { fit: 'inside' })
+    .webp({ quality: 80 })
+    .toBuffer()
+  const position = id === 'study' ? '61%' : 'center'
+  emit('assets/return-' + id + '.css', `#office #arrival {
+    background: url(data:image/webp;base64,${picture.toString('base64')}) ${position} center / cover;
+  }
+  #arrival progress { visibility: hidden; }`)
+}
+emit(
+  'index.html',
+  read('index.html')
+    .replace('<!--return-layouts-->', JSON.stringify(layouts.map(({ id, until }) => [id, until])))
+    .replace('<!--gallery-->', frames + door)
+    .replace('<!--clip-->', () => clip),
+)
 emit('style.css', read('office/style.css') + weblogStyles)
 copy('office/review/index.html','review/index.html')
 copy('office/review/review.css','review/review.css')
