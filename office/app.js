@@ -1,6 +1,7 @@
 import { arrange } from './arrange.js'
 import { animate } from './atmosphere.js'
 import { startClock } from './clock.js'
+import { setupPaint } from './paint.js'
 import { showArticles, showBlog, showLibraries } from './views.js'
 const $ = (selector) => document.querySelector(selector)
 const office = $('#office'),
@@ -12,6 +13,8 @@ const library = fetch('/library.json')
   .then((r) => r.json())
   .catch(() => null)
 startClock($('.clock'), $('.big-ben'))
+const paint = $('#paint')
+setupPaint($('.art-cup'), paint)
 const lightSwitch = $('.switch')
 const lamp = $('.lamp')
 const state = { night: false, lamp: true, x: 0.5, y: 0.5, active: true, reduced: reduced.matches }
@@ -130,7 +133,7 @@ function lights(e) {
 }
 lightSwitch.onclick = lights
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && !paint.open) {
     if (!inside.hidden) goHome()
     else if (state.night) lights(e)
   }
@@ -162,6 +165,7 @@ office.addEventListener('click', (e) => {
   navigate()
 })
 async function navigate() {
+  if (paint.open) paint.close()
   // Preserve existing bookmarks to the cabinet.
   if (location.hash === '#blocks') history.replaceState(history.state, '', '#libraries')
   const key = location.hash.slice(1)

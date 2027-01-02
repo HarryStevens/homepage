@@ -53,7 +53,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
-  await expect(objects).toHaveCount(18)
+  await expect(objects).toHaveCount(19)
   await expect(page).toHaveTitle('Harry Stevens')
   for (const object of await page.locator('.desk, .laptop, .cabinet, .frame').all()) {
     const outline = object.locator('svg')
@@ -203,6 +203,124 @@ test('clock face follows the wall switch without an extra fade', async ({ page }
     [expect.stringMatching(/^brightness/), 0],
     ['none', 0],
   ])
+})
+test('the art cup lets visitors paint, erase the room, repaint and return', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.setViewportSize({ width: 1672, height: 941 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('#room')).toHaveClass(/lit/)
+  const cup = page.getByRole('button', { name: 'Paint', exact: true })
+  await cup.hover()
+  await expect(cup.locator('span')).toHaveCount(0)
+  await expect(cup.locator('svg')).toHaveCSS('opacity', '1')
+  const paint = page.getByRole('dialog', { name: 'Paint' })
+  const tool = (name) => paint.getByRole('button', { name, exact: true })
+  const undo = tool('Undo')
+  const drag = async (x, y, endX, endY) => {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(endX, endY, { steps: 4 })
+    await page.mouse.up()
+  }
+  // Sample the actual laptop display so a transparent ink layer alone
+  // cannot pass the eraser check.
+  const screen = async () => {
+    const image = await page.screenshot({ clip: { x: 700, y: 560, width: 120, height: 80 } })
+    return sharp(image).removeAlpha().raw().toBuffer()
+  }
+  const before = await screen()
+  await cup.click()
+  await expect(undo).toBeDisabled()
+  await expect(tool('Pencil')).toHaveAttribute('aria-pressed', 'true')
+  await drag(705, 575, 810, 575)
+  const pencil = await screen()
+  await tool('Paintbrush').click()
+  await tool('Cyan').click()
+  await drag(705, 600, 810, 600)
+  const both = await screen()
+  await tool('Eraser').click()
+  await drag(760, 570, 760, 630)
+  await expect(page.locator('#inside')).toBeHidden()
+  const painted = await screen()
+  const rgb = (x, y, pixels = painted) => {
+    const i = ((y - 560) * 120 + x - 700) * 3
+    return [...pixels.subarray(i, i + 3)]
+  }
+  expect(rgb(720, 575)).toEqual([255, 57, 57])
+  expect(rgb(720, 580)).not.toEqual([255, 57, 57])
+  expect(rgb(720, 605)).toEqual([0, 234, 255])
+  for (const y of [575, 600, 625]) {
+    expect([rgb(755, y), rgb(763, y)]).toEqual(
+      expect.arrayContaining([
+        [221, 221, 221],
+        [255, 255, 255],
+      ]),
+    )
+  }
+  await paint.getByLabel('Choose a color').fill('#fe470b')
+  await expect(tool('Paintbrush')).toHaveAttribute('aria-pressed', 'true')
+  await page.mouse.click(760, 600)
+  expect(rgb(760, 600, await screen())).toEqual([254, 71, 11])
+  await page.keyboard.press('Meta+z')
+  expect(await screen()).toEqual(painted)
+  await page.keyboard.press('Control+Shift+z')
+  expect(await screen()).toEqual(painted)
+  // Undoing a second, overlapping erasure should preserve the first one.
+  await tool('Eraser').click()
+  await drag(720, 600, 795, 600)
+  await undo.click()
+  expect(await screen()).toEqual(painted)
+  await page.keyboard.press('Control+z')
+  expect(await screen()).toEqual(both)
+  await expect(tool('Eraser')).toHaveAttribute('aria-pressed', 'true')
+  await undo.click()
+  expect(await screen()).toEqual(pencil)
+  await page.keyboard.press('Meta+z')
+  await expect(undo).toBeDisabled()
+  expect(await screen()).toEqual(before)
+  await page.mouse.click(760, 600)
+  await expect(undo).toBeEnabled()
+  await tool('Back to office').click()
+  await expect(paint).toBeHidden()
+  await expect(cup).toBeFocused()
+  expect(await screen()).toEqual(before)
+  await page.keyboard.press('Enter')
+  await expect(paint).toBeVisible()
+  await expect(undo).toBeDisabled()
+  expect(await screen()).toEqual(before)
+  await page.keyboard.press('Escape')
+  expect(
+    await page.evaluate(() =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true }),
+      ),
+    ),
+  ).toBe(true)
+  await page.locator('.laptop').click()
+  await expect(page.locator('.entry').first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+test('Paint covers the panorama without exposing the checkerboard behind the shelves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1720, height: 560 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('#stage')).toBeVisible()
+  const sample = async (x) => {
+    const image = await page.screenshot({ clip: { x, y: 280, width: 16, height: 16 } })
+    return (await sharp(image).stats()).channels[0].mean
+  }
+  const shelf = await sample(260)
+  await page.locator('.art-cup').click()
+  expect(await sample(260)).toBeCloseTo(shelf, 0)
+  await page.getByRole('button', { name: 'Eraser' }).click()
+  for (const x of [260, 1650]) {
+    await page.mouse.click(x + 8, 288)
+    expect(await sample(x)).toBe(238)
+  }
 })
 test('clock tracks local hours, minutes and seconds and crosses noon', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'Asia/Kolkata', locale: 'en-US' })
@@ -450,6 +568,18 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   })
   await page.goto('http://127.0.0.1:3131/')
   await expect(page.locator('.nameplate h1')).toBeInViewport({ ratio: 1 })
+  const cup = page.locator('.art-cup')
+  await expect(cup).toBeInViewport({ ratio: 1 })
+  await cup.tap()
+  await page.getByRole('button', { name: 'Paintbrush' }).tap()
+  await page.touchscreen.tap(200, 330)
+  const dot = await page.screenshot({ clip: { x: 198, y: 328, width: 4, height: 4 } })
+  expect((await sharp(dot).stats()).channels.slice(0, 3).map((c) => c.mean)).toEqual([255, 57, 57])
+  await page.getByRole('button', { name: 'Eraser' }).tap()
+  await page.touchscreen.tap(200, 330)
+  await page.getByRole('button', { name: 'Undo' }).tap()
+  expect(await page.screenshot({ clip: { x: 198, y: 328, width: 4, height: 4 } })).toEqual(dot)
+  await page.getByRole('button', { name: 'Back to office' }).tap()
   await page.touchscreen.tap(190, 700)
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.desk').tap()
@@ -457,6 +587,10 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.switch').tap()
+  await expect(page.locator('#orb')).toBeVisible()
+  await cup.tap()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#paint')).toBeHidden()
   await expect(page.locator('#orb')).toBeVisible()
   await page.locator('.cabinet').tap()
   await expect(page.locator('.contents:visible')).toBeInViewport()
@@ -715,7 +849,7 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
       const room = document.querySelector('#room')
       const stage = document.querySelector('#stage')
       const problems = []
-      const areas = ['.desk', '.laptop', '.cabinet', '.lamp', '.switch', '.frame']
+      const areas = ['.desk', '.laptop', '.cabinet', '.lamp', '.art-cup', '.switch', '.frame']
       if (enabled) areas.push('.bookcase')
       for (const selector of areas) {
         const el = room.querySelector(selector)

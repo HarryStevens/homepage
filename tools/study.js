@@ -98,7 +98,11 @@ export async function study() {
   const { layers, statue } = await gallery(data, raw, project)
   const render = (objects) =>
     sharp(data, { raw })
-      .composite([{ input: glass, left: 0, top: 93 }, ...objects])
+      .composite([
+        { input: glass, left: 0, top: 93 },
+        { input: 'office/assets/art-cup.webp', left: 489, top: 500 },
+        ...objects,
+      ])
       .removeAlpha()
       .raw()
       .toBuffer()
