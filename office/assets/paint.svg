@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <symbol id="palette" viewBox="0 0 16 16">
+    <path fill="#111" d="M2 4H4V2H7V1H12V2H14V4H15V10H14V12H12V14H9V15H5V14H3V13H2V11H1V6H2Z"/>
+    <path fill="#dc9034" d="M2 6H3V4H5V3H7V2H12V3H13V5H14V10H13V12H11V13H9V14H5V13H3V11H2Z"/>
+    <path fill="#ffdb88" d="M2 6H3V4H5V3H7V2H12V3H13V9H12V11H10V12H5V11H3V10H2Z"/>
+    <path fill="#fff" d="M2 6H3V4H5V3H7V2H12V3H7V4H5V5H4V6H3V9H2Z"/>
+    <path fill="#111" d="M5 9H8V12H5Z"/>
+    <path fill="#13419e" d="M5 10H7V12H5Z"/>
+    <path fill="#fb3020" d="M8 3H11V5H8Z"/>
+    <path fill="#ff0" d="M5 5H7V7H5Z"/>
+    <path fill="#079848" d="M10 6H13V8H10Z"/>
+    <path fill="#35f" d="M9 9H12V11H9Z"/>
+    <path fill="#9735d6" d="M3 8H5V10H3Z"/>
+  </symbol>
+  <symbol id="pencil" viewBox="0 0 16 16">
+    <path fill="#171111" d="M0 16L1 11L12 0H13L16 3V4L5 15Z"/>
+    <path fill="#ffc2b6" d="M11 2L12.5 .5L15.5 3.5L14 5Z"/>
+    <path fill="#ea5268" d="M12 3L13.5 1.5L15.5 3.5L14 5Z"/>
+    <path fill="#812134" d="M13 4L14.5 2.5L15.5 3.5L14 5Z"/>
+    <path fill="#20162a" d="M8 5L11 2L14 5L11 8Z"/>
+    <path fill="#fff" d="M9 4L10 3L13 6L12 7Z"/>
+    <path fill="#737c88" d="M10 5L11 4L13 6L12 7Z"/>
+    <path fill="#ff9175" d="M1.5 11.5L8 5L11 8L4.5 14.5Z"/>
+    <path fill="#f22" d="M2.5 12.5L9 6L11 8L4.5 14.5Z"/>
+    <path fill="#941527" d="M3.5 13.5L10 7L11 8L4.5 14.5Z"/>
+    <path fill="#ffe497" d="M2 11L3 12L4 12L4 13L5 14L2 14Z"/>
+    <path fill="#c37932" d="M4 13L5 14H3Z"/>
+  </symbol>
+  <symbol id="brush" viewBox="0 0 16 16">
+    <path fill="#111" d="M0 14L2 12V10L4 8H6L12 1L13 0H15L16 1V3L15 4L8 10V12L5 15H0Z"/>
+    <path fill="#056053" d="M8 7L13 1H15V3L9 8Z"/>
+    <path fill="#16c7ae" d="M8 7L13 1H15L9 7Z"/>
+    <path fill="#fff" d="M6 8L8 6L10 8L8 10Z"/>
+    <path fill="#8995ac" d="M7 9L9 7L10 8L8 10Z"/>
+    <path fill="#ac5317" d="M2 14L3 10L4 9H6L7 10V12L5 14Z"/>
+    <path fill="#f6b642" d="M3 11L4 9H6L4 12Z"/>
+    <path fill="#0736bb" d="M1 14L3 11H4V12H6L5 14Z"/>
+    <path fill="#3fcdff" d="M1 14L3 11H4L3 14Z"/>
+  </symbol>
+  <symbol id="eraser" viewBox="0 0 16 16">
+    <path fill="#171111" d="M0 10L9 1H12L16 5V7L8 15H4L0 12Z"/>
+    <path fill="#ffb2b0" d="M1 10L9 2H12L14 5L6 13H4Z"/>
+    <path fill="#f0798e" d="M1 10H5L13 3L15 5V7L8 14H4L1 11Z"/>
+    <path fill="#ba415a" d="M5 13L14 5H15V7L8 14H5Z"/>
+    <path fill="#fff" d="M5 6L7 4H10L13 7V9L11 11V9L8 6Z"/>
+    <path fill="#4388ff" d="M4 7L6 5H9L12 8V10L10 12V10L7 7Z"/>
+    <path fill="#182498" d="M7 7L9 5L12 8V10L10 12V10Z"/>
+    <path fill="#ffe2c4" d="M6 13L9 10H10L7 13Z"/>
+  </symbol>
+</svg>

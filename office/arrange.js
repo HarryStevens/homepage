@@ -51,7 +51,7 @@ export function arrange(room, state, onResize) {
           scale: 0.72,
         }
       : identity
-    const groups = { plant, globe: cabinet, timepiece: clock, 'mantel-books': clock }
+    const groups = { plant, 'art-cup': lamp, globe: cabinet, timepiece: clock, 'mantel-books': clock }
     let picture = 0
     for (const { el, name, svg, rect, path } of objects) {
       let shape = rect,

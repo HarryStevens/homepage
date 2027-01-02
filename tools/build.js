@@ -25,7 +25,7 @@ await Promise.all(
   }),
 )
 await bakeLighting()
-for (const file of ['julian.glb', 'alocasia.webp', 'julian.webp'])
+for (const file of ['julian.glb', 'alocasia.webp', 'julian.webp', 'paint.svg'])
   copy('office/assets/' + file, 'assets/' + file)
 copy('node_modules/font-awesome/css/font-awesome.min.css', 'classic/css/font-awesome.min.css')
 copy('node_modules/font-awesome/fonts', 'classic/fonts')
