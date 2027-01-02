@@ -125,6 +125,10 @@ When both deployment flags are enabled, changes to the room also trigger the sep
 
 ### Temporary branches
 
+After a pull request merges into `main`, [Delete merged branch](.github/workflows/cleanup-merged-branch.yml)
+removes its source branch from this repository. It skips protected branches, forks, branches with
+new commits and branches used by another open pull request. Check the result before manual cleanup.
+
 Prefer local work or build artifacts when a task needs a one-off experiment or asset recovery.
 
 If you create a disposable branch solely for the current task, record its name and the last commit you pushed. Once the needed output is saved and verified, clean up the local and remote copies before finishing.
