@@ -730,8 +730,13 @@ test('local posts follow the weblog and classic index styles', async ({ page, co
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       await expect(page.locator('article pre + pre')).toHaveCount(0)
     }
-    await page.locator('nav a[href="/#blog"]').click()
-    await expect(page.locator('.blog .entry').first()).toBeVisible()
+    for (const selector of ['nav a:first-child', 'footer a:first-child', '.blog-name']) {
+      await page.locator(selector).click()
+      await expect(page).toHaveURL('/blog/')
+      await expect(page.locator('.blog .entry')).toHaveCount(blog.length)
+      await expect(page.locator('#office, #room')).toHaveCount(0)
+      await page.locator(`.entry a[href="${post.url}"]`).click()
+    }
     await page.goto('/classic/#blog')
     const opened = page.waitForEvent('popup')
     await page.locator(`#blog a[href="/classic${post.url}"]`).click()

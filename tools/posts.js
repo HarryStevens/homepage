@@ -1,12 +1,7 @@
-import { weblogStyles, postStyles } from '../office/weblog.js'
+import { escape, standaloneStyles, weblogStyles, postStyles } from '../office/weblog.js'
 import sanitize from 'sanitize-html'
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-export const escape = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  )
 
 export function validatePost({ title, slug, date, html }) {
   if (!slugPattern.test(slug) || typeof slug !== 'string' || slug.length > 96)
@@ -63,15 +58,15 @@ export function renderPost({ title, slug, date, html, original }) {
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${escape(title)} — Harry Stevens</title>
   <link rel="icon" href="/img/favicon.ico">
-  <style>${weblogStyles}${postStyles}</style>
+  <style>${weblogStyles}${standaloneStyles}${postStyles}</style>
 </head>
 <body class="blog">
   <main class="browser" id="top">
     <div class="titlebar"><b>◈ &nbsp; Harry’s Blog — Internet Explorer</b><a href="/" aria-label="Back to office">×</a></div>
     <div class="address">Address <span>http://harryjstevens.com/blog/${escape(slug)}/</span></div>
     <div class="web">
-      <header><a class="blog-name" href="/#blog">Harry’s Blog</a>
-        <nav class="welcome">✧ &nbsp; <a href="/#blog">Blog index</a> &nbsp; · &nbsp; <a href="/">Office</a> &nbsp; ✧</nav>
+      <header><a class="blog-name" href="/blog/">Harry’s Blog</a>
+        <nav class="welcome">✧ &nbsp; <a href="/blog/">Blog index</a> &nbsp; · &nbsp; <a href="/">Office</a> &nbsp; ✧</nav>
       </header>
       <hr>
       <article>
@@ -80,7 +75,7 @@ export function renderPost({ title, slug, date, html, original }) {
         ${html}
       </article>
       <hr>
-      <footer><a href="/#blog">← Blog index</a><a href="#top">Back to top ↑</a></footer>
+      <footer><a href="/blog/">← Blog index</a><a href="#top">Back to top ↑</a></footer>
     </div>
     <div class="status">✓ &nbsp; Done</div>
   </main>

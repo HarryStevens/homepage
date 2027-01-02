@@ -1,3 +1,5 @@
+import { blogIndex } from './weblog.js'
+
 function element(tag, cls, text) {
   const node = document.createElement(tag)
   if (cls) node.className = cls
@@ -38,28 +40,7 @@ export function showArticles(root, { articles }) {
 }
 
 export function showBlog(root, { blog }) {
-  const browser = element('section', 'browser')
-  browser.innerHTML = `<div class="titlebar"><b>◈ &nbsp; Harry’s Blog — Internet Explorer</b><a href="/" aria-label="Back to office">×</a></div>
-    <div class="address">Address <span>http://harryjstevens.com/blog/</span></div>
-    <div class="web"><h1>Harry’s Blog</h1><p class="welcome">✧ &nbsp; Notes, talks &amp; links &nbsp; ✧</p><hr></div>
-    <div class="status">✓ &nbsp; Done</div>`
-  const page = browser.querySelector('.web')
-  let last = ''
-  for (const row of blog) {
-    const year = row.date.match(/\d{4}/)[0]
-    if (year !== last) {
-      page.append(element('h2', '', year))
-      last = year
-    }
-    const entry = element('p', 'entry')
-    entry.append(
-      link(row.url, '', row.headline),
-      element('small', '', row.publication + ' · ' + row.date),
-    )
-    page.append(entry)
-  }
-  page.append(element('hr'), link('/', '', 'Return home'))
-  root.append(browser)
+  root.innerHTML = blogIndex(blog)
 }
 
 // A card file viewed from slightly above. Each folder is a single section,
