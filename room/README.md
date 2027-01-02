@@ -2,9 +2,19 @@
 
 The office and the editor are separate builds. The public artifact never includes the PHP service, login configuration, or drafts. The local Node editor still works independently.
 
-Run `npm run dev` and open `http://localhost:3000/`. Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+Run `npm run dev` and open `http://localhost:3000/`. Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts, preview posts and try editing local collections in memory. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
-On the hosted site, open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Blog editor** on the laptop to write. **← Secret room** saves pending edits before leaving the editor. Use **Lock & exit** in the room to end the session and return to the office.
+On the hosted site, open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Desktop** on the laptop and click or tap a shortcut. **Blog editor** opens the rich text writer. **← Desktop** saves pending draft edits before leaving the writer. **Secret room** returns to the room. Use **Start → Lock & exit** to end the session and return to the office.
+
+## Edit the site
+
+Open **Site admin** from the laptop desktop. It reads the current public files from GitHub. On phones, tap an item to edit it and **← List** to return. Edits stay in this tab until you publish or discard them.
+
+- **Blog links** edits the directory below posts from the writer. The two archived articles keep their slugs and local pages. Editing their source URLs changes the credit link.
+- **Clips** controls the newspapers. Search, show or hide articles and move them up or down. The first visible one appears on the desk. Choose an image already in the repository’s `img/` folder or select **No image**. Some hidden entries have unavailable images. Choose an available option before making those visible.
+- **Projects** controls the library drawer. Edit project names, summaries and up to eight labeled links per project. Keep at least one visible clip and one project.
+
+Choose **Review changes** and then **Publish** to queue all changed collections together. Only one batch can wait at a time. After submission, use **View commit** to inspect the changes and **Check deployment** to follow the build. If another edit conflicts, download the rejected changes before your next submission and reapply them to the current files.
 
 ## Install on Bluehost
 
@@ -17,6 +27,8 @@ sftp -i ~/.ssh/homepage_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -b 
 cd writing-room
 put .room/private/keypad.html private/keypad.html
 put .room/private/inside.html private/inside.html
+put .room/private/desktop.html private/desktop.html
+put .room/private/admin.html private/admin.html
 put .room/private/wide.webp private/wide.webp
 put .room/private/square.webp private/square.webp
 put .room/private/phone.webp private/phone.webp
@@ -35,7 +47,9 @@ SFTP
 
 1. When ready to launch the public site, set repository variable `BLUEHOST_DEPLOY_ENABLED` to `true` and run **Build and publish** on main. Verify the office and bookshelf. Run **Writing room → activate** on main to install the latest editor and create the private outbox. Scheduled checks require both flags and will fail if the outbox is missing. Reload the editor.
 2. Publish only material ready for public disclosure. Confirmation queues a snapshot. Subsequent draft edits stay private. GitHub checks the outbox via SFTP every 15 minutes. Runs can be delayed or disabled after 60 days of public repository inactivity. Run **Writing room → collect** on main to check immediately. Disabling collection leaves pending submissions in place for the next enabled run.
-3. The workflow validates and sanitizes each post and uses the job's temporary GitHub token to write only `posts/<slug>.json` on main. Branch rules must allow that write. It explicitly dispatches **Build and publish** because a push with that token does not start push workflows. Check both runs. Submission makes the post public on GitHub even if deployment fails. Fix the build and rerun it or revert the commit. A retry after an interrupted submission can repeat the build without duplicating the commit.
+3. The workflow validates and sanitizes each post for `posts/<slug>.json`. Site admin submissions can change only `data/blog.json`, `data/published.json` and `data/libraries.json`. The collector validates each collection and checks its saved Git file version against the current main tree. It creates a single commit for the batch and fast-forwards main without forcing. A conflict stops the whole batch. The job’s temporary GitHub token needs **Contents: write** and **Actions: write**. Branch rules must permit this update.
+4. The collector explicitly dispatches **Build and publish** because a push with that token does not start push workflows. Check both runs. The commit is public on GitHub even if deployment fails. Fix the build and rerun it or revert the commit. Retrying after an interruption can repeat the build without duplicating the commit.
+5. With both flags enabled, pushing room changes to main also runs **Writing room → update**. It tests the private build and installs the allowlisted files over SFTP, preserving config, sessions, drafts and queued submissions. Manual **activate** remains available for recovery.
 
 Drafts stay private until publication. Back them up separately. Existing posts created through this system can be opened by slug. An update requires the same URL and current GitHub file version. Older static blog pages are left untouched. Use small embedded images and stay under both the PHP request limit and 12 MiB.
 

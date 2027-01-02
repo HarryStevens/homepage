@@ -48,6 +48,7 @@ export function showBlog(root, { blog }) {
 export function showLibraries(root, { libraries }) {
   const drawer = element('section', 'drawer')
   const cabinet = element('div', 'files')
+  const icons = { npm: '\uf1b2', GitHub: '\uf09b', Introduction: '\uf040', Website: '\uf14e' }
   drawer.append(element('h1', '', 'Open-source libraries'), cabinet)
   root.append(drawer)
   const folders = libraries.map(({ name, summary, links }, i) => {
@@ -64,21 +65,19 @@ export function showLibraries(root, { libraries }) {
     for (const [title, url] of Object.entries(links)) {
       const slip = link(url, 'slip')
       slip.setAttribute('aria-label', name + ' — ' + title + ' (opens in a new tab)')
-      const icon = element(
-        'i',
-        'ink',
-        { npm: '\uf1b2', GitHub: '\uf09b', Introduction: '\uf040', Website: '\uf14e' }[title],
-      )
+      const icon = element('i', 'ink', Object.hasOwn(icons, title) ? icons[title] : '\uf0c1')
       icon.setAttribute('aria-hidden', 'true')
       slip.append(icon, element('strong', '', title))
       slips.append(slip)
     }
     contents.append(element('p', '', summary), slips)
-    folder.style.setProperty('--index', i)
+    // Repeat five tab positions so longer catalogs still fit inside the drawer.
+    folder.style.setProperty('--index', i % 5)
+    folder.style.setProperty('--letters', name.length)
     folder.append(button, contents)
     cabinet.append(folder)
-    button.onclick = () => select(i)
-    return { button, contents }
+    button.onclick = () => select(i, true)
+    return { folder, button, contents }
   })
   let active = 0
   function select(index, focus = false) {
@@ -87,9 +86,10 @@ export function showLibraries(root, { libraries }) {
       button.setAttribute('aria-expanded', i === active)
       contents.hidden = i !== active
     })
-    if (focus) folders[active].button.focus()
-    if (document.activeElement === folders[active].button)
-      folders[active].button.scrollIntoView({ block: 'nearest' })
+    if (focus) {
+      folders[active].button.focus({ preventScroll: true })
+      folders[active].folder.scrollIntoView({ block: 'nearest' })
+    }
   }
   function keys(event) {
     const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
@@ -106,7 +106,7 @@ export function showLibraries(root, { libraries }) {
     const dx = start.clientX - e.changedTouches[0].clientX
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(start.clientY - e.changedTouches[0].clientY)) {
       if (e.cancelable) e.preventDefault()
-      select(active + Math.sign(dx))
+      select(active + Math.sign(dx), true)
     }
   }
   select(0)

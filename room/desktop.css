@@ -1,0 +1,202 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #008080;
+  color: black;
+  font:
+    15px/1.2 Tahoma,
+    Arial,
+    sans-serif;
+  --bar: 46px;
+  --raised: inset -1px -1px black, inset 1px 1px white, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--bar);
+  user-select: none;
+}
+svg {
+  pointer-events: none;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.skyline {
+  position: absolute;
+  right: 0;
+  bottom: var(--bar);
+  width: min(94vw, 65vh, 820px);
+  height: auto;
+}
+a,
+button {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  touch-action: manipulation;
+}
+.icons {
+  position: relative;
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 12px;
+}
+.icons a {
+  width: 112px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  color: white;
+}
+.icons svg {
+  width: 64px;
+  height: 64px;
+}
+.icons span {
+  background: #008080;
+  padding: 2px 5px;
+}
+.icons a:focus-visible {
+  outline: none;
+}
+.icons a:focus-visible span,
+#programs :focus-visible {
+  outline: 1px dotted currentColor;
+}
+#programs :focus-visible {
+  outline-offset: -4px;
+}
+.icons a:is(:focus-visible, :hover, :active) span,
+#programs :is(a, button):is(:focus-visible, :hover, :active) {
+  background: #000080;
+  color: white;
+}
+.icons a:active svg {
+  opacity: 0.65;
+}
+footer {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #c0c0c0;
+  box-shadow:
+    inset 0 1px #dfdfdf,
+    inset 0 2px white;
+  padding: 6px 5px 4px;
+}
+#start {
+  font-size: 17px;
+  font-weight: bold;
+  padding: 0 10px 0 6px;
+  gap: 5px;
+  box-shadow: var(--raised);
+}
+#start svg {
+  width: 26px;
+  height: 26px;
+}
+#start:focus-visible {
+  outline: 1px dotted black;
+  outline-offset: -5px;
+}
+#start:active,
+#start:has(+ :popover-open) {
+  box-shadow:
+    inset -1px -1px white,
+    inset 1px 1px black,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #808080;
+  padding: 2px 9px 0 7px;
+}
+.tray {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px white;
+}
+.tray svg {
+  width: 20px;
+  height: 20px;
+}
+#programs,
+#error {
+  position: fixed;
+  inset: auto auto calc(var(--bar) - 5px) 5px;
+  max-width: calc(100vw - 10px);
+  margin: 0;
+  background: #c0c0c0;
+  color: black;
+  box-shadow: var(--raised);
+}
+#programs {
+  padding: 3px;
+  border: 0;
+  width: 235px;
+  max-height: calc(100dvh - var(--bar));
+  overflow: auto;
+}
+#programs:popover-open {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+}
+.stripe {
+  grid-row: 1 / 6;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  background: #808080;
+  color: white;
+  font-size: 25px;
+  padding: 10px 2px;
+}
+.stripe b {
+  color: #c0c0c0;
+}
+#programs :is(a, button) {
+  gap: 12px;
+  padding: 8px 12px;
+}
+#programs hr {
+  margin: 4px;
+  border: none;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid white;
+}
+#error {
+  padding: 14px;
+}
+#error:empty {
+  display: none;
+}
+@media (max-width: 520px), (max-height: 520px) {
+  .icons {
+    padding: 8px 2px;
+    gap: 4px;
+  }
+  .icons a {
+    padding: 8px 0;
+  }
+  .icons svg {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (pointer: coarse) {
+  body {
+    --bar: 54px;
+  }
+}

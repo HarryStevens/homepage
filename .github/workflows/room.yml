@@ -1,5 +1,16 @@
 name: Writing room
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'room/**'
+      - 'writer/**'
+      - 'tools/room.js'
+      - 'tools/room-assets.js'
+      - 'tools/install-room.js'
+      - 'tools/posts.js'
+      - 'office/weblog.js'
+      - 'package-lock.json'
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
@@ -21,7 +32,8 @@ jobs:
   update:
     if: >-
       github.ref == 'refs/heads/main' && vars.WRITING_ROOM_ENABLED == 'true' &&
-      (inputs.operation == 'install' || (inputs.operation == 'activate' && vars.BLUEHOST_DEPLOY_ENABLED == 'true'))
+      (inputs.operation == 'install' ||
+      ((github.event_name == 'push' || inputs.operation == 'activate') && vars.BLUEHOST_DEPLOY_ENABLED == 'true'))
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 10
@@ -34,8 +46,8 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run room && php -l room/index.php && php -l room/setup.php && node tools/test-room.js
-      - name: Update editor files over SFTP
-        run: node tools/install-room.js "${{ inputs.operation }}"
+      - name: Update room files over SFTP
+        run: node tools/install-room.js "${{ inputs.operation || 'activate' }}"
         env:
           BLUEHOST_HOST: ${{ vars.BLUEHOST_HOST }}
           BLUEHOST_USER: ${{ vars.BLUEHOST_USER }}
@@ -63,7 +75,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - name: Collect confirmed posts over SFTP
+      - name: Collect confirmed posts and site changes over SFTP
         run: node tools/collect.js
         env:
           BLUEHOST_HOST: ${{ vars.BLUEHOST_HOST }}

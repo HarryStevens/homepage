@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#008080">
+    <title>Site admin · Harry Stevens</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/admin.css?v=1">
+    <script type="module" src="/admin.js?v=1"></script>
+  </head>
+  <body>
+    <main class="window">
+      <header>
+        <svg width="24" height="24" aria-hidden="true"><use href="/desktop.svg#admin"/></svg>
+        <h1>Site admin</h1>
+        <a href="/?desktop" title="Back to desktop" aria-label="Back to desktop">×</a>
+      </header>
+      <section id="workspace" hidden>
+        <nav aria-label="Collections">
+          <button data-key="blog">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="white" stroke="black" d="M2.5 1.5h8l3 3v10h-11z"/>
+              <path fill="silver" stroke="black" d="M10.5 1v4h3"/>
+              <path stroke="navy" d="M5 5.5h4m-4 2h6m-6 2h5m-5 2h6"/>
+            </svg>
+            Blog links
+          </button>
+          <button data-key="published">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="silver" stroke="black" d="M.5 4.5h14v9H1l-.5-1z"/>
+              <path fill="white" stroke="black" d="M2.5 2.5h13v11h-13z"/>
+              <path fill="teal" d="M4 7h5v5H4z"/>
+              <path stroke="black" d="M4 4.5h10m-10 1h10m-4 2h4m-4 2h4m-4 2h4"/>
+            </svg>
+            Clips
+          </button>
+          <button data-key="libraries">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="#ff0" stroke="black" d="M.5 3.5h6l1 2h8v8H.5z"/>
+              <path fill="#ff8" stroke="black" d="M.5 6.5h15v7H.5z"/>
+              <path stroke="white" d="M1.5 13V7.5H15"/>
+            </svg>
+            Projects
+          </button>
+        </nav>
+        <div class="panes">
+          <section id="directory" aria-label="Items">
+            <div class="row">
+              <input id="search" type="search" aria-label="Search" placeholder="Search">
+              <button id="new">+ New</button>
+            </div>
+            <div id="items"></div>
+            <div class="row">
+              <small id="count"></small>
+              <select id="visibility" aria-label="Clip visibility" hidden>
+                <option value="">All clips</option>
+                <option value="visible">Visible</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
+          </section>
+          <section id="editor" aria-label="Edit item">
+            <div class="row actions">
+              <button id="back">← List</button>
+              <strong id="position"></strong>
+              <button id="top">Top</button>
+              <button id="up">↑ Up</button>
+              <button id="down">↓ Down</button>
+              <button id="remove">Delete</button>
+            </div>
+            <fieldset id="fields"></fieldset>
+          </section>
+        </div>
+      </section>
+      <p id="error" role="alert"></p>
+      <footer class="row">
+        <div id="status" role="status">Loading site content…</div>
+        <button id="download" hidden>Download rejected edits</button>
+        <button id="reload" hidden>Reload</button>
+        <button id="discard" disabled>Discard</button>
+        <button id="review" disabled>Review changes…</button>
+      </footer>
+    </main>
+    <dialog class="window" aria-labelledby="review-title">
+      <header><h2 id="review-title">Review changes</h2></header>
+      <div id="summary-list"></div>
+      <p id="notice"></p>
+      <div class="row">
+        <button id="cancel" autofocus>Cancel</button>
+        <button id="publish">Publish</button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -132,6 +132,7 @@ export const weblogStyles = `
 }
 .entry {
   margin: 0 0 19px;
+  overflow-wrap: anywhere;
 }
 .status {
   margin-top: 4px;

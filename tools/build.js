@@ -7,6 +7,7 @@ import { build } from 'esbuild'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { validatePost, renderPost } from './posts.js'
+import { validateCollection } from '../room/collections.js'
 
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -41,17 +42,20 @@ for (const style of ['normal', 'italic'])
   )
 copy('node_modules/@fontsource/karla/files/karla-latin-500-normal.woff2', 'assets/karla.woff2')
 
-const articles = json('data/published.json').filter((x) => x.hide !== 'TRUE')
+const images = readdirSync('img').map((file) => 'img/' + file)
+const articles = validateCollection('published', json('data/published.json'), images).filter(
+  (x) => x.hide !== 'TRUE',
+)
 for (const a of articles) {
-  if (!/^img\/[a-z0-9_.-]+$/i.test(a.img) || !existsSync(a.img)) a.img = null
-  else copy(a.img)
+  if (a.img) copy(a.img)
+  else a.img = null
 }
-if (articles[0]?.img)
+if (articles[0].img)
   await sharp(articles[0].img, { animated: true })
     .resize(320)
     .webp({ quality: 80 })
     .toFile('dist/assets/clip.webp')
-const links = json('data/blog.json')
+const links = validateCollection('blog', json('data/blog.json'))
 const catalog = json('data/blocks.json')
 const blocks = json('data/selection.json').map((id) => {
   if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid block ID ' + id)
@@ -162,7 +166,7 @@ for (const file of existsSync('posts') ? readdirSync('posts').filter((f) => f.en
   })
 }
 posts.sort((a, b) => b.date.localeCompare(a.date))
-const libraries = json('data/libraries.json')
+const libraries = validateCollection('libraries', json('data/libraries.json'))
 const blog = [...posts, ...links]
 emit('library.json', JSON.stringify({ articles, libraries, blog }))
 const frames = pictures
@@ -184,9 +188,8 @@ const door =
 if (door) await sharp('room/door.webp').resize(500).toFile('dist/assets/passage.webp')
 // Include the newspaper in the first paint, independently of the collection request.
 const first = articles[0]
-const clip = first?.img
-  ? `<small>${escape(first.publication)}  ·  ${escape(first.date)}</small><img src="/assets/clip.webp" alt="">${escape(first.headline)}`
-  : ''
+const photo = first.img ? '<img src="/assets/clip.webp" alt="">' : ''
+const clip = `<small>${escape(first.publication)}  ·  ${escape(first.date)}</small>${photo}${escape(first.headline)}`
 // Embed only the selected painting in a render-blocking stylesheet. A normal
 // background URL can leave a blank frame while the browser fetches the image.
 for (const { id, table } of layouts) {

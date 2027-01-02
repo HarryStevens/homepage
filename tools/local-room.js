@@ -1,11 +1,18 @@
 // Only npm run dev imports this module. The hosted site authenticates in PHP.
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { roomAssets } from './room-assets.js'
+import { clipImage, collectionNames } from '../room/collections.js'
 
 const files = new Map([
   ['/room.css', 'text/css'],
   ['/room.js', 'text/javascript'],
+  ['/desktop.css', 'text/css'],
+  ['/desktop.js', 'text/javascript'],
+  ['/desktop.svg', 'image/svg+xml'],
+  ['/admin.css', 'text/css'],
+  ['/admin.js', 'text/javascript'],
+  ['/collections.js', 'text/javascript'],
   ['/door.webp', 'image/webp'],
   ['/title.woff2', 'font/woff2'],
 ])
@@ -57,6 +64,25 @@ export function localRoom(office) {
         res.end()
         return true
       }
+      if (loggedIn && req.url === '/?action=collections') {
+        const images = readdirSync('img')
+          .map((file) => 'img/' + file)
+          .filter((path) => clipImage.test(path))
+        const collections = Object.fromEntries(
+          collectionNames.map((key) => [key, JSON.parse(read('data/' + key + '.json'))]),
+        )
+        return reply(
+          200,
+          'application/json',
+          JSON.stringify({
+            collections,
+            images,
+            enabled: false,
+            versions: {},
+            receipt: { status: 'draft' },
+          }),
+        )
+      }
       if (loggedIn && req.url === '/?action=logout') {
         expires = 0
         res.setHeader('Set-Cookie', 'devRoom=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/')
@@ -66,6 +92,8 @@ export function localRoom(office) {
 
     if (method === 'GET' && url.pathname === '/' && !url.searchParams.has('scene')) {
       if (!loggedIn) return keypad()
+      if (url.searchParams.has('desktop')) return html(read('room/desktop.html').toString())
+      if (url.searchParams.has('admin')) return html(read('room/admin.html').toString())
       if (url.searchParams.has('editor'))
         return html(
           read('writer/index.html')
@@ -73,7 +101,7 @@ export function localRoom(office) {
             .replace('<button id="review">Create pull request…</button>', '')
             .replace(
               '<button id="export">Save to repository</button>',
-              '<button id="back-to-room">← Secret room</button>',
+              '<button id="back-to-desktop">← Desktop</button>',
             )
             .replace(
               /<footer>[^]*?<\/footer>/,

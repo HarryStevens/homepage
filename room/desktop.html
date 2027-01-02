@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#008080">
+    <title>Desktop · Harry Stevens</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/desktop.css?v=1">
+    <script defer src="/room.js?v=desktop1"></script>
+    <script defer src="/desktop.js?v=1"></script>
+  </head>
+  <body>
+    <main aria-label="Desktop">
+      <svg class="skyline" viewBox="0 0 224 128" aria-hidden="true">
+        <use href="/desktop.svg#london"/>
+        <defs>
+          <g id="hands" stroke="#003940" stroke-width="1.5">
+            <path id="hour" d="M0 0V-4"/>
+            <path id="minute" d="M0 0V-6"/>
+          </g>
+        </defs>
+        <use href="#hands" x="174.5" y="57.5"/>
+      </svg>
+
+      <nav class="icons" aria-label="Desktop shortcuts">
+        <a href="/?editor">
+          <svg aria-hidden="true"><use href="/desktop.svg#editor"/></svg>
+          <span>Blog editor</span>
+        </a>
+        <a href="/?admin">
+          <svg aria-hidden="true"><use href="/desktop.svg#admin"/></svg>
+          <span>Site admin</span>
+        </a>
+        <a href="/">
+          <svg aria-hidden="true"><use href="/desktop.svg#room"/></svg>
+          <span>Secret room</span>
+        </a>
+      </nav>
+
+      <footer>
+        <button id="start" popovertarget="programs">
+          <svg aria-hidden="true"><use href="/desktop.svg#start"/></svg>
+          Start
+        </button>
+        <nav id="programs" popover aria-label="Start">
+          <div class="stripe" aria-hidden="true"><b>Office</b>95</div>
+          <a href="/?editor">
+            <svg aria-hidden="true"><use href="/desktop.svg#editor"/></svg>
+            Blog editor
+          </a>
+          <a href="/?admin">
+            <svg aria-hidden="true"><use href="/desktop.svg#admin"/></svg>
+            Site admin
+          </a>
+          <hr>
+          <a href="/">
+            <svg aria-hidden="true"><use href="/desktop.svg#room"/></svg>
+            Secret room
+          </a>
+          <button id="exit" data-office="{{office}}">
+            <svg aria-hidden="true"><use href="/desktop.svg#lock"/></svg>
+            Lock &amp; exit
+          </button>
+        </nav>
+        <div class="tray">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <use href="/desktop.svg#clock"/>
+            <use href="#hands" transform="translate(8 8) scale(.75)"/>
+          </svg>
+          <time></time>
+        </div>
+      </footer>
+      <p role="alert" id="error"></p>
+    </main>
+  </body>
+</html>
