@@ -1,4 +1,4 @@
-import { doorBounds, identity, picturePlacement, project, railY, shelfRails } from './layouts.js'
+import { doorBounds, identity, picturePlacement, plaquePlacement, project, railY, shelfRails } from './layouts.js'
 import { pictures, bust, globe } from './gallery.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -195,14 +195,15 @@ export function furnish(scene, materials, julian, layout) {
     }
   }
   // The brass plate projects just past the wall beneath the last frame.
+  placement = plaquePlacement(layout.frame)
   slab(
     [
-      [1081, 389],
-      [1196, 389],
-      [1215, 410],
-      [1196, 431],
-      [1081, 431],
-      [1062, 410],
+      [19, 0],
+      [133, 0],
+      [152, 21],
+      [133, 42],
+      [19, 42],
+      [0, 21],
     ],
     6,
     0,

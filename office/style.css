@@ -570,7 +570,7 @@ button.object:focus-visible {
   /* Centre the inscription at y=410 in the frame's 119–431 viewBox. */
   top: calc(291 / 312 * 100%);
   padding: 0;
-  font-size: clamp(14cqw, 22px, 16.5cqw);
+  font-size: clamp(11.2cqw, 17.6px, 13.2cqw);
   font-weight: 700;
   color: #ffe3a7;
   text-shadow: 0 0.8cqw 0.7cqw #140700;
