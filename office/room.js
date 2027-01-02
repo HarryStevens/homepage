@@ -22,6 +22,41 @@ function surfaceDepth(layout, y) {
   return 209 + ((y - layout.table) * 425) / (layout.edge - layout.table)
 }
 
+const shelfDepth = 237
+function addShelves(layout, slab) {
+  const [doorX, , , doorHeight] = doorBounds(layout)
+  const { width } = layout
+  // Follow the painted lips from the upright to the right edge. The bake
+  // stretches only the part beyond x=1575 (see shell in tools/interiors.js).
+  const { y: offset, scale } = layout.cabinet || identity
+  const left = doorX + 20 * scale
+  const seam = doorX + 39 * scale
+  for (const [start, end] of [
+    [118, 48],
+    [243, 206],
+    [394, 378],
+    [562, 586],
+    [758, 824],
+  ]) {
+    const top = [
+      [left, offset + start * scale],
+      [seam, offset + (start + ((end - start) * 19) / 116) * scale],
+      [width, offset + end * scale],
+    ]
+    const lip = [...top, ...top.map(([x, y]) => [x, y + 13 * scale]).reverse()]
+    // The desk cuts through the lowest shelf in some layouts.
+    const visible = []
+    for (const [i, [x, y]] of lip.entries()) {
+      const [px, py] = lip.at(i - 1)
+      if ((py < doorHeight) !== (y < doorHeight)) {
+        visible.push([px + ((x - px) * (doorHeight - py)) / (y - py), doorHeight])
+      }
+      if (y < doorHeight) visible.push([x, y])
+    }
+    if (visible.length) slab(visible, shelfDepth, 225)
+  }
+}
+
 export function furnish(scene, materials, julian, layout) {
   const { width, height, table, edge } = layout
   let placement = identity
@@ -150,8 +185,7 @@ export function furnish(scene, materials, julian, layout) {
   placement = identity
   const [doorX, , doorWidth, doorHeight] = doorBounds(layout)
   box(doorX, 0, doorWidth, doorHeight, 225)
-  placement = layout.cabinet || identity
-  for (const y of [73, 211, 395, 574, 756]) box(1537, y, 135, 13, 250, 211)
+  addShelves(layout, slab)
   const frames = [...pictures.map(({ rect }) => rect), [1055, 138, 167, 236]]
   for (const [i, rect] of frames.entries()) {
     placement = i === pictures.length ? layout.frame || identity : picturePlacement(layout, rect, i)
@@ -456,6 +490,8 @@ export function orbDepth(x, y, layout) {
     const dy = Math.max(top - y, 0, y - bottom)
     return z - Math.hypot(dx, dy) * 1.48
   }
+  const [left, , width, height] = doorBounds(layout)
+  const bookcase = clearance(left, 0, left + width, height, shelfDepth)
   if (layout.table) {
     let z = max(75, Math.min(660, surfaceDepth(layout, y) + 54))
     function clear(transform, rect, height) {
@@ -471,7 +507,7 @@ export function orbDepth(x, y, layout) {
       [160, 530, 212, 182],
       surfaceDepth(layout, layout.julian.y + 711 * layout.julian.scale) + 120,
     )
-    return z + 137
+    return max(z, bookcase) + 137
   }
   let depth = max(35, clearance(1264, 285, W, H, 209))
   depth = max(depth, clearance(1295, 129, 1578, 288, 179))
@@ -485,5 +521,5 @@ export function orbDepth(x, y, layout) {
   // as its vertical apron. Let it recede beside the desk into the cabinet.
   const edge = Math.max(0, x - Math.min(1365, 1192 + (y - 635) * 1.05))
   depth = max(depth, Math.min(655, deskZ(y) + 54) - edge * 3.6)
-  return depth + 137
+  return max(depth, bookcase) + 137
 }
