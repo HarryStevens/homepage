@@ -1448,15 +1448,19 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   top: 0;
   height: 100%;
   width: 47%;
-  background: url('/assets/stacks.webp') left top / 100% 100%;
 }
+/* The bookcase turns a corner here. Keep the walnut trim at the same
+   scale as the shelves and let further panels recede into shadow. */
 .panorama #arrival:before,
 #room[data-layout='panorama'] .wings:before {
   left: 100%;
+  background: url('/assets/bookcase-end.webp') left top / 30% 100% repeat-x;
+  mask-image: linear-gradient(90deg, #000b, #0009 12%, #0003 30%, transparent 68%);
 }
 .panorama #arrival:after,
 #room[data-layout='panorama'] .wings:after {
   right: 100%;
+  background: url('/assets/stacks.webp') left top / 100% 100%;
   transform: scaleX(-1);
   mask-image: linear-gradient(90deg, #0002, #000b 50%, black);
 }

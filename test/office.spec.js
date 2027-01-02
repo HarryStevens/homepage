@@ -37,6 +37,13 @@ test('office waits for the current painting and fonts across a resize', async ({
 })
 
 test('the office stays painted during the secret room handoff', async ({ page }) => {
+  const checkPanorama = async (selector) => {
+    const [right, left] = await page.locator(selector).evaluate((el) =>
+      ['::before', '::after'].map((side) => getComputedStyle(el, side).backgroundImage),
+    )
+    expect(right).toContain('/assets/bookcase-end.webp')
+    expect(left).toContain('/assets/stacks.webp')
+  }
   const pixels = async () =>
     sharp(await page.screenshot())
       .resize(48, 32, { fit: 'fill' })
@@ -66,12 +73,14 @@ test('the office stays painted during the secret room handoff', async ({ page })
       await expect(page.locator('#arrival')).toBeVisible()
       await expect(page.locator('#arrival progress')).toBeHidden()
       await expect(page.locator('#stage')).toBeHidden()
+      if (width === 1800) await checkPanorama('#arrival')
       first = await pixels()
     } finally {
       ready.resolve()
     }
     await expect(page.locator('#arrival')).toHaveCount(0)
     await expect(page.locator('#stage')).toBeVisible()
+    if (width === 1800) await checkPanorama('.wings')
     await expect(page).toHaveURL('/')
     const live = await pixels()
     const difference = live.reduce((sum, value, i) => sum + Math.abs(value - first[i]), 0)

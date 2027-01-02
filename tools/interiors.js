@@ -176,7 +176,7 @@ export async function interior(layout, pixels, lit) {
     .toBuffer()
 }
 
-// Beyond the usual widescreen crop, continue the cases into the shadows.
+// Continue the cases into the shadows on the left of the panorama.
 // Sample upright spines between the rails, alternating tall and short rows.
 export async function stacks(pixels) {
   const width = 768,

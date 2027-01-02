@@ -41,7 +41,7 @@ The office chooses a composition by viewport width divided by height. The camera
 | Square | 0.85 to below 1.16 | Four prints and a wider mantel |
 | Landscape | 1.16 to below 1.58 | All six prints and side-by-side clippings and laptop |
 | Desktop | 1.58 to below 1.86 | Original study |
-| Ultrawide | 1.86 and up | Additional shelves beyond the study |
+| Ultrawide | 1.86 and up | Shelves on the left and a carved walnut bookcase end on the right |
 
 ## Write a post
 

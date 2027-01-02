@@ -42,7 +42,8 @@ async function reveal(layout) {
     decode('/assets/switch.webp'),
     ...Array.from(room.querySelectorAll('img'), (image) => image.decode()),
   ]
-  if (layout.id === 'panorama') assets.push(decode('/assets/stacks.webp'))
+  if (layout.id === 'panorama')
+    assets.push(decode('/assets/stacks.webp'), decode('/assets/bookcase-end.webp'))
   progress.max = assets.length
   progress.value = 0
   const [background] = await Promise.allSettled(
