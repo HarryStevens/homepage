@@ -33,8 +33,9 @@ The Risk map wraps around the globe, and the rotating clock experiment keeps tim
 
 ### Let visitors discover the links
 
-- Keep the four primary labels legible at rest, each on its object. Place **Articles** on the
-  papers, **Blog** on the laptop, **Libraries** on the drawer and **Old site** in the frame.
+- Keep the four public office labels legible at rest. Place **Articles** on the papers, **Blog**
+  on the laptop, **Libraries** on the drawer and **Old site** in the frame. Keep the secret room
+  laptop free of visible labels and preserve its accessible name and focus outline.
 - Leave smaller discoveries such as the globe and Boxes free of visible labels and tooltips.
   Give each an accessible name. Reuse the warm glow that traces the silhouette on hover and
   keyboard focus. Compare it with the globe. The outline should disappear when interaction ends.
@@ -60,7 +61,7 @@ fine in daylight and leave an invisible click target or a shadow from an object 
 | Light the scene              | `tools/lighting.js` builds the daylight, lamp-off and lamp-only images. `office/room.js` models depth, `office/scene.js` sets materials and lights, and `office/shadows.js` softens orb shadows.                                 |
 | Change an interaction        | `index.html` and `office/style.css` define objects and outlines. `office/app.js` handles loading, navigation, lights and touch. `office/paint.js`, `office/clock.js` and `office/atmosphere.js` handle individual effects.       |
 | Update content               | `office/views.js` renders collections. `data/published.json` supplies the clippings, including the first visible article on the desk. `data/libraries.json` supplies the drawer. Preserve old `/#blocks` links to `/#libraries`. |
-| Work on posts or the archive | See `office/weblog.js` and `tools/posts.js`. New posts use `posts/<slug>.json`. Legacy entries live in `data/blog.json`. Keep the original layouts and all blocks from `data/blocks.json` available through `/classic/`.         |
+| Work on posts or the archive | See `office/weblog.js` and `tools/posts.js`. Posts use `posts/<slug>.json`. Keep `/classic/` independent of admin edits. Use `classic/listings.json`, its original images and all blocks from `data/blocks.json`.                      |
 | Work on the private desktop  | Read [room/README.md](room/README.md). The hosted room has a separate build and deployment. Site admin, Actions and the public build share `room/collections.js`. Keep drafts, credentials and private files off the public site.     |
 
 ## Adding, moving or replacing an object

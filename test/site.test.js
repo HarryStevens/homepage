@@ -62,6 +62,17 @@ test('the old site has the complete local catalog including full-size previews',
   ])
     assert.ok(!existsSync('dist/' + path))
 })
+test('all classic article thumbnails and local blog pages survive changes to the office', () => {
+  const archived = JSON.parse(read('classic/listings.json'))
+  const html = read('dist/classic/index.html')
+  for (const { img } of archived.published) {
+    assert.ok(html.includes(`background-image:url('/${img}')`))
+    assert.ok(readFileSync('dist/' + img).equals(readFileSync(img)), img)
+  }
+  for (const { url } of archived.blog) {
+    if (url.startsWith('/classic/blog/')) assert.ok(existsSync('dist' + url + 'index.html'))
+  }
+})
 test('the cabinet lists every project and its links in the configured order', () => {
   const projects = JSON.parse(read('data/libraries.json'))
   assert.equal(library.blocks, undefined)

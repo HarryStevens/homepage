@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { validatePost } from './posts.js'
-import { collectionNames, collectionJSON, validateCollection } from '../room/collections.js'
+import { prepareImages } from './clip-images.js'
+import {
+  collectionNames,
+  collectionJSON,
+  maxUploadFiles,
+  validateCollection,
+} from '../room/collections.js'
 
 function blobHash(bytes) {
   return createHash('sha1')
@@ -20,6 +26,13 @@ async function deploy(request) {
 export async function submitCollections(entry, request = github) {
   if (entry?.status !== 'queued') return
   const { collections, versions } = entry
+  const uploads = entry.uploads ?? {}
+  if (
+    typeof uploads !== 'object' ||
+    Array.isArray(uploads) ||
+    Object.keys(uploads).length > maxUploadFiles
+  )
+    return { status: 'invalid' }
   const names = Object.keys(collections ?? {})
   if (
     !names.length ||
@@ -39,6 +52,7 @@ export async function submitCollections(entry, request = github) {
   if (snapshot.truncated) throw Error('Incomplete repository tree.')
   const files = new Map(snapshot.tree.filter((f) => f.mode === '100644').map((f) => [f.path, f.sha]))
   const images = [...files.keys()].filter((path) => path.startsWith('img/'))
+  images.push(...Object.keys(uploads))
   const tree = []
   for (const name of names) {
     const rows = collections[name]
@@ -53,6 +67,28 @@ export async function submitCollections(entry, request = github) {
     if (current === blobHash(Buffer.from(content))) continue
     if (current !== versions[name]) return { status: 'conflict' }
     tree.push({ path, mode: '100644', type: 'blob', content })
+  }
+  // Validate the whole batch before sending any bytes to GitHub. A clip and
+  // its new artwork appear together, even if a previous attempt was interrupted.
+  let prepared
+  try {
+    prepared = await prepareImages(uploads, collections.published)
+  } catch {
+    return { status: 'invalid' }
+  }
+  const additions = []
+  for (const [path, bytes] of prepared) {
+    const existing = snapshot.tree.find((file) => file.path === path)
+    if (existing) {
+      if (files.get(path) !== blobHash(bytes)) return { status: 'conflict' }
+    } else additions.push([path, bytes])
+  }
+  for (const [path, bytes] of additions) {
+    const blob = await request('git/blobs', 'POST', {
+      encoding: 'base64',
+      content: bytes.toString('base64'),
+    })
+    tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha })
   }
   // On retry after a dispatch or receipt failure the files can already match.
   let commit = base.sha

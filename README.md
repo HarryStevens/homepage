@@ -13,7 +13,7 @@ npm run dev
 
 Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually on the same computer.
 
-Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. Open **Desktop** on the laptop. **Blog editor** saves local drafts and previews posts. **Site admin** lets you try edits to the three local collections in memory. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. Click the laptop to open its desktop. **Blog editor** saves local drafts and previews posts. **Site admin** lets you try edits to the three local collections in memory. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
 The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
@@ -45,7 +45,7 @@ The office chooses a composition by viewport width divided by height. The camera
 
 ## Write a post
 
-For the online editor, open the right bookcase and unlock [the writing room](room/README.md). Select **Desktop → Blog editor** to write, or **Desktop → Site admin** to [edit the public collections](room/README.md#edit-the-site). The room has its own installer. The instructions below cover the local editor.
+For the online editor, open the right bookcase and unlock [the writing room](room/README.md). Open the laptop and choose **Blog editor** to write or **Site admin** to [edit the current site and upload clip images](room/README.md#edit-the-site). The room has its own installer. The instructions below cover the local editor.
 
 1. Pull the latest `main` on your own computer and run `npm ci` after dependency changes. For the one-click review flow, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with GitHub.com access to HarryStevens/homepage.
 2. Run `npm run write` in the repository and open `http://127.0.0.1:4174/` on that computer. Use the exact address. The editor listens only on loopback and checks the request origin. Never expose this port publicly.
@@ -88,6 +88,6 @@ Actions deploys the tested artifact only after checking the current head of `mai
 - The bust uses the fifth mesh in `JulianHead_at4inches.obj` from [Julian’s Head](https://blocks.roadtolarissa.com/HarryStevens/a15fac8f9954e94fa32d243c596ab9a7). `julian.webp` is the Blender render. `julian.glb` is a simplified mesh in the same camera coordinates for the moving light and shadows.
 - `data/selection.json` lists 15 full-size previews. The gallery and classic site share the 960 × 500 PNGs in `office/assets/blocks/`, named by block ID. The classic site lists every entry from `data/blocks.json` in order. Its other previews are WebP copies of the original thumbnails in `classic/blocks/`. Bar Update Pattern on Canvas had no thumbnail, so its preview is a browser capture of the original chart.
 - The catalog in `data/blocks.json` records the Gist revision in each original thumbnail URL. To retrieve the source, use `https://codeload.github.com/gist/<id>/zip/<revision>`. Nine images are the original `preview.png` files. The two Math and Boxes experiments, Fun with Linear Gradients III, the Playfair chart, the clock and the traffic light shipped only 230 × 120 thumbnails. Their full-size previews are Chromium captures of the corresponding archived D3 code, framed to match the originals in `data/block-thumbnails/`. The Playfair capture uses SVG text offsets to preserve the path labels in current browsers.
-- `classic/index.html` preserves the earlier site’s layout. Its lists are rendered at build time. The framed screenshot in `office/assets/old.png` is a local capture. Some original embedded media still depends on third-party hosts.
+- `classic/index.html` preserves the earlier site’s layout. It uses a fixed copy of the original article and blog lists in `classic/listings.json`. The build keeps the original images even when a clip changes or leaves the current site. The framed screenshot in `office/assets/old.png` is a local capture. Some original embedded media still depends on third-party hosts.
 - Run `npm test` to build and check content, post safety, GitHub request construction and deployment. The local SFTP integration check runs where the OpenSSH server executable is installed.
 - Run `npm run test:browser` after a build for desktop, phone and lighting checks. Set CHROME_PATH to a local Chromium or Chrome executable if auto-detection fails, or install the matching browser with `npx playwright install chromium`. The tests start their own static server on port 3131.

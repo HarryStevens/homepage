@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
 const { articles, libraries, blog } = JSON.parse(readFileSync('dist/library.json', 'utf8'))
+const archived = JSON.parse(readFileSync('classic/listings.json', 'utf8'))
 test('office waits for the current painting and fonts across a resize', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   const phone = Promise.withResolvers()
@@ -207,6 +208,16 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.frame').click()
   await expect(page).toHaveTitle('Harry Stevens – Old website')
+  for (const [section, entries] of Object.entries(archived)) {
+    const cards = page.locator('#' + section + ' a')
+    await expect(cards.locator('.headline')).toHaveText(entries.map((item) => item.headline))
+    await expect(cards.locator('.dateline')).toHaveText(
+      entries.map(({ publication, date }) => (publication ? publication + ' | ' : '') + date),
+    )
+    expect(await cards.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(
+      entries.map((item) => item.url),
+    )
+  }
   const catalog = JSON.parse(readFileSync('data/blocks.json', 'utf8'))
   await expect(page.locator('#blocks .article')).toHaveCount(catalog.length)
   for (const width of [1280, 661, 660, 600, 411, 390, 320]) {
@@ -1104,14 +1115,8 @@ test('local posts follow the weblog and classic index styles', async ({ page, co
     await page.locator(`#blog a[href="/classic${post.url}"]`).click()
     const classic = await opened
     await expect(classic.locator('.header h1')).toHaveText('Harry Stevens')
-    // The archive keeps the original title even if its directory entry was edited.
-    const original = readFileSync('.' + post.url + 'index.html', 'utf8')
-    const title = await classic.evaluate(
-      (html) =>
-        new DOMParser().parseFromString(html, 'text/html').querySelector('.blog-wrapper h1').textContent,
-      original,
-    )
-    await expect(classic.locator('.blog-wrapper h1')).toHaveText(title)
+    const original = archived.blog.find((item) => item.url === '/classic' + post.url)
+    await expect(classic.locator('.blog-wrapper h1')).toHaveText(original.headline)
     await expect(classic.locator('.blog-wrapper pre code').first()).toBeVisible()
     await classic.close()
   }

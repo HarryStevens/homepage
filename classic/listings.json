@@ -1,0 +1,224 @@
+{
+  "published": [
+    {
+      "headline": "Inside the Quest to Mine the Bottom of the Sea",
+      "publication": "The New York Times",
+      "date": "3 June, 2026",
+      "url": "https://www.nytimes.com/interactive/2026/06/03/climate/deep-sea-mining-tests-hidden-gem.html",
+      "img": "img/deepsea.gif"
+    },
+    {
+      "headline": "China is Outpacing the U.S. on Nuclear Power",
+      "publication": "The New York Times",
+      "date": "22 October, 2025",
+      "url": "https://www.nytimes.com/interactive/2025/10/22/climate/china-us-nuclear-energy-race.html",
+      "img": "img/china-nuclear.jpg"
+    },
+    {
+      "headline": "The real reason climate disasters are getting more expensive",
+      "publication": "The Washington Post",
+      "date": "24 October, 2024",
+      "url": "https://www.washingtonpost.com/climate-environment/interactive/2024/billion-dollar-disasters-climate-change-economy/",
+      "img": "img/disaster-debate.jpg"
+    },
+    {
+      "headline": "Bishop vanished. His species can still be saved.",
+      "publication": "The Washington Post",
+      "date": "11 May, 2024",
+      "url": "https://www.washingtonpost.com/climate-environment/interactive/2024/north-atlantic-right-whale-species-challenges/",
+      "img": "img/whalejourney.jpg"
+    },
+    {
+      "headline": "Bird populations are declining. Some are in your neighborhood.",
+      "publication": "The Washington Post",
+      "date": "17 January, 2024",
+      "url": "https://www.washingtonpost.com/climate-environment/interactive/2024/bird-population-decline-united-states-maps/",
+      "img": "img/birdtrends.jpg"
+    },
+    {
+      "headline": "Will global warming make temperature less deadly?",
+      "publication": "The Washington Post",
+      "date": "16 February, 2023",
+      "url": "https://www.washingtonpost.com/climate-environment/interactive/2023/hot-cold-extreme-temperature-deaths/",
+      "img": "img/hotcold-promo.jpg"
+    },
+    {
+      "headline": "Can computer simulations help fix democracy?",
+      "publication": "The Washington Post",
+      "date": "22 August, 2022",
+      "url": "https://www.washingtonpost.com/politics/interactive/2022/algorithmic-redistricting/",
+      "img": "img/democracytech.gif"
+    },
+    {
+      "headline": "Who’s afraid of elemental power?",
+      "publication": "The Washington Post",
+      "date": "28 April, 2022",
+      "url": "https://www.washingtonpost.com/business/interactive/2022/nuclear-power-fear/",
+      "img": "img/nukefear.png"
+    },
+    {
+      "headline": "Rhode Island is about to get hosed",
+      "publication": "The Washington Post",
+      "date": "14 April, 2021",
+      "url": "https://www.washingtonpost.com/politics/interactive/2021/how-apportionment-works/",
+      "img": "img/apportionment-promo.jpg"
+    },
+    {
+      "headline": "How America can build herd immunity to the coronavirus",
+      "publication": "The Washington Post",
+      "date": "7 August, 2020",
+      "url": "https://www.washingtonpost.com/graphics/2020/health/coronavirus-herd-immunity-simulation-vaccine/",
+      "img": "img/herd-immunity.jpg"
+    },
+    {
+      "headline": "Why outbreaks like coronavirus spread exponentially",
+      "publication": "The Washington Post",
+      "date": "14 March, 2020",
+      "url": "https://www.washingtonpost.com/graphics/2020/world/corona-simulator/",
+      "img": "img/coronasim.jpg"
+    },
+    {
+      "headline": "Israeli moon landing to mark milestone in lunar exploration",
+      "publication": "Axios",
+      "date": "9 April, 2019",
+      "url": "https://graphics.axios.com/2019-03-19-spinny-moon/index.html",
+      "img": "img/spinny-moon.gif"
+    },
+    {
+      "headline": "Corporate America leans GOP in 2018 midterms",
+      "publication": "Axios",
+      "date": "1 November, 2018",
+      "url": "https://graphics.axios.com/2018-10-09-corporate-contributions/index.html",
+      "img": "img/corporate-contributions.png"
+    },
+    {
+      "headline": "All the planets we've found in the Milky Way — so far",
+      "publication": "Axios",
+      "date": "6 October, 2018",
+      "url": "https://graphics.axios.com/2018-09-28-exoplanets/index.html",
+      "img": "img/exoplanets.png"
+    },
+    {
+      "headline": "Seven decades after independence, most Dalit farmers still landless",
+      "publication": "Hindustan Times",
+      "date": "3 February, 2018",
+      "url": "https://www.hindustantimes.com/interactives/dalit-farmers-landless-agricultural-labourers-minimum-support-price/",
+      "img": "img/dalit-map.png"
+    },
+    {
+      "headline": "The Forsaken",
+      "publication": "Hindustan Times",
+      "date": "11 May, 2016",
+      "url": "http://www.hindustantimes.com/static/deaths-door/the-forsaken-death-penalty.html",
+      "img": "img/barbed-wire-wall.png"
+    },
+    {
+      "headline": "NYPD oversight agency staffed by young, untested investigators",
+      "publication": "The New York World",
+      "date": "24 June, 2015",
+      "url": "https://web.archive.org/web/20170608204244/http://www.thenewyorkworld.com/2015/06/25/intense-scrutiny-young-untested-staff-ccrb-tasked-investigating-police-misconduct/",
+      "img": "img/nypd.jpg"
+    },
+    {
+      "headline": "Black tenant alleges racism at Utah apartment building",
+      "publication": "The Salt Lake Tribune",
+      "date": "23 August, 2014",
+      "url": "http://archive.sltrib.com/story.php?ref=/sltrib/news/58321513-78/coleman-friendship-manor-housing.html.csp",
+      "img": "img/jack-coleman.png"
+    },
+    {
+      "headline": "Where life is: The search for a planet like ours",
+      "publication": "The Atlantic",
+      "date": "11 June, 2014",
+      "url": "http://www.theatlantic.com/technology/archive/2014/06/where-life-is-the-search-for-a-planet-like-ours/372595/",
+      "img": "img/kepler-10b.jpg"
+    }
+  ],
+  "blog": [
+    {
+      "headline": "Harry Stevens Joins Climate Desk",
+      "date": "23 January, 2025",
+      "url": "https://www.nytco.com/press/harry-stevens-joins-climate-desk/"
+    },
+    {
+      "headline": "What to Think - and do - About “Billion-Dollar Weather and Climate Disasters”",
+      "date": "24 October, 2024",
+      "url": "https://revkin.substack.com/p/what-to-think-and-do-about-billion"
+    },
+    {
+      "headline": "Practical Significance podcast: Data Is My Superpower",
+      "date": "1 October, 2024",
+      "url": "https://magazine.amstat.org/blog/podcast/practical-significance-episode-46-data-is-my-superpower-a-conversation-with-the-excellence-in-statistical-reporting-award-recipient/"
+    },
+    {
+      "headline": "Harry Stevens recognized with 2024 Excellence in Statistical Reporting Award from the American Statistical Association",
+      "date": "14 August, 2024",
+      "url": "https://www.washingtonpost.com/pr/2024/08/14/harry-stevens-recognized-with-2024-excellence-statistical-reporting-award-rom-american-statistical-association/"
+    },
+    {
+      "headline": "Stats + Stories: The Washington Post Climate Lab",
+      "date": "18 April, 2024",
+      "url": "https://statsandstories.net/environment1/the-washington-post-climate-lab/"
+    },
+    {
+      "headline": "Washington Post Graphics recognized at Malofiej International Infographics Awards",
+      "date": "21 June, 2021",
+      "url": "https://www.washingtonpost.com/pr/2021/06/21/washington-post-graphics-recognized-malofiej-international-infographics-awards/"
+    },
+    {
+      "headline": "Eight Columbians Awarded 2020 Pulitzer Prizes",
+      "date": "11 May, 2020",
+      "url": "https://alumni.columbia.edu/news/eight-columbians-awarded-2020-pulitzer-prizes"
+    },
+    {
+      "headline": "The Changelog podcast: Visualizing the spread of Coronavirus",
+      "date": "13 April, 2020",
+      "url": "https://changelog.com/podcast/390"
+    },
+    {
+      "headline": "Introducing d3-geo-scale-bar",
+      "date": "10 February, 2020",
+      "url": "https://observablehq.com/@harrystevens/introducing-d3-geo-scale-bar"
+    },
+    {
+      "headline": "Mapping gridded data with a Voronoi diagram",
+      "date": "16 May, 2019",
+      "url": "https://observablehq.com/@harrystevens/mapping-gridded-data-with-a-voronoi-diagram"
+    },
+    {
+      "headline": "Introducing d3-regression",
+      "date": "8 April, 2019",
+      "url": "https://observablehq.com/@harrystevens/introducing-d3-regression"
+    },
+    {
+      "headline": "A method for directly labelling lines on line charts",
+      "date": "19 January, 2019",
+      "url": "https://beta.observablehq.com/@harrystevens/directly-labelling-lines"
+    },
+    {
+      "headline": "TEDx Talk: How to turn a Bollywood song into a bar chart",
+      "date": "14 May, 2018",
+      "url": "https://www.youtube.com/watch?v=tzNM0hjQ9CI"
+    },
+    {
+      "headline": "Information is Beautiful Awards, 2017",
+      "date": "2 December, 2017",
+      "url": "https://www.informationisbeautifulawards.com/news/262-the-winners-people-language-identity"
+    },
+    {
+      "headline": "Introducing “party-time”: An npm package for converting Indian political party names",
+      "date": "12 July, 2017",
+      "url": "/classic/blog/introducing-party-time-an-npm-package-for-converting-indian-political-party-names/"
+    },
+    {
+      "headline": "How I built a Twitter bot that tweets 100-year-old New York Times articles",
+      "date": "28 April, 2017",
+      "url": "/classic/blog/how-i-built-a-twitter-bot-that-tweets-100-year-old-new-york-times-articles/"
+    },
+    {
+      "headline": "Hindustan Times bags 3 infographics awards at Malofiej",
+      "date": "3 April, 2017",
+      "url": "https://www.hindustantimes.com/india-news/hindustan-times-bags-3-infographics-awards-at-malofiej/story-p228qXRCNlN3AlLp4pFv5M.html"
+    }
+  ]
+}
