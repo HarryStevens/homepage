@@ -588,15 +588,6 @@ button.art-cup:is(:hover, :focus-visible) svg {
   stroke-width: 1.6;
   filter: drop-shadow(0 0 2px #ffdf89) drop-shadow(0 0 7px #ffac31);
 }
-.art-cup span {
-  visibility: hidden;
-  left: 100%;
-  top: -12px;
-  text-shadow: 0 1px 4px #150800, 0 0 6px #150800;
-}
-.art-cup:is(:hover, :focus-visible) span {
-  visibility: visible;
-}
 @media (hover: none) {
   button.object:hover svg {
     opacity: 0;
@@ -735,7 +726,7 @@ body:has(#paint[open]) {
 body:has(#paint[open]) #office {
   mask: url(#paper);
 }
-body:has(#paint[open]) :is(#orb, .object svg, .art-cup span) {
+body:has(#paint[open]) :is(#orb, .object svg) {
   visibility: hidden;
 }
 #paint {
@@ -834,8 +825,15 @@ body:has(#paint[open]) :is(#orb, .object svg, .art-cup span) {
   width: 32px;
   height: 32px;
 }
+.paint-undo:disabled {
+  cursor: default;
+}
+.paint-undo:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
 .paint-buttons [aria-pressed='true'],
-.paint-buttons button:active,
+.paint-buttons button:enabled:active,
 .paint-back:active {
   box-shadow: var(--inset);
   padding-top: 2px;
@@ -889,17 +887,17 @@ body:has(#paint[open]) :is(#orb, .object svg, .art-cup span) {
   outline: 2px dotted black;
   outline-offset: -4px;
 }
-#paint button:hover {
+#paint button:enabled:hover {
   outline: 1px solid #000;
   outline-offset: -1px;
 }
-@media (max-width: 650px), (max-height: 550px) {
+@media (max-width: 650px), (max-height: 600px) {
   #paint {
     --left: max(8px, env(safe-area-inset-left));
     --top: max(8px, env(safe-area-inset-top));
   }
 }
-@media (max-height: 550px) {
+@media (max-height: 600px) {
   .paint-tools {
     width: 120px;
     top: calc(50% + 22px);
@@ -908,19 +906,27 @@ body:has(#paint[open]) :is(#orb, .object svg, .art-cup span) {
     grid-template-columns: 1fr 1fr;
   }
   .paint-color {
-    margin: 0;
+    grid-column: 1 / -1;
+    margin-top: 4px;
   }
   .paint-color input {
-    height: 38px;
+    height: 22px;
   }
   .swatches {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-@media (max-height: 314px) {
+@media (max-height: 330px) {
   .paint-tools {
-    max-height: calc(100% - var(--top) - 52px);
+    top: calc(50% + 24px);
+    max-height: calc(100% - var(--top) - 56px);
     overflow: auto;
+  }
+  .paint-buttons button {
+    height: 40px;
+  }
+  .swatches button {
+    height: 24px;
   }
 }
 /* Clippings on the desktop */

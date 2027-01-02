@@ -213,9 +213,11 @@ test('the art cup lets visitors paint, erase the room, repaint and return', asyn
   await expect(page.locator('#room')).toHaveClass(/lit/)
   const cup = page.getByRole('button', { name: 'Paint', exact: true })
   await cup.hover()
+  await expect(cup.locator('span')).toHaveCount(0)
   await expect(cup.locator('svg')).toHaveCSS('opacity', '1')
   const paint = page.getByRole('dialog', { name: 'Paint' })
   const tool = (name) => paint.getByRole('button', { name, exact: true })
+  const undo = tool('Undo')
   const drag = async (x, y, endX, endY) => {
     await page.mouse.move(x, y)
     await page.mouse.down()
@@ -230,11 +232,14 @@ test('the art cup lets visitors paint, erase the room, repaint and return', asyn
   }
   const before = await screen()
   await cup.click()
+  await expect(undo).toBeDisabled()
   await expect(tool('Pencil')).toHaveAttribute('aria-pressed', 'true')
   await drag(705, 575, 810, 575)
+  const pencil = await screen()
   await tool('Paintbrush').click()
   await tool('Cyan').click()
   await drag(705, 600, 810, 600)
+  const both = await screen()
   await tool('Eraser').click()
   await drag(760, 570, 760, 630)
   await expect(page.locator('#inside')).toBeHidden()
@@ -258,19 +263,48 @@ test('the art cup lets visitors paint, erase the room, repaint and return', asyn
   await expect(tool('Paintbrush')).toHaveAttribute('aria-pressed', 'true')
   await page.mouse.click(760, 600)
   expect(rgb(760, 600, await screen())).toEqual([254, 71, 11])
+  await page.keyboard.press('Meta+z')
+  expect(await screen()).toEqual(painted)
+  await page.keyboard.press('Control+Shift+z')
+  expect(await screen()).toEqual(painted)
+  // Undoing a second, overlapping erasure should preserve the first one.
+  await tool('Eraser').click()
+  await drag(720, 600, 795, 600)
+  await undo.click()
+  expect(await screen()).toEqual(painted)
+  await page.keyboard.press('Control+z')
+  expect(await screen()).toEqual(both)
+  await expect(tool('Eraser')).toHaveAttribute('aria-pressed', 'true')
+  await undo.click()
+  expect(await screen()).toEqual(pencil)
+  await page.keyboard.press('Meta+z')
+  await expect(undo).toBeDisabled()
+  expect(await screen()).toEqual(before)
+  await page.mouse.click(760, 600)
+  await expect(undo).toBeEnabled()
   await tool('Back to office').click()
   await expect(paint).toBeHidden()
   await expect(cup).toBeFocused()
   expect(await screen()).toEqual(before)
   await page.keyboard.press('Enter')
   await expect(paint).toBeVisible()
+  await expect(undo).toBeDisabled()
   expect(await screen()).toEqual(before)
   await page.keyboard.press('Escape')
+  expect(
+    await page.evaluate(() =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true }),
+      ),
+    ),
+  ).toBe(true)
   await page.locator('.laptop').click()
   await expect(page.locator('.entry').first()).toBeVisible()
   expect(errors).toEqual([])
 })
-test('Paint covers the panorama without exposing the checkerboard behind the shelves', async ({ page }) => {
+test('Paint covers the panorama without exposing the checkerboard behind the shelves', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1720, height: 560 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
@@ -541,6 +575,10 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await page.touchscreen.tap(200, 330)
   const dot = await page.screenshot({ clip: { x: 198, y: 328, width: 4, height: 4 } })
   expect((await sharp(dot).stats()).channels.slice(0, 3).map((c) => c.mean)).toEqual([255, 57, 57])
+  await page.getByRole('button', { name: 'Eraser' }).tap()
+  await page.touchscreen.tap(200, 330)
+  await page.getByRole('button', { name: 'Undo' }).tap()
+  expect(await page.screenshot({ clip: { x: 198, y: 328, width: 4, height: 4 } })).toEqual(dot)
   await page.getByRole('button', { name: 'Back to office' }).tap()
   await page.touchscreen.tap(190, 700)
   await expect(page.locator('#inside')).toBeHidden()

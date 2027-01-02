@@ -37,6 +37,11 @@
     <path fill="#0736bb" d="M1 14L3 11H4V12H6L5 14Z"/>
     <path fill="#3fcdff" d="M1 14L3 11H4L3 14Z"/>
   </symbol>
+  <symbol id="undo" viewBox="0 0 16 16">
+    <path fill="#111" d="M1 7L7 1V4H11V5H13V6H14V8H15V12H14V14H13V15H9V14H10V13H11V10H10V9H7V12H6Z"/>
+    <path fill="#194fc1" d="M2 7L6 3V5H11V6H13V8H14V12H13V14H11V13H12V10H11V9H10V8H6V11Z"/>
+    <path fill="#68d6ff" d="M2 7L6 3V5H11V6H13V8H12V7H10V6H5V5L3 7Z"/>
+  </symbol>
   <symbol id="eraser" viewBox="0 0 16 16">
     <path fill="#171111" d="M0 10L9 1H12L16 5V7L8 15H4L0 12Z"/>
     <path fill="#ffb2b0" d="M1 10L9 2H12L14 5L6 13H4Z"/>

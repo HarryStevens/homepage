@@ -25,6 +25,8 @@ export function setupPaint(cup, dialog) {
   const tools = dialog.querySelectorAll('[data-tool]')
   const palette = dialog.querySelector('.swatches')
   const color = dialog.querySelector('input')
+  const undoButton = dialog.querySelector('.paint-undo')
+  const strokes = []
   let tool, pen, stroke
 
   function select(name) {
@@ -71,46 +73,82 @@ export function setupPaint(cup, dialog) {
   dialog.querySelector('.paint-back').onclick = () => dialog.close()
   dialog.onclose = () => {
     stroke = null
+    strokes.length = 0
+    undoButton.disabled = true
     cuts.replaceChildren()
     canvas.width = canvas.height = 0
   }
+
+  function configure({ rect, tool, color }) {
+    ctx.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0)
+    ctx.lineWidth = sizes[tool]
+    ctx.fillStyle = ctx.strokeStyle = color
+    ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over'
+  }
+
+  function segment({ x, y }, previous) {
+    ctx.beginPath()
+    if (!previous) {
+      // A tap needs a dot even in browsers that skip zero-length lines.
+      ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2)
+      ctx.fill()
+    } else {
+      ctx.moveTo(previous.x, previous.y)
+      ctx.lineTo(x, y)
+      ctx.stroke()
+    }
+  }
+
+  // Keep points instead of full-screen snapshots. Each eraser stroke owns
+  // its hole in the office mask, so earlier overlapping holes stay intact.
+  function undo() {
+    if (!strokes.length) return
+    stroke = null
+    strokes.pop().cut?.remove()
+    undoButton.disabled = !strokes.length
+    ctx.resetTransform()
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    for (const entry of strokes) {
+      configure(entry)
+      entry.points.forEach((point, i) => segment(point, entry.points[i - 1]))
+    }
+  }
+  undoButton.onclick = undo
+  document.addEventListener('keydown', (event) => {
+    if (!dialog.open || event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey)
+      return
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault()
+      undo()
+    }
+  })
 
   function draw(event) {
     if (event.pointerId !== stroke?.id) return
     const x = event.clientX - stroke.rect.left
     const y = event.clientY - stroke.rect.top
-    if (x === stroke.x && y === stroke.y) return
-    ctx.beginPath()
-    if (stroke.x == null) {
-      // A tap needs a dot even in browsers that skip zero-length lines.
-      ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2)
-      ctx.fill()
-    } else {
-      ctx.moveTo(stroke.x, stroke.y)
-      ctx.lineTo(x, y)
-      ctx.stroke()
-    }
+    const previous = stroke.points.at(-1)
+    if (previous && x === previous.x && y === previous.y) return
+    const point = { x, y }
+    stroke.points.push(point)
+    segment(point, previous)
     if (stroke.cut) {
-      const point = cuts.ownerSVGElement.createSVGPoint()
-      point.x = x
-      point.y = y
-      if (stroke.x == null) stroke.cut.points.appendItem(point)
-      stroke.cut.points.appendItem(point)
+      const vertex = cuts.ownerSVGElement.createSVGPoint()
+      vertex.x = x
+      vertex.y = y
+      if (!previous) stroke.cut.points.appendItem(vertex)
+      stroke.cut.points.appendItem(vertex)
     }
-    stroke.x = x
-    stroke.y = y
   }
   canvas.onpointerdown = (event) => {
     if (event.button !== 0 || stroke) return
     canvas.setPointerCapture(event.pointerId)
     const rect = canvas.getBoundingClientRect()
-    stroke = { id: event.pointerId, rect }
-    const erase = tool === 'eraser'
-    ctx.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0)
-    ctx.lineWidth = sizes[tool]
-    ctx.fillStyle = ctx.strokeStyle = color.value
-    ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over'
-    if (erase) {
+    stroke = { id: event.pointerId, rect, tool, color: color.value, points: [] }
+    strokes.push(stroke)
+    undoButton.disabled = false
+    configure(stroke)
+    if (tool === 'eraser') {
       // Cut the same stroke out of the live office beneath the ink. New
       // paint can cover the exposed paper without bringing the room back.
       stroke.cut = document.createElementNS(cuts.namespaceURI, 'polyline')

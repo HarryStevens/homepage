@@ -10,8 +10,8 @@
     />
     <title>Harry Stevens</title>
     <link rel="icon" href="/img/favicon.ico" />
-    <link rel="stylesheet" href="/style.css?v=paint" />
-    <script type="module" src="/app.js?v=paint"></script>
+    <link rel="stylesheet" href="/style.css?v=paint-undo" />
+    <script type="module" src="/app.js?v=paint-undo"></script>
   </head>
   <body>
     <main id="office">
@@ -213,13 +213,12 @@
               <path d="M465 495V554a5 5 0 1 0 .1 0" />
             </svg>
           </button>
-          <button class="object art-cup" aria-haspopup="dialog" aria-controls="paint">
+          <button class="object art-cup" aria-label="Paint" aria-haspopup="dialog" aria-controls="paint">
             <svg viewBox="495 506 70 160" preserveAspectRatio="none" aria-hidden="true">
               <path
                 d="M506 601Q502 597 510 596L497 556L496 536L506 553L522 600H523L524 563L525 536Q519 527 525 519Q531 513 532 507Q538 527 532 536V596L545 555Q547 550 551 551L561 554Q565 555 563 560L550 596Q556 598 551 602V659Q551 666 529 665Q504 665 505 659Z"
               />
             </svg>
-            <span>Paint</span>
           </button>
           <button class="object switch" aria-label="Lights" aria-pressed="true">
             <svg viewBox="1180 407 36 62" preserveAspectRatio="none" aria-hidden="true">
@@ -244,17 +243,26 @@
       <canvas aria-label="Draw on the office"></canvas>
       <div class="paint-tools" role="group" aria-label="Drawing tools">
         <div class="paint-title" aria-hidden="true">
-          <svg><use href="/assets/paint.svg#palette" /></svg>Paint
+          <svg><use href="/assets/paint.svg?v=undo#palette" /></svg>Paint
         </div>
         <div class="paint-buttons">
           <button data-tool="pencil" title="Pencil" aria-label="Pencil" aria-pressed="true" autofocus>
-            <svg aria-hidden="true"><use href="/assets/paint.svg#pencil" /></svg>
+            <svg aria-hidden="true"><use href="/assets/paint.svg?v=undo#pencil" /></svg>
           </button>
           <button data-tool="brush" title="Paintbrush" aria-label="Paintbrush" aria-pressed="false">
-            <svg aria-hidden="true"><use href="/assets/paint.svg#brush" /></svg>
+            <svg aria-hidden="true"><use href="/assets/paint.svg?v=undo#brush" /></svg>
           </button>
           <button data-tool="eraser" title="Eraser" aria-label="Eraser" aria-pressed="false">
-            <svg aria-hidden="true"><use href="/assets/paint.svg#eraser" /></svg>
+            <svg aria-hidden="true"><use href="/assets/paint.svg?v=undo#eraser" /></svg>
+          </button>
+          <button
+            class="paint-undo"
+            title="Undo (⌘Z or Ctrl+Z)"
+            aria-label="Undo"
+            aria-keyshortcuts="Meta+Z Control+Z"
+            disabled
+          >
+            <svg aria-hidden="true"><use href="/assets/paint.svg?v=undo#undo" /></svg>
           </button>
           <label class="paint-color" title="Choose a color">
             <input type="color" aria-label="Choose a color" value="#ff3939" />
