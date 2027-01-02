@@ -7,7 +7,7 @@ function rebuild() {
   execFileSync(process.execPath, ['tools/build.js'], { stdio: 'inherit' })
 }
 rebuild()
-const server = spawn('python3', ['-m', 'http.server', '3000', '--directory', 'dist'], {
+const server = spawn('python3', ['tools/serve-dev.py'], {
   stdio: 'inherit',
 })
 let timer
@@ -26,4 +26,8 @@ const watcher = watch('.', { recursive: true }, (_, path) => {
     }
   }, 200)
 })
-server.on('exit', () => watcher.close())
+server.on('exit', (code) => {
+  clearTimeout(timer)
+  watcher.close()
+  process.exitCode = code ?? 1
+})
