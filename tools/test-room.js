@@ -84,10 +84,29 @@ try {
   await page.getByText('Incorrect password.').waitFor()
   assert.equal(await page.locator('#laptop').count(), 0)
 
+  // Hold the authenticated painting back until we have inspected the first frame.
+  async function enterRoom(tab, trigger, scene) {
+    const held = Promise.withResolvers()
+    await tab.route(/\/\?scene=/, (route) => held.resolve(route), { times: 1 })
+    const label = tab.locator('#laptop span')
+    const navigation = trigger()
+    await label.waitFor({ state: 'attached' })
+    const painting = await held.promise
+    try {
+      const requested = painting.request().url()
+      assert.ok(requested.endsWith('?scene=' + scene))
+      assert.equal(await label.isVisible(), false, 'Editor label must wait for the room artwork')
+      assert.ok(await tab.locator('#exit').isVisible())
+    } finally {
+      await painting.continue()
+    }
+    await navigation
+    await label.waitFor({ state: 'visible' })
+  }
+
   await page.fill('#password', 'example password')
   await key('7').click()
-  await page.click('button[type=submit]')
-  await page.waitForSelector('#laptop')
+  await enterRoom(page, () => page.click('button[type=submit]'), 'wide')
   assert.equal(await page.locator('#editor, .ql-editor').count(), 0)
   await page.waitForFunction(() => getComputedStyle(document.body, '::after').visibility === 'hidden')
   assert.equal((await page.request.get(url + '/?scene=config')).status(), 404)
@@ -129,7 +148,7 @@ try {
   await page.fill('#title', 'Example')
   await page.locator('.ql-editor').fill('A winter evening.')
   // Returning to the room flushes edits made inside the autosave delay.
-  await page.click('#back-to-room')
+  await enterRoom(page, () => page.click('#back-to-room'), 'wide')
   await page.click('#laptop')
   await page.waitForSelector('#library option[value^="drafts/"]', { state: 'attached' })
   await page.selectOption('#library', { label: 'Example' })
@@ -196,12 +215,15 @@ try {
   }
   await phone.fill('#password', 'example password')
   await phone.getByRole('button', { name: '7', exact: true }).tap()
-  await phone.tap('button[type=submit]')
-  await phone.waitForSelector('#laptop')
+  await enterRoom(phone, () => phone.tap('button[type=submit]'), 'phone')
   assert.equal(await phone.evaluate(() => getComputedStyle(document.body, '::after').content), 'none')
   await phone.tap('#laptop')
   await phone.waitForSelector('.ql-editor')
-  await phone.tap('#back-to-room')
+  await enterRoom(phone, () => phone.tap('#back-to-room'), 'phone')
+  // Failed artwork must not lock the visitor out of the editor or exit.
+  await phone.route(/\/\?scene=phone$/, (route) => route.abort(), { times: 1 })
+  await phone.reload()
+  await phone.waitForSelector('#laptop span')
   await phone.tap('#exit')
   await phone.waitForURL('https://www.harryjstevens.com/')
   assert.equal((await phone.request.get(url + '/?scene=phone')).status(), 401)
