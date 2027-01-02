@@ -1021,6 +1021,23 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
         problems.push('scrollable')
       const clock = room.querySelector('.clock').getBoundingClientRect()
       if (Math.abs(clock.width - clock.height) > 0.1) problems.push('distorted clock')
+      // Probe the base in painting coordinates, including the two foreground overlaps.
+      const path = room.querySelector('.timepiece path')
+      const layout = room.dataset.layout
+      const wide = layout === 'study' || layout === 'panorama'
+      for (const [x, target] of [
+        [616, layout === 'landscape' ? '.lamp' : '.timepiece'],
+        [630, '.timepiece'],
+        [680, wide ? '.laptop' : '.timepiece'],
+        [744, wide ? '.laptop' : '.timepiece'],
+      ]) {
+        const point = new DOMPoint(x, 488)
+        if (path.isPointInFill(point) !== (target === '.timepiece'))
+          problems.push('incorrect clock outline at ' + x)
+        const screen = point.matrixTransform(path.getScreenCTM())
+        if (!document.elementFromPoint(screen.x, screen.y)?.closest(target))
+          problems.push('expected ' + target + ' at clock base ' + x)
+      }
       return { layout: room.dataset.layout, problems }
     }, enabled)
     layouts.add(result.layout)

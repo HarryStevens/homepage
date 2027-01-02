@@ -458,6 +458,10 @@ svg {
 .mantel-books {
   z-index: 2;
 }
+/* Give the exposed clock base priority over the lamp and laptop's wider tap areas. */
+.timepiece {
+  z-index: 4;
+}
 /* The bust stands between the glass and the viewer. */
 #room:not(.compact) .window svg {
   mask:

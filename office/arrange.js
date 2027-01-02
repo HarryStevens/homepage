@@ -1,5 +1,14 @@
 import { doorBounds, doorNotch, identity, layoutFor, picturePlacement, project } from './layouts.js'
 
+function clockOutline(layout) {
+  const top = 'M610 463Q639 457 639 419A40 38 0 0 1 720 419Q722 456 751 462'
+  // The original painting has the laptop in front. The compact rooms restore
+  // the full base, with just the lamp finial crossing its left edge in landscape.
+  if (!layout.table) return top + 'V485H645Q638 485 637 492H610Z'
+  if (layout.id === 'landscape') return top + 'V492H620Q621 489 625 486Q624 479 610 478Z'
+  return top + 'V492H610Z'
+}
+
 export function arrange(room, state, onResize) {
   const stage = room.parentElement
   const get = (name) => room.querySelector('.' + name)
@@ -89,6 +98,7 @@ export function arrange(room, state, onResize) {
       const visible = transform && !(name === 'mantel-books' && layout.id === 'phone')
       set(el, visible && project(transform, shape), name === 'plant' ? name : null)
     }
+    get('timepiece path').setAttribute('d', clockOutline(layout))
     set(get('clock'), project(clock, [643, 386.75, 72.25, 72.25]), 'clock')
     for (const name of ['snow', 'big-ben']) set(get(name), project(window, [0, 93, 300, 464]))
     set(get('steam'), project(lamp, [420, 540, 100, 130]), 'steam')
