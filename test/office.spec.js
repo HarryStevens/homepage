@@ -595,9 +595,26 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     await page.goto(room + '?editor')
     await expect(page.locator('#password')).toBeVisible()
     await expect(page.locator('.ql-editor')).toHaveCount(0)
-    await page.getByRole('button', { name: '1', exact: true }).click()
+    // Empty unlock is dev-only. Exercise the animated return as well as
+    // the reduced-motion exit above.
+    await expect(page.locator('#password')).toHaveValue('')
     await page.click('button[type=submit]')
     await expect(page.locator('#laptop')).toBeVisible()
+    await expect(page.locator('.routes')).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.route(room + '?action=logout', (route) => route.fulfill({ status: 503 }), { times: 1 })
+    await page.click('#exit')
+    await expect(page.getByRole('alert')).toContainText('Could not lock')
+    await expect(page.locator('#exit')).toBeEnabled()
+    await page.click('#exit')
+    await expect(page.locator('.leaving .scene')).toHaveCSS('animation-name', 'retreat')
+    await page.waitForFunction(() => {
+      const room = document.querySelector('.leaving main')
+      return room && Number(getComputedStyle(room).opacity) < 1
+    })
+    await expect(page).toHaveURL(office)
+    await expect(page.locator('.bookcase')).toBeVisible()
+    expect((await drafts()).status()).toBe(401)
   } finally {
     if (dev.exitCode === null) {
       dev.kill()

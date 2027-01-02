@@ -46,6 +46,7 @@ server.on('exit', (code) => {
   clearTimeout(timer)
   watcher.close()
   room?.close()
+  room?.closeAllConnections()
   process.exitCode = code ?? (server.killed ? 0 : 1)
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.kill())

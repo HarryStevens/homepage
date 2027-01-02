@@ -2,7 +2,7 @@
 
 The office and the editor are separate builds. The public artifact never includes the PHP service, login configuration, or drafts. The local Node editor still works independently.
 
-Run `npm run dev` and open `http://localhost:3000/`. Open the right bookcase and enter any nonempty password. A single tap on a number works. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+Run `npm run dev` and open `http://localhost:3000/`. Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
 On the hosted site, open the bookcase on the right of the office. Type, paste or autofill the existing password in the keypad display. You can also enter digits with the keys, use Backspace to correct a digit or press C to clear the field. Unlock opens the room. Select **Blog editor** on the laptop to write. **← Secret room** saves pending edits before leaving the editor. Use **Lock & exit** in the room to end the session and return to the office.
 

@@ -13,7 +13,7 @@ npm run dev
 
 Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually on the same computer.
 
-Open the right bookcase and enter any nonempty password. A single tap on a number works. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
 The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 

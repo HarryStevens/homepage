@@ -6,7 +6,7 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'none'; frame-src 'self' https://www.harryjstevens.com; form-action 'self'; base-uri 'none'; object-src 'none'");
 $local = PHP_SAPI === 'cli-server' && $_SERVER['REMOTE_ADDR'] === '127.0.0.1';
 $origin = $local ? 'http://127.0.0.1:4186' : 'https://write.harryjstevens.com';
 if ((!$local && ($_SERVER['HTTPS'] ?? '') !== 'on') ||

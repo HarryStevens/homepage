@@ -54,8 +54,15 @@ async function reveal(layout) {
     progress.hidden = true
     return
   }
+  // Hand off from the exit animation only once the real office is painted.
+  const returning = location.hash === '#office'
+  if (returning) stage.style.transition = 'none'
   stage.inert = false
   arrival.remove()
+  if (returning) {
+    if (window !== window.top) window.parent.postMessage('office-ready', '*')
+    else history.replaceState(history.state, '', location.pathname + location.search)
+  }
 }
 
 arrange(room, state, () => {

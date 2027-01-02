@@ -311,14 +311,6 @@
   width: calc(var(--width) / var(--w) * 100%);
   height: calc(var(--height) / var(--h) * 100%);
 }
-.routes {
-  display: none;
-  --x: 443;
-  --y: 213;
-  --width: 786;
-  --height: 313;
-  pointer-events: none;
-}
 #laptop {
   --x: 619;
   --y: 477;
@@ -342,12 +334,6 @@
     --h: 1254;
     --painting: url('/?scene=square');
   }
-  .routes {
-    --x: 286;
-    --y: 382;
-    --width: 682;
-    --height: 271;
-  }
   #laptop {
     --x: 388;
     --y: 645;
@@ -368,12 +354,6 @@
     --painting: url('/?scene=phone');
     max-width: 125vw;
   }
-  .routes {
-    --x: 234;
-    --y: 569;
-    --width: 472;
-    --height: 204;
-  }
   #laptop {
     --x: 112;
     --y: 810;
@@ -387,16 +367,23 @@
     display: inline;
   }
 }
-/* Continue the racks on ultrawide displays and the ceiling/fascia on
-   especially narrow phones instead of cropping the keyboard. */
+/* Continue the racks or the ceiling and desk beyond the painting when the
+   camera retreats or the viewport is unusually wide or narrow. */
+.scene::before,
+.scene::after {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  pointer-events: none;
+}
+.leaving .scene::before,
+.leaving .scene::after {
+  content: '';
+}
 @media (min-aspect-ratio: 12/5), (max-aspect-ratio: 9/20) {
   .scene::before,
   .scene::after {
     content: '';
-    position: absolute;
-    inset: 0;
-    background: inherit;
-    pointer-events: none;
   }
 }
 @media (min-aspect-ratio: 12/5) {
@@ -415,12 +402,14 @@
     mask-image: linear-gradient(to left, #000, #0009 9%, transparent 26%);
   }
 }
-@media (max-aspect-ratio: 9/20) {
+@media (aspect-ratio < 12/5) {
   .scene::before {
-    transform: translateY(-100%) scaleY(-1);
+    transform: translateY(calc(-100% + 1px)) scaleY(-1);
   }
   .scene::after {
-    transform: translateY(100%) scaleY(-1);
+    transform: translateY(calc(100% - 1px)) scaleY(-1);
+    background-size: 100% 500%;
+    background-position: bottom;
   }
 }
 
@@ -496,26 +485,76 @@
   #laptop .edge {
     transition: opacity 180ms;
   }
-  .routes {
-    display: block;
+}
+
+/* The camera moves through the near door faster than the distant desk.
+   Cut the opening just inside the brass trim of the keypad painting. */
+.inside iframe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none;
+}
+.leaving main {
+  background: #07191f;
+}
+.leaving main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --frame-width: 1;
+  --frame-height: 2.43;
+  background: url('/door.webp') center / 100% 100%;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    29.4% 3.7%,
+    70.6% 3.7%,
+    70.6% 98%,
+    29.4% 98%,
+    29.4% 3.7%
+  );
+  animation: doorway 1450ms cubic-bezier(0.35, 0, 0.2, 1) both;
+}
+.leaving .scene {
+  transform-origin: top;
+  animation: retreat 1450ms cubic-bezier(0.35, 0, 0.2, 1) both;
+}
+.leaving #exit,
+.leaving #laptop span {
+  animation: hide-controls 160ms ease-out both;
+}
+@media (max-aspect-ratio: 13/10) {
+  .leaving .scene {
+    transform-origin: 50% 35%;
   }
-  .routes path {
-    stroke: #fffce1;
-    stroke-width: 5;
-    stroke-dasharray: 2 550;
-    filter: drop-shadow(0 0 4px #ffba37);
-    animation: transmit 7s linear infinite;
+  .leaving main::after {
+    --frame-width: 1.7;
+    --frame-height: 1.43;
   }
-  .routes path:nth-child(even) {
-    animation-delay: -3.5s;
+}
+@keyframes doorway {
+  from {
+    transform: scale(2.43, var(--frame-height));
   }
-  .routes path:nth-child(3n) {
-    animation-delay: -1.3s;
+  to {
+    transform: scale(var(--frame-width), 1);
   }
-  @keyframes transmit {
-    to {
-      stroke-dashoffset: -552;
-    }
+}
+@keyframes retreat {
+  to {
+    transform: scale(0.77);
+  }
+}
+@keyframes hide-controls {
+  to {
+    opacity: 0;
   }
 }
 

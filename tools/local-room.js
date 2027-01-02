@@ -29,7 +29,8 @@ export function localRoom(office) {
       html(
         read('room/keypad.html')
           .toString()
-          .replace('Enter password', 'Any password')
+          .replace('Enter password', 'Optional in dev')
+          .replace(' required>', '>')
           .replace('current-password', 'off')
           .replace('{{error}}', error),
         status,
@@ -47,7 +48,7 @@ export function localRoom(office) {
           form += chunk
           if (form.length > 1024) return reply(413, 'text/plain', 'Form too large')
         }
-        if (!new URLSearchParams(form).get('password')) return keypad('Enter any password.', 400)
+        if (!new URLSearchParams(form).has('password')) return keypad('Missing password field.', 400)
         session = randomUUID()
         expires = Date.now() + 7200000
         entering = true
