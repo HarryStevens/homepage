@@ -121,6 +121,13 @@ export async function interior(layout, pixels, lit) {
       shadows.push(
         `<path d="${path}" transform="translate(${transform.x + 4} ${transform.y + 5}) scale(${transform.scale})"/>`,
       )
+    } else if (transform === layout.lamp) {
+      // The lamp, pencil holder and saucer each touch the desk separately.
+      shadows.push(`<g transform="translate(${transform.x} ${transform.y}) scale(${transform.scale})">
+        <ellipse cx="402" cy="656" rx="52" ry="12"/>
+        <ellipse cx="529" cy="660" rx="26" ry="8"/>
+        <ellipse cx="471" cy="724" rx="60" ry="12"/>
+      </g>`)
     } else if (floor) {
       shadows.push(`<ellipse cx="${left + sw * 0.51}" cy="${top + sh - 8}" rx="${sw / 2}" ry="12"/>`)
     } else {

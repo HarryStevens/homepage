@@ -9,7 +9,8 @@ export function project({ x, y, scale }, [u, v, w, h]) {
 }
 
 const print = (x, y, scale) => [x, y, scale]
-const lamp = (x, y, scale) => pin(336, 635, x, y, scale)
+// Set the lamp, pencil holder and coffee forward of the desk's back trim.
+const lamp = (x, table, scale) => pin(336, 635, x, table + 30, scale)
 const laptop = (x, y, scale) => pin(604, 484, x, y, scale)
 const papers = (x, y, scale) => pin(932, 640, x, y, scale)
 const cabinet = (x, y, scale) => pin(1264, 300, x, y, scale)
@@ -57,7 +58,7 @@ export const layouts = [
     clock: clock(338, 487, 0.88),
     switch: light(479, 397, 1.09),
     mantel: [117, 571, 100, 45],
-    lamp: lamp(218, 768, 1),
+    lamp: lamp(242, 768, 1),
     laptop: laptop(495, 593, 1.18),
     julian: julian(118, 750, 0.83),
     desk: papers(506, 931, 1.24),
@@ -111,7 +112,7 @@ export const layouts = [
     clock: clock(446, 510, 0.96),
     switch: light(835, 404, 1.1),
     mantel: [632, 445, 142, 63],
-    lamp: lamp(355, 703, 0.97),
+    lamp: lamp(371, 703, 0.97),
     laptop: laptop(625, 556, 0.98),
     julian: julian(150, 590, 0.93),
     desk: papers(977, 716, 0.98),

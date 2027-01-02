@@ -174,6 +174,15 @@ test('the phone windowsill rises continuously toward the curtain in both exposur
   }
 })
 
+test('the lamp base and coffee saucer sit on the leather in each compact layout', () => {
+  for (const { id, lamp, table, edge } of layouts.filter((layout) => layout.table)) {
+    const [, baseBack] = project(lamp, [381, 628, 0, 0])
+    const [, saucerFront] = project(lamp, [471, 732, 0, 0])
+    assert.ok(baseBack > table + 13, id + ' lamp overlaps the back trim')
+    assert.ok(saucerFront < edge - 16, id + ' saucer overlaps the front trim')
+  }
+})
+
 test('curtain folds stay aligned below the tieback in each furnished layout', async () => {
   for (const { id, window } of layouts.filter((layout) => layout.table)) {
     const [left, top, width] = project(window, [335, 389, 67, 0]).map(Math.round)
