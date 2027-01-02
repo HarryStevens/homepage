@@ -72,10 +72,13 @@ function shell(layout, pixels, lit) {
         u = (x - window.x) / window.scale
         v = (y - window.y) / window.scale
         if (v < 0) v = mirror(-v, 60)
-        // Continue the curtain behind the relocated banker's lamp.
-        if (v >= 389 && u > 334) {
-          u = 361 + (u - 334) * 0.6
-          v = 382 - mirror(v, 31)
+        // Reflect the fabric vertically to keep the folds aligned below the tieback.
+        if (v > 387 && u > 344) {
+          v = 387 - mirror(v - 387, 26)
+        } else if (v >= 451 && u > 336) {
+          // Cover the lamp fitting beside the tassel with shadow from beneath it.
+          u = 336 - mirror(u - 336, 4)
+          v = 466 + mirror(v - 451, 34)
         }
       } else if (y < shelf) {
         u = 600 + ((x + 96) % 640)

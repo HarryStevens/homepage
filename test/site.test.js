@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import sharp from 'sharp'
+import { layouts, project } from '../office/layouts.js'
 import { validatePost, renderPost } from '../tools/posts.js'
 import { requestReview } from '../tools/review.js'
 import { transferPlan } from '../tools/transfer.js'
@@ -170,5 +171,24 @@ test('the phone windowsill rises continuously toward the curtain in both exposur
       rows.push(Math.floor(strip.indexOf(Math.max(...strip)) / 12))
     }
     assert.ok(rows[0] > rows[1] && rows[1] > rows[2], name + ' sill rows: ' + rows)
+  }
+})
+
+test('curtain folds stay aligned below the tieback in each furnished layout', async () => {
+  for (const { id, window } of layouts.filter((layout) => layout.table)) {
+    const [left, top, width] = project(window, [335, 389, 67, 0]).map(Math.round)
+    for (const name of ['study', 'unlit']) {
+      const strip = await sharp(`dist/assets/${id}-${name}.webp`)
+        .extract({ left, top: top - 3, width, height: 6 })
+        .greyscale()
+        .raw()
+        .toBuffer()
+      // A shifted fold causes a sudden brightness change across the whole row.
+      for (let row = width; row < strip.length; row += width) {
+        let change = 0
+        for (let i = row; i < row + width; i++) change += Math.abs(strip[i] - strip[i - width])
+        assert.ok(change / width < 13, `${id} ${name} curtain row difference: ${change / width}`)
+      }
+    }
   }
 })
