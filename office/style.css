@@ -429,6 +429,7 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 .globe,
+.boxes,
 .julian,
 .window,
 .plant,
@@ -440,6 +441,7 @@ svg {
   pointer-events: none;
 }
 .globe path,
+.boxes path,
 .julian path,
 .window path,
 .plant path,

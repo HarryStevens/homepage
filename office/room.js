@@ -243,26 +243,16 @@ export function furnish(scene, materials, julian, layout) {
     ],
     0.1,
   )
-  turned(
-    1465,
-    135,
-    [
-      [298, 29],
-      [271, 35],
-      [240, 35],
-    ],
-    0.12,
-  )
-  for (const [x, y, r, z] of [
-    [1450, 210, 37, 141],
-    [1510, 222, 52, 161],
-    [1545, 264, 39, 166],
-    [1522, 311, 19, 202],
-    [1537, 350, 13, 207],
-    [1509, 397, 12, 202],
-    [1540, 443, 11, 205],
-  ]) {
-    ball(x, y, z, r, r * 0.9, r * 0.8, 'matte')
+  // Boxes: a translucent violet pane with a polished edge and brass foot.
+  box(1445, 296, 82, 4, 165, 110, 'metal')
+  box(1448, 288, 76, 8, 154, 121, 'metal')
+  box(1442, 203, 85, 85, 146, 130, 'pane')
+  quad([1527, 203, 146], [1531, 207, 130], [1531, 287, 130], [1527, 288, 146], 'glass')
+  // The five smaller squares step out towards the viewer. Each lip can
+  // catch the moving light and cast a shadow onto the layer behind it.
+  for (const [i, size] of [53, 37, 25, 17, 11].entries()) {
+    const z = 146 + i * 3
+    box(1484.5 - size / 2, 245.5 - size / 2, size, size, z + 3, z, 'glass')
   }
   // Desk, front moulding and drawer pulls.
   placement = identity
@@ -471,7 +461,10 @@ export function furnish(scene, materials, julian, layout) {
     }
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     const mesh = new THREE.Mesh(geometry, materials[finish])
-    mesh.castShadow = mesh.receiveShadow = true
+    // Transmit light through the single sheet, blocking it where the glass
+    // layers overlap and at the solid foot.
+    mesh.castShadow = finish !== 'pane'
+    mesh.receiveShadow = true
     scene.add(mesh)
   }
 }

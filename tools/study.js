@@ -7,6 +7,9 @@ import { panes } from '../office/window.js'
 // painted details. Coordinates refer to the fixed camera in room.js.
 export async function study() {
   const { data, info: raw } = await sharp('office/assets/study.png')
+    // Restore the globe rim and drawer edges behind the old trailing vines
+    // before wrapping the board and projecting the cabinet into each layout.
+    .composite([{ input: 'office/assets/boxes.webp', left: 1372, top: 140 }])
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })

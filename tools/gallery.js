@@ -14,8 +14,6 @@ async function wrapBoard(data, width) {
       const i = ((y + dy) * width + x + dx) * 3
       const d = Math.hypot(dx, dy)
       if (d >= r) continue
-      // Retain the plant leaves in front of the right side of the sphere.
-      if (dx > 21 && dy > -15 && data[i + 1] > data[i] * 0.89) continue
       const u = (dx * 0.955 + dy * 0.296) / r
       const v = (dy * 0.955 - dx * 0.296) / r
       const z = Math.sqrt(Math.max(0, 1 - u * u - v * v))
