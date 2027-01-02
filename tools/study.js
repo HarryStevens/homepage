@@ -31,6 +31,15 @@ export async function study() {
     }
   }
 
+  // Extend the leather below the keyboard over the pen and its shadow.
+  for (let x = 938; x < 1094; x++) {
+    const top = 742 + (x - 938) * 0.12
+    for (let y = Math.ceil(top); y < 784; y++) {
+      const opacity = Math.min(1, (x - 938) / 7, (1094 - x) / 4, (y - top) / 4, (784 - y) / 4)
+      project(x, y, x - 180, y, opacity, 1 - (x - 938) / 300)
+    }
+  }
+
   // Clear the static plume while preserving the rim and lamp base.
   for (let y = 568; y < 668; y++) {
     const left = y < 628 ? 445 : 452

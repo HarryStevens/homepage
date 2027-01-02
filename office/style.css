@@ -517,15 +517,21 @@ button.object:focus-visible {
   color: var(--outline);
   text-shadow: 0 1px 2px #000;
 }
+.object.desk {
+  container-type: inline-size;
+}
 .object.desk span {
-  top: 33%;
-  left: 39%;
+  top: min(86%, 100% - 0.85em - 2px);
+  left: 29%;
+  pointer-events: auto;
+  font-size: min(19px, 10cqw);
+  padding: 0.08em 0.35em;
   font-weight: 700;
   box-shadow: 0 2px 5px #15090466;
   background: linear-gradient(110deg, #ebcb94, #ffe7b9);
   color: #321a0b;
   border-block: 1px solid;
-  transform: rotate(-6deg) skewX(11deg);
+  transform: rotate(5deg) skewX(-8deg);
 }
 .object.cabinet span {
   top: var(--drawer-label);

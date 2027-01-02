@@ -96,7 +96,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   expect(await target(998, 748)).toBe('#articles')
   expect(await target(1192, 753)).toBe('#articles')
   expect(await target(948, 729)).toBeNull()
-  expect(await target(1025, 766)).toBeNull()
+  expect(await target(1025, 766)).toBe('#articles')
   expect(await target(1274, 535)).toBe('#libraries')
   expect(await target(1310, 768)).toBeNull()
   expect(await target(1615, 510)).toBeNull()
@@ -104,7 +104,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   expect(await target(510, 445)).toBeNull()
   await page.mouse.click(room.x + room.width * 0.39, room.y + room.height * 0.83)
   await expect(page.locator('#inside')).toBeHidden()
-  await page.locator('.desk').click()
+  await page.locator('.desk span').click()
   await expect(page.locator('.articles h1')).toHaveText('Selected clips')
   await expect(page.locator('.clip')).toHaveCount(articles.length)
   await expect(page.locator('.clip').first()).toHaveAttribute('href', articles[0].url)
@@ -723,6 +723,11 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
         if (['.desk', '.laptop', '.cabinet', '.frame'].includes(selector)) {
           const label = el.querySelector('span').getBoundingClientRect()
           if (
+            selector === '.desk' &&
+            label.top < (room.querySelector('.mini img')?.getBoundingClientRect().bottom ?? 0)
+          )
+            problems.push('Articles label covers the front page image')
+          if (
             !label.width ||
             label.left < box.left ||
             label.right > box.right ||
@@ -838,8 +843,13 @@ test('local posts follow the weblog and classic index styles', async ({ page, co
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       await expect(page.locator('article pre + pre')).toHaveCount(0)
     }
-    await page.locator('nav a[href="/#blog"]').click()
-    await expect(page.locator('.blog .entry').first()).toBeVisible()
+    for (const selector of ['nav a:first-child', 'footer a:first-child', '.blog-name']) {
+      await page.locator(selector).click()
+      await expect(page).toHaveURL('/blog/')
+      await expect(page.locator('.blog .entry')).toHaveCount(blog.length)
+      await expect(page.locator('#office, #room')).toHaveCount(0)
+      await page.locator(`.entry a[href="${post.url}"]`).click()
+    }
     await page.goto('/classic/#blog')
     const opened = page.waitForEvent('popup')
     await page.locator(`#blog a[href="/classic${post.url}"]`).click()

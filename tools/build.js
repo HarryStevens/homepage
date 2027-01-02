@@ -1,11 +1,11 @@
-import { weblogStyles } from '../office/weblog.js'
+import { blogIndex, escape, standaloneStyles, weblogStyles } from '../office/weblog.js'
 import sharp from 'sharp'
 import { pictures } from '../office/gallery.js'
 import { bakeLighting } from './lighting.js'
 import { build } from 'esbuild'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { escape, validatePost, renderPost } from './posts.js'
+import { validatePost, renderPost } from './posts.js'
 
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -162,7 +162,8 @@ for (const file of existsSync('posts') ? readdirSync('posts').filter((f) => f.en
 }
 posts.sort((a, b) => b.date.localeCompare(a.date))
 const libraries = json('data/libraries.json')
-emit('library.json', JSON.stringify({ articles, libraries, blog: [...posts, ...links] }))
+const blog = [...posts, ...links]
+emit('library.json', JSON.stringify({ articles, libraries, blog }))
 const frames = pictures
   .map(({ id, rect }) => {
     const { headline, url } = classicBlocks.find((block) => block.url.endsWith('/' + id))
@@ -203,5 +204,14 @@ console.log(
 )
 emit(
   'blog/index.html',
-  '<!doctype html><meta http-equiv="refresh" content="0;url=/#blog"><a href="/#blog">Harry’s Blog</a>',
+  `<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Harry’s Blog — Harry Stevens</title>
+  <link rel="icon" href="/img/favicon.ico">
+  <style>${weblogStyles}${standaloneStyles}
+    h1 { text-align: center; margin: 0 }
+  </style>
+</head>
+<body class="blog" id="view">${blogIndex(blog)}</body></html>`,
 )
