@@ -105,7 +105,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
   await expect(page.getByText(/objects to explore/)).toHaveCount(0)
   const objects = page.locator('.object')
-  await expect(objects).toHaveCount(19)
+  await expect(objects).toHaveCount(20)
   await expect(page).toHaveTitle('Harry Stevens')
   for (const object of await page.locator('.desk, .laptop, .cabinet, .frame').all()) {
     const outline = object.locator('svg')
@@ -131,11 +131,13 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await page.mouse.move(600, 70)
     await expect(outline).toHaveCSS('opacity', '0')
   }
-  for (const control of ['.window', '.plant', '.timepiece', '.julian', '.globe', '.mantel-books']) {
+  const discoveries = ['.window', '.plant', '.timepiece', '.julian', '.globe', '.boxes', '.mantel-books']
+  for (const control of discoveries) {
     const outline = page.locator(control + ' svg')
     await expect(outline).toHaveCSS('opacity', '0')
     await page.locator(control).hover()
     await expect(outline).toHaveCSS('opacity', '1')
+    await expect(outline).toHaveCSS('filter', /drop-shadow/)
   }
   await expect(page.locator('.frame')).toHaveAccessibleName('Old site')
   await expect(page.locator('.frame span')).toHaveText('Old site')
@@ -482,6 +484,7 @@ test('steam and snow move, respect reduced motion, and the decorative links open
     [678, 421, base + '32966d31139ae61534d8d267e74f19f6'],
     [112, 508, base + '4efcfa44173b35ca984d7649a5d16be3'],
     [1363, 189, base + '57c0fd41825c1cd1f79b6d07b6a32223'],
+    [1484, 245, 'https://harryjstevens.com/boxes/'],
     [256, 560, base + 'a15fac8f9954e94fa32d243c596ab9a7'],
     [561, 446, 'https://www.goodreads.com/user/show/170988382-harry-stevens'],
     [488, 169, base + '14346a5a472066401c6b6e7ab7a9f89b'],
@@ -506,7 +509,7 @@ test('steam and snow move, respect reduced motion, and the decorative links open
     await popup.close()
   }
 })
-test('the cabinet handle casts its shadow away from the orb', async ({ page }) => {
+test('the cabinet handle and raised Boxes squares cast shadows away from the orb', async ({ page }) => {
   const failures = []
   page.on('console', (msg) => {
     if (msg.type() === 'error') failures.push(msg.text())
@@ -517,24 +520,30 @@ test('the cabinet handle casts its shadow away from the orb', async ({ page }) =
   await expect(page.locator('#room')).toHaveClass(/lit/)
   await page.locator('.switch').click()
   await expect(page.locator('#orb')).toBeVisible()
-  // Compare the metal on opposite sides of the top handle, away from
-  // both the visible orb cursor and the glowing edges of the cabinet.
-  const contrast = async () => {
-    const pixels = await page.screenshot({ clip: { x: 1370, y: 378, width: 90, height: 7 } })
-    const red = async (left) => {
+  // Compare strips on either side of the relief, clear of the orb and hover glow.
+  const contrast = async (x, y, width, height, offset, channel) => {
+    const pixels = await page.screenshot({ clip: { x, y, width: offset + width, height } })
+    const mean = async (left) => {
       const region = await sharp(pixels)
-        .extract({ left, top: 0, width: 6, height: 7 })
-        .extractChannel(0)
+        .extract({ left, top: 0, width, height })
+        .extractChannel(channel)
         .raw()
         .toBuffer()
       return region.reduce((a, b) => a + b, 0) / region.length
     }
-    return (await red(0)) / (await red(75))
+    return (await mean(0)) / (await mean(offset))
   }
+  const handle = () => contrast(1370, 378, 6, 7, 75, 'red')
   await page.mouse.move(1304, 468)
-  await expect.poll(contrast).toBeGreaterThan(2)
+  await expect.poll(handle).toBeGreaterThan(2)
   await page.mouse.move(1518, 468)
-  await expect.poll(contrast).toBeLessThan(0.6)
+  await expect.poll(handle).toBeLessThan(0.6)
+  // The raised yellow square shades the green glass underneath.
+  const boxes = () => contrast(1470, 237, 2, 17, 27, 'green')
+  await page.mouse.move(1370, 260)
+  await expect.poll(boxes).toBeGreaterThan(1.4)
+  await page.mouse.move(1597, 270)
+  await expect.poll(boxes).toBeLessThan(0.7)
   await page.locator('.switch').click()
   await expect(page.locator('#orb')).toBeHidden()
   expect(failures).toEqual([])
@@ -901,7 +910,7 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
       const room = document.querySelector('#room')
       const stage = document.querySelector('#stage')
       const problems = []
-      const areas = ['.desk', '.laptop', '.cabinet', '.lamp', '.art-cup', '.switch', '.frame']
+      const areas = ['.desk', '.laptop', '.cabinet', '.boxes', '.lamp', '.art-cup', '.switch', '.frame']
       if (enabled) areas.push('.bookcase')
       for (const selector of areas) {
         const el = room.querySelector(selector)

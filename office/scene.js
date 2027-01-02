@@ -55,6 +55,9 @@ function lighting(room, layout, map, emissiveMap, julian) {
       side: THREE.DoubleSide,
     })
   }
+  surfaces.pane = surfaces.glass.clone()
+  surfaces.pane.transparent = true
+  surfaces.pane.opacity = 0.72
   surfaces.paper = new THREE.MeshPhongMaterial({ color: 0xead9be, specular: 0x000000 })
   for (const surface of Object.values(surfaces)) surface.onBeforeCompile = softenOrbShadows
   furnish(room, surfaces, julian.scene.children[0].geometry.clone(), layout)
