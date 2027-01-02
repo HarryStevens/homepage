@@ -1,3 +1,4 @@
+import { weblogStyles, postStyles } from '../office/weblog.js'
 import sanitize from 'sanitize-html'
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -53,14 +54,35 @@ export function validatePost({ title, slug, date, html }) {
   return { title: title.trim(), slug, date, html: clean }
 }
 
-export function renderPost({ title, date, html }) {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+export function renderPost({ title, slug, date, html, original }) {
+  const credit = original
+    ? `Last updated on ${escape(date)} · <a href="${escape(original)}">Originally published on Medium</a>`
+    : `Harry Stevens · <time>${escape(date)}</time>`
+  return `<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${escape(title)} — Harry Stevens</title>
-  <style>body{max-width:700px;margin:0 auto;padding:75px 22px;font:20px/1.55 Georgia,serif;color:#181820;background:#fffef9}
-  h1,h2,h3{line-height:1.15}img{max-width:100%}pre{overflow:auto;background:#eee;padding:1em}
-  article{overflow-wrap:anywhere}blockquote{border-left:3px solid #bbb;padding-left:18px;margin-left:0}
-  nav{background:#e2e1dc;border:2px outset white;padding:8px 14px;position:fixed;inset:0 0 auto;font:18px 'Times New Roman',serif}
-  a{color:blue}a:visited{color:purple}</style>
-  <nav><a href="/">← Office</a> &nbsp; | &nbsp; <a href="/#blog">Harry’s blog</a></nav>
-  <article><h1>${escape(title)}</h1><small>Harry Stevens &middot; <time>${date}</time></small><hr>${html}</article></html>`
+  <link rel="icon" href="/img/favicon.ico">
+  <style>${weblogStyles}${postStyles}</style>
+</head>
+<body class="blog">
+  <main class="browser" id="top">
+    <div class="titlebar"><b>◈ &nbsp; Harry’s Blog — Internet Explorer</b><a href="/" aria-label="Back to office">×</a></div>
+    <div class="address">Address <span>http://harryjstevens.com/blog/${escape(slug)}/</span></div>
+    <div class="web">
+      <header><a class="blog-name" href="/#blog">Harry’s Blog</a>
+        <nav class="welcome">✧ &nbsp; <a href="/#blog">Blog index</a> &nbsp; · &nbsp; <a href="/">Office</a> &nbsp; ✧</nav>
+      </header>
+      <hr>
+      <article>
+        <h1>${escape(title)}</h1>
+        <small>${credit}</small>
+        ${html}
+      </article>
+      <hr>
+      <footer><a href="/#blog">← Blog index</a><a href="#top">Back to top ↑</a></footer>
+    </div>
+    <div class="status">✓ &nbsp; Done</div>
+  </main>
+</body></html>`
 }
