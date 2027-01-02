@@ -8,6 +8,20 @@ export function project({ x, y, scale }, [u, v, w, h]) {
   return [x + u * scale, y + v * scale, w * scale, h * scale]
 }
 
+// Height of each bookcase rail at the upright and the right edge of the
+// painting. The extra rail above the original crop appears in tall rooms.
+export const shelfRails = [
+  [-28, -119],
+  [118, 48],
+  [243, 206],
+  [394, 378],
+  [562, 586],
+  [758, 824],
+]
+export function railY([start, end], u) {
+  return start + ((end - start) * (u - 1556)) / 116
+}
+
 const print = (x, y, scale) => [x, y, scale]
 // Set the lamp, pencil holder and coffee forward of the desk's back trim.
 const lamp = (x, table, scale) => pin(336, 635, x, table + 30, scale)

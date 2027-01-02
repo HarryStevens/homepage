@@ -1,4 +1,4 @@
-import { doorBounds, identity, picturePlacement, project } from './layouts.js'
+import { doorBounds, identity, picturePlacement, project, railY, shelfRails } from './layouts.js'
 import { pictures, bust, globe } from './gallery.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -31,16 +31,12 @@ function addShelves(layout, slab) {
   const { y: offset, scale } = layout.cabinet || identity
   const left = doorX + 20 * scale
   const seam = doorX + 39 * scale
-  for (const [start, end] of [
-    [118, 48],
-    [243, 206],
-    [394, 378],
-    [562, 586],
-    [758, 824],
-  ]) {
+  for (const rail of shelfRails) {
+    const [start, end] = rail
+    if (offset + (Math.max(start, end) + 13) * scale <= 0) continue
     const top = [
       [left, offset + start * scale],
-      [seam, offset + (start + ((end - start) * 19) / 116) * scale],
+      [seam, offset + railY(rail, 1575) * scale],
       [width, offset + end * scale],
     ]
     const lip = [...top, ...top.map(([x, y]) => [x, y + 13 * scale]).reverse()]

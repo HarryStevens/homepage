@@ -2,7 +2,14 @@
 // time. Only the exposures for the active layout are needed in the browser.
 import sharp from 'sharp'
 import { bust, pictures } from '../office/gallery.js'
-import { doorBounds, doorNotch, picturePlacement, project } from '../office/layouts.js'
+import {
+  doorBounds,
+  doorNotch,
+  picturePlacement,
+  project,
+  railY,
+  shelfRails,
+} from '../office/layouts.js'
 
 const mirror = (x, length) => Math.abs(((x + length) % (2 * length)) - length)
 const frame =
@@ -23,6 +30,27 @@ const lamp = `M338 457L347 454Q355 438 368 439Q373 418 404 401Q403 391 415 390Q4
 // offset per strip so the same marks don't line up in columns or diagonals.
 const leatherX = (x, strip) => 611 + ((x + strip * (199 + strip * 23)) % 270)
 const leatherOverlap = 14
+
+// Carry whole rows of bindings up from lower shelves. Measure vertically
+// from each rail to keep the spines upright as the shelf angle changes.
+// Stop in the shadow above the books, before reaching the next rail.
+const [extension, topRail, secondRail, thirdRail, fourthRail] = shelfRails
+function upperShelves(u, v, ledge) {
+  const upper = railY(extension, u)
+  const exposure = 0.78 * Math.exp((v - ledge) / 285)
+  if (v < upper) {
+    u = 1561 + (u - 1556) * 0.95
+    const base = railY(thirdRail, u) - 2
+    const shadow = railY(secondRail, u) + 24
+    return [u, Math.max(shadow, base - (upper - v)), exposure]
+  }
+  // Reuse the original lip and its dark underside between the two rows.
+  if (v < upper + 23) return [u, ledge + (v - upper), exposure]
+  u = 1557 + (u - 1556) * 0.94
+  const base = railY(fourthRail, u) - 4
+  const shadow = railY(thirdRail, u) + 23
+  return [u, Math.max(shadow, base - (ledge - v) / 0.78), exposure]
+}
 
 function shell(layout, pixels, lit) {
   const { width, height, table, shelf, edge, window, cabinet, lamp } = layout
@@ -60,14 +88,27 @@ function shell(layout, pixels, lit) {
       } else if (x >= cabinet.x + 1256 * cabinet.scale) {
         u = (x - cabinet.x) / cabinet.scale
         v = (y - cabinet.y) / cabinet.scale
-        if (v < 0) v = mirror(-v, 90)
+        if (u > 1575) u = 1575 + ((u - 1575) * 96) / ((width - cabinet.x) / cabinet.scale - 1575)
+        if (u >= 1556) {
+          const ledge = railY(topRail, u)
+          if (v < ledge) {
+            ;[u, v, exposure] = upperShelves(u, v, ledge)
+            // Blend adjacent scan lines along the diagonal gilding.
+            blend = v - Math.floor(v)
+            v = Math.floor(v)
+            nextSource = 3 * ((v + 1) * 1672 + Math.round(u))
+          }
+        } else if (u >= 1480 && v < 74) {
+          // Continue the vertical walnut grain without repeating the cornice.
+          exposure = Math.exp((v - 74) / 460)
+          v = 74 + mirror(74 - v, 120)
+        } else if (v < 0) v = mirror(-v, 90)
         // Continue the left side of the filing cabinet behind the new desk.
         if (v > 693 && u < 1390) {
           if (u < 1316) v = 581 + mirror(v, 78)
           else if (u < 1321) v = 648
           else u = 1334 + mirror(u, 35)
         }
-        if (u > 1575) u = 1575 + ((u - 1575) * 96) / ((width - cabinet.x) / cabinet.scale - 1575)
       } else if (x < window.x + 405 * window.scale && y < shelf + 24) {
         u = (x - window.x) / window.scale
         v = (y - window.y) / window.scale
