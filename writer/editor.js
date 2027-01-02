@@ -205,11 +205,11 @@ action('#preview', 'click', async () => {
   $('iframe').srcdoc = page
   $('dialog').showModal()
 })
-if ($('#back-to-room')) {
+if ($('#back-to-desktop')) {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload()
   })
-  action('#back-to-room', 'click', () => location.assign('/'))
+  action('#back-to-desktop', 'click', () => location.assign('/?desktop'))
 }
 if (hosted) {
   action('#logout', 'click', async () => {

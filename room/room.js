@@ -50,12 +50,12 @@ if (password) {
       image.src = url
       await image.decode()
     } catch {
-      // Keep the editor accessible even on a failed image request.
+      // Keep the laptop accessible even on a failed image request.
     }
     if (getComputedStyle(scene).backgroundImage !== background) return revealScene()
     document.body.classList.remove('loading')
   }
-  revealScene()
+  if (scene) revealScene()
 
   exit.addEventListener('click', async () => {
     exit.disabled = true
@@ -75,7 +75,7 @@ if (password) {
     }
 
     const office = exit.dataset.office
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return location.replace(office)
+    if (!scene || matchMedia('(prefers-reduced-motion: reduce)').matches) return location.replace(office)
     // Logout is complete. A slow office or an interrupted animation must
     // never strand the visitor on a locked page.
     try {

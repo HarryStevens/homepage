@@ -13,14 +13,14 @@ npm run dev
 
 Once the server starts, it opens `http://localhost:3000/` in a new tab in your default browser. If no tab opens, visit that URL manually on the same computer.
 
-Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. The laptop lets you save local drafts and preview posts. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
+Open the right bookcase and press **Unlock**. The development keypad accepts any password, including an empty one. Open **Desktop** on the laptop. **Blog editor** saves local drafts and previews posts. **Site admin** lets you try edits to the three local collections in memory. Publishing, creating pull requests and saving to the repository are disabled in `npm run dev`.
 
 The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
 - The newspapers, laptop, cabinet and frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
 - Click the brass cup to the left of the laptop to draw on the office. Choose a swatch or click the rainbow strip for a custom color. The eraser cuts through both ink and scenery. Use **Undo**, **⌘Z** on Mac or **Ctrl+Z** on Windows to reverse one stroke, including erasures. **Back to office** or Escape discards the drawing and restores the room.
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
-- Open the filing cabinet for the five open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
+- Open the filing cabinet for the open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.
 - The six prints, globe, bust, window, rotating clock and alocasia open their original block pages. The glass placard beside the globe opens [Boxes](https://harryjstevens.com/boxes/). The books beside the clock open Goodreads. The two brass placards link to Twitter and GitHub. Snow and steam run on small canvases, with a still frame for visitors who prefer reduced motion.
 - With the wall lights off, tap empty space to move the orb or drag it with one finger. A drag can start on a link or button without activating it. Tap the object to use it.
 - Escape returns to the office or restores the lights. External articles and blocks open in new tabs so the office stays available.
@@ -45,7 +45,7 @@ The office chooses a composition by viewport width divided by height. The camera
 
 ## Write a post
 
-For the online editor, open the right bookcase and unlock [the writing room](room/README.md). Select **Blog editor** on the laptop inside. The room has its own installer. The instructions below cover the local editor.
+For the online editor, open the right bookcase and unlock [the writing room](room/README.md). Select **Desktop → Blog editor** to write, or **Desktop → Site admin** to [edit the public collections](room/README.md#edit-the-site). The room has its own installer. The instructions below cover the local editor.
 
 1. Pull the latest `main` on your own computer and run `npm ci` after dependency changes. For the one-click review flow, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with GitHub.com access to HarryStevens/homepage.
 2. Run `npm run write` in the repository and open `http://127.0.0.1:4174/` on that computer. Use the exact address. The editor listens only on loopback and checks the request origin. Never expose this port publicly.
@@ -82,7 +82,7 @@ Actions deploys the tested artifact only after checking the current head of `mai
 
 - The source painting in `office/assets/study.png` measures 1672 × 941. `tools/study.js` restores the woodwork and projects the skyline. `office/layouts.js` places each object using an anchor in the painting, a destination and a uniform scale. The image compositor in `tools/interiors.js`, live elements in `office/arrange.js` and light model in `office/room.js` share those placements. `tools/lighting.js` builds the daylight, lamp-off and lamp-only textures. Check the interactive outlines and the orb in the inspector after changing a placement.
 - The desk uses visible records from `data/published.json` and local `img/` files. GIFs remain animated. Articles without artwork use a type-only clipping. The first visible item provides the miniature on the desk.
-- `data/blog.json` holds legacy entries. The weblog renders existing and new posts at `/blog/<slug>/`. The classic index links to the original HTML layouts at `/classic/blog/<slug>/`.
+- `data/blog.json` holds editable blog links and listings for two archived posts. The weblog renders existing and new posts at `/blog/<slug>/`. The classic index links to the original HTML layouts at `/classic/blog/<slug>/`.
 - `office/assets/alocasia.webp` is a Blender render of the plant from Harry’s [Alocasia block](https://blocks.roadtolarissa.com/HarryStevens/4efcfa44173b35ca984d7649a5d16be3), which credits [Alokaziya on Free3D](https://free3d.com/3d-model/alokaziya-377519.html). The winter skyline is a generated illustration in `office/assets/london.webp`.
 - `office/gallery.js` defines the six wall prints and the positions of the globe and Julian. The build uses `tools/gallery.js` to mount the prints, wrap [Derek Hakkim’s board from the Risk block](https://blocks.roadtolarissa.com/HarryStevens/57c0fd41825c1cd1f79b6d07b6a32223) around the globe and place the brass bust directly on the desk. The board texture is stored in `office/assets/board.webp`.
 - The bust uses the fifth mesh in `JulianHead_at4inches.obj` from [Julian’s Head](https://blocks.roadtolarissa.com/HarryStevens/a15fac8f9954e94fa32d243c596ab9a7). `julian.webp` is the Blender render. `julian.glb` is a simplified mesh in the same camera coordinates for the moving light and shadows.

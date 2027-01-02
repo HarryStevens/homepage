@@ -61,7 +61,7 @@ fine in daylight and leave an invisible click target or a shadow from an object 
 | Change an interaction        | `index.html` and `office/style.css` define objects and outlines. `office/app.js` handles loading, navigation, lights and touch. `office/paint.js`, `office/clock.js` and `office/atmosphere.js` handle individual effects.       |
 | Update content               | `office/views.js` renders collections. `data/published.json` supplies the clippings, including the first visible article on the desk. `data/libraries.json` supplies the drawer. Preserve old `/#blocks` links to `/#libraries`. |
 | Work on posts or the archive | See `office/weblog.js` and `tools/posts.js`. New posts use `posts/<slug>.json`. Legacy entries live in `data/blog.json`. Keep the original layouts and all blocks from `data/blocks.json` available through `/classic/`.         |
-| Work on the private editor   | Read [room/README.md](room/README.md). The hosted writing room has a separate build and deployment. Keep drafts, credentials and private room files out of the public site.                                                      |
+| Work on the private desktop  | Read [room/README.md](room/README.md). The hosted room has a separate build and deployment. Site admin, Actions and the public build share `room/collections.js`. Keep drafts, credentials and private files off the public site.     |
 
 ## Adding, moving or replacing an object
 
@@ -93,7 +93,7 @@ after dependency changes. Edit the sources. `tools/build.js` recreates `dist/` o
 - To match the PR checks, run `WRITING_ROOM_ENABLED=true npm test` to build with the bookcase link
   and run the Node tests. Then run `npm run test:browser` against that build. Playwright starts its server
   on port 3131. Set `CHROME_PATH` if needed. Avoid simultaneous builds into the same `dist/`.
-- For hosted editor changes, see the [writing room tests](room/README.md#test).
+- For desktop, admin or hosted editor changes, run the [writing room tests](room/README.md#test). Keep checks independent of editable titles, URLs and collection sizes.
 
 ### Visual checks for office changes
 
@@ -119,6 +119,8 @@ in context. Mention any viewing or testing limitations.
 `BLUEHOST_DEPLOY_ENABLED=true`, a push to `main` can publish the tested site to Bluehost.
 When asked to deploy, follow the merged commit through the `deploy` job and verify the changed
 behavior on [the live site](https://harryjstevens.com/). The homepage uploads last.
+When both deployment flags are enabled, changes to the room also trigger the separate
+[Writing room](.github/workflows/room.yml) update. Check that job and the hosted keypad too.
 
 ### Temporary branches
 

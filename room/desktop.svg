@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- A spiral pad, with the pencil resting over the ruled margin. -->
+  <symbol id="editor" viewBox="0 0 32 32" shape-rendering="crispEdges">
+    <path d="M2 2h22v29H2z"/>
+    <path fill="navy" d="M3 3h20v27H3z"/>
+    <path fill="silver" d="M4 3h18v26H4z"/>
+    <path fill="white" d="M4 3h17v24H4z"/>
+    <path fill="#6363bd" d="M5 8h15v1H5zM5 12h15v1H5zM5 16h15v1H5zM5 20h15v1H5zM5 24h15v1H5z"/>
+    <path fill="#f66" d="M7 6h1v20H7z"/>
+    <path d="M5 0h2v5H5zM9 0h2v5H9zM13 0h2v5h-2zM17 0h2v5h-2z"/>
+    <path fill="silver" d="M5 1h1v3H5zM9 1h1v3H9zM13 1h1v3h-1zM17 1h1v3h-1z"/>
+    <path d="M9 30l1-6L27 7h2l3 3v2L15 29z"/>
+    <path fill="#ffd493" d="M10 29l2-6 4 4z"/>
+    <path fill="#b34b00" d="M11 24L24 11l4 4-13 13z"/>
+    <path fill="#ff0" d="M11 24L24 11l3 3-13 13z"/>
+    <path fill="#fff" d="M11 24L24 11l1 1-13 13z"/>
+    <path fill="silver" d="M23 12l2-2 4 4-2 2z"/>
+    <path fill="gray" d="M26 15l2-2 1 1-2 2z"/>
+    <path fill="#ff7070" d="M25 10l2-2h2l2 2v2l-2 2z"/>
+    <path fill="maroon" d="M28 13l3-3v2l-2 2z"/>
+    <path d="M10 29l1-3 2 2z"/>
+  </symbol>
+  <!-- A globe behind a miniature control panel. -->
+  <symbol id="admin" viewBox="0 0 32 32" shape-rendering="crispEdges">
+    <circle cx="13" cy="13" r="13"/>
+    <circle fill="navy" cx="13" cy="13" r="12"/>
+    <circle fill="blue" cx="12" cy="12" r="11"/>
+    <path fill="#00a4ff" d="M9 2h7l2 2h-6L5 11v5l-3-3V9z"/>
+    <path fill="green" d="M4 8l4-4 4-2 4 1v2l-3 1-2 3H9v3H7v2l4 1v2l-6-2-2-4zM11 14h3l5 3-5 6h-3v-3l-2-3zM18 5h3l3 5-3 6-4-3V9l2-1z"/>
+    <path fill="lime" d="M4 7l4-4h6v1l-3 1-1 3H8L6 11v2l-3-3zM11 14h3v2h3v2h-3l-2 3-2-4zM19 5h2l1 3-3-1zM17 10h4v2h-4z"/>
+    <path fill="#fff" d="M6 4h2v1H6zM4 6h2v2H4zM3 9h1v2H3z"/>
+    <path d="M10 14h22v17H10z"/>
+    <path fill="white" d="M10 14h21v16H10z"/>
+    <path fill="gray" d="M11 15h20v15H11z"/>
+    <path fill="silver" d="M11 15h19v14H11z"/>
+    <path fill="navy" d="M12 16h17v3H12z"/>
+    <path fill="white" d="M26 17h2v1h-2zM13 22h15v1H13zM13 26h15v1H13z"/>
+    <path d="M13 21h15v1H13zM13 25h15v1H13zM16 20h4v4h-4zM22 24h4v4h-4z"/>
+    <path fill="red" d="M16 20h3v3h-3z"/>
+    <path fill="#00f" d="M22 24h3v3h-3z"/>
+    <path fill="white" d="M16 20h2v1h-2zM22 24h2v1h-2z"/>
+  </symbol>
+  <symbol id="room" viewBox="0 0 32 32" shape-rendering="crispEdges">
+    <path d="M4 1h23v28H4z"/>
+    <path fill="white" d="M5 2h21v26H5z"/>
+    <path fill="gray" d="M6 3h20v25H6z"/>
+    <path fill="silver" d="M6 3h19v24H6z"/>
+    <path fill="#06264b" d="M8 5h15v22H8z"/>
+    <path fill="#0085a0" d="M17 6h5v19h-5z"/>
+    <path fill="#0ff" d="M19 8h1v5h-1zM17 10h5v1h-5zM18 16h1v1h-1zM21 19h1v1h-1z"/>
+    <path fill="#ff6" d="M15 25h7l9 6H11z"/>
+    <path d="M7 5l11-5v32L7 28z"/>
+    <path fill="#984500" d="M8 6l9-4v28l-9-3z"/>
+    <path fill="#fc3" d="M8 6l8-4v1L8 7zM9 8l6-3v1l-5 2v6H9zM9 17h6v1h-5v7H9z"/>
+    <path fill="#612100" d="M14 6h1v8H9v-1h5zM14 18h1v8l-6-1v-1l5 1z"/>
+    <path d="M13 15h3v3h-3z"/>
+    <path fill="yellow" d="M13 15h2v2h-2z"/>
+    <path fill="white" d="M13 15h1v1h-1z"/>
+  </symbol>
+  <symbol id="lock" viewBox="0 0 32 32" shape-rendering="crispEdges">
+    <path d="M7 16V8l5-6h8l5 6v8h-5V9l-2-2h-4l-2 2v7z"/>
+    <path fill="gray" d="M8 15V8l4-5h8l4 5v7h-3V9l-3-3h-4l-3 3v6z"/>
+    <path fill="white" d="M8 15V8l4-5h8v1h-7L9 9v6zM21 8h1v7h-1z"/>
+    <path d="M4 13h24v17H4z"/>
+    <path fill="#994300" d="M5 14h22v15H5z"/>
+    <path fill="#fc3" d="M5 14h20v13H5z"/>
+    <path fill="#ff0" d="M5 14h20v2H7v11H5z"/>
+    <path fill="white" d="M5 14h20v1H6v11H5z"/>
+    <path d="M12 18l2-2h3l2 2v3l-2 1 1 4h-5l1-4-2-1z"/>
+  </symbol>
+  <!-- Four panes in the shape of Harry's initial. -->
+  <symbol id="start" viewBox="0 0 20 18" shape-rendering="crispEdges">
+    <path d="M1 2h7v5h4V2h7v15h-7v-5H8v5H1z"/>
+    <path fill="red" d="M2 3h5v5H2z"/>
+    <path fill="lime" d="M13 3h5v5h-5z"/>
+    <path fill="blue" d="M2 10h5v6H2z"/>
+    <path fill="yellow" d="M13 10h5v6h-5z"/>
+    <path fill="white" d="M2 3h4v1H2zM13 3h4v1h-4zM2 10h4v1H2zM13 10h4v1h-4z"/>
+  </symbol>
+  <symbol id="clock" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <circle cx="8" cy="8" r="8"/>
+    <circle fill="gray" cx="8" cy="8" r="7"/>
+    <circle fill="white" cx="7.5" cy="7.5" r="6.5"/>
+    <circle fill="#bff" cx="8" cy="8" r="5.5"/>
+    <path d="M7 2h1v2H7zM7 12h1v2H7zM2 7h2v1H2zM12 7h2v1h-2z"/>
+  </symbol>
+  <!-- The office window in four shades of teal. The clock hands live in the desktop. -->
+  <symbol id="london" viewBox="0 0 224 128" shape-rendering="crispEdges">
+    <defs>
+      <pattern id="tiles" width="2" height="2" patternUnits="userSpaceOnUse">
+        <path fill="#004951" d="M0 0h1v1H0zM1 1h1v1H1z"/>
+      </pattern>
+      <pattern id="panes" width="4" height="7" patternUnits="userSpaceOnUse">
+        <path fill="#008080" d="M1 1h2v4H1z"/>
+      </pattern>
+    </defs>
+    <path fill="#7acfc4" d="M73 51h1v5h-1zM71 53h5v1h-5zM126 19h1v5h-1zM124 21h5v1h-5zM201 34h1v5h-1zM199 36h5v1h-5zM100 39h1v1h-1zM139 48h1v1h-1zM145 8h1v1h-1zM45 89h1v1h-1zM193 62h1v1h-1zM217 23h1v1h-1zM133 70h1v1h-1zM88 68h1v1h-1zM156 31h1v1h-1zM57 72h1v1h-1zM26 103h1v1h-1z"/>
+    <!-- Westminster -->
+    <path fill="#006c72" d="M25 125v-17h4V98h1v10h2v-6h7v-4h2v6h8V92h4l3-13 3 13h3v8h9V84h2l2-7 2 7h9v-7h2v7h7V68h3l2-7 2 7h3V56h1V46h1v10h2v7h6v-7h2V46h1v10h1v12h4l2-10 2 10h2v17h6v-6h2v6h4l4-12 4 12h7v-5h1v8h37V77h5l3-10 3 10h6V63h3v7h10v58H25z"/>
+    <path fill="#005861" d="M41 110V99h2v11h28V89h4v6h12v-6h2v6h7V72h2v-5h2v5h3v2h3v-6h2v6h9v-6h2v6h4v-2h2v-5h2v5h2v24h4v-3h4V81h1v12h2v-5h1v5h5V82h1v11h4v-5h2v5h4v-8h1v8h5v21H41z"/>
+    <path fill="url(#panes)" d="M98 77h30v21H98zM74 98h15v7H74zM134 98h24v7h-24z"/>
+    <path fill="#e4ce85" d="M101 78h2v4h-2zM105 78h2v4h-2zM121 85h2v4h-2zM117 85h2v4h-2zM77 99h2v4h-2zM149 99h2v4h-2zM52 96h1v2h-1zM60 97h1v2h-1zM198 80h1v3h-1zM210 74h1v2h-1z"/>
+    <!-- Elizabeth Tower -->
+    <path fill="#003940" d="M174 4h1v7h1v4l3 10h1v6h1v3l4 7h1v3h2v3h-2v21h2v3h-2v41h-23V71h-2v-3h2V47h-2v-3h2v-3h1l4-7v-3h1v-6h1l3-10v-4h1z"/>
+    <path fill="#005861" d="M170 25l4-10v10zM165 41l5-10h5v10zM164 46h20v22h-20zM164 71h20v31h-20z"/>
+    <path fill="#003940" d="M163 34h1v9h-1zM185 34h1v9h-1zM168 21h1v7h-1zM180 21h1v7h-1zM165 73h1v30h-1zM169 73h1v30h-1zM173 73h1v30h-1zM177 73h1v30h-1zM181 73h1v30h-1z"/>
+    <path fill="#7acfc4" d="M169 25h11v1h-11zM168 31h12v1h-12zM163 40h19v1h-19zM161 45h25v1h-25zM161 68h25v1h-25zM163 71h21v1h-21z"/>
+    <path fill="#e4ce85" d="M170 27h1v3h-1zM173 27h1v3h-1zM176 27h1v3h-1zM165 42h2v2h-2zM169 42h2v2h-2zM173 42h2v2h-2zM177 42h2v2h-2zM181 42h2v2h-2z"/>
+    <circle fill="#003940" cx="174.5" cy="57.5" r="10.5"/>
+    <circle fill="#ffd776" cx="174.5" cy="57.5" r="9"/>
+    <circle fill="#fff0a8" cx="174.5" cy="57.5" r="7"/>
+    <path fill="#003940" d="M174 48h1v3h-1zM174 64h1v3h-1zM165 57h3v1h-3zM181 57h3v1h-3z"/>
+    <!-- Chimneys and snow-covered roofs -->
+    <path fill="#003940" d="M5 128l14-14h18l8-8h19V95h-1v-3h6v3h-1v11h3V95h-1v-3h6v3h-1v11h17l12 12h51l19-21h20V83h-1v-3h9v3h-1v14h4V83h-1v-3h9v3h-1v14h12v31z"/>
+    <path fill="#005861" d="M7 128l13-13h17l9-8h43l-18 21zM150 128l25-30h49v30zM64 96h2v10h-2zM71 96h2v10h-2zM194 84h4v13h-4zM205 84h4v13h-4z"/>
+    <path fill="url(#tiles)" d="M7 128l13-13h17l9-8h43l-18 21zM150 128l25-30h49v30z"/>
+    <path fill="#7acfc4" d="M4 128l15-15h19l7-8h41v2H46l-7 8H20L7 128zM62 91h8v1h-8zM70 91h7v1h-7zM192 79h11v1h-11zM203 79h11v1h-11zM173 96h51v2h-51z"/>
+    <path fill="#003940" d="M60 128l27-30h31V80h-1v-3h10v3h-1v18h5V80h-1v-3h10v3h-1v18h15l25 30zM184 128v-13h-3l15-13 15 13h-3v13z"/>
+    <path fill="#005861" d="M63 128l25-29h63l-24 29zM119 81h4v17h-4zM132 81h4v17h-4z"/>
+    <path fill="#7acfc4" d="M58 128l28-31h30v2H87l-26 29zM140 97h15l25 31h-3l-23-29h-14zM116 76h12v2h-12zM129 76h12v2h-12zM179 115l17-15 17 15h-4l-13-12-13 12z"/>
+    <path fill="#003940" d="M83 128v-10h-4l15-14 15 14h-4v10z"/>
+    <path fill="#7acfc4" d="M77 118l17-16 17 16h-4l-13-13-13 13z"/>
+    <path fill="#ffd776" d="M89 117h4v4h-4zM95 117h4v4h-4zM89 123h4v5h-4zM95 123h4v5h-4zM190 115h5v5h-5zM197 115h5v5h-5zM190 122h5v6h-5zM197 122h5v6h-5z"/>
+  </symbol>
+</svg>

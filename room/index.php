@@ -85,6 +85,10 @@ if (!$post || $error) {
         echo strtr(file_get_contents(STORE.'keypad.html'), [
             '{{office}}'=>OFFICE, '{{error}}'=>htmlspecialchars($error)
         ]);
+    } elseif (isset($_GET['desktop'])) {
+        echo strtr(file_get_contents(STORE.'desktop.html'), ['{{office}}'=>OFFICE]);
+    } elseif (isset($_GET['admin'])) {
+        readfile(STORE.'admin.html');
     } elseif (isset($_GET['editor'])) {
         readfile(STORE.'editor.html');
     } else {
@@ -98,8 +102,9 @@ if (!$post || $error) {
 }
 if (!$loggedIn) fail('Session expired. Sign in again in another tab, then resume editing.',401);
 if (($_SERVER['CONTENT_TYPE'] ?? '') !== 'application/json') fail('Expected JSON.',415);
-$_SESSION['expires'] = time()+7200;
 $action = $_GET['action'] ?? '';
+// Background receipt polling is not activity by the author.
+if (!in_array($action,['status','collectionStatus'],true)) $_SESSION['expires'] = time()+7200;
 if ($action === 'logout') {
     $_SESSION = [];
     session_destroy();
@@ -107,7 +112,7 @@ if ($action === 'logout') {
 }
 $raw = file_get_contents('php://input',false,null,0,12582913);
 if (!$raw || strlen($raw)>12582912) fail('Reduce image sizes and retry.',413);
-$data = json_decode($raw,true);
+$data = json_decode($raw,true,12);
 if (!is_array($data)) fail('Invalid document.');
 function slug(string $value): string {
     if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D',$value) || strlen($value)>96 ||
@@ -117,16 +122,16 @@ function slug(string $value): string {
     return $value;
 }
 function github(string $path, bool $raw=false): array|string {
-    $url = 'https://api.github.com/repos/HarryStevens/homepage/contents/posts'.$path;
+    $url = 'https://api.github.com/repos/HarryStevens/homepage/contents/'.$path;
     $ch = curl_init($url.'?ref=main');
     curl_setopt_array($ch,[
         CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>30, CURLOPT_USERAGENT=>'HarryStevens-writing-room',
         CURLOPT_HTTPHEADER=>[
-            'Accept: application/vnd.github.'.($raw?'raw+json':'json')]
+            'Accept: application/vnd.github'.($raw?'.raw+json':'+json')]
     ]);
     $result = curl_exec($ch);
     $code = curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
-    if ($code === 404 && !$path) return [];
+    if ($code === 404 && $path === 'posts') return [];
     if (!$result || $code < 200 || $code >= 300) fail("GitHub request failed ($code). Check the repository before retrying.",502);
     return $raw ? $result : json_decode($result,true,512,JSON_THROW_ON_ERROR);
 }
@@ -139,6 +144,56 @@ function receipt(string $id): array {
     $entry = readData($path);
     return array_intersect_key($entry, array_flip(['status','version','slug','commit']));
 }
+function lockOutbox() {
+    if (!is_dir(OUTBOX)) fail('Publishing is disabled. Nothing was queued.');
+    $lock = fopen(STORE.'outbox.lock','c');
+    if (!flock($lock,LOCK_EX)) fail('Try again later.',503);
+    return $lock;
+}
+const COLLECTIONS = ['blog', 'published', 'libraries'];
+if ($action === 'collectionStatus') reply(receipt('collections'));
+if ($action === 'collections') {
+    // Only read public repository data. GitHub write access stays on Actions.
+    $collections = $versions = $images = [];
+    foreach (COLLECTIONS as $name) {
+        $info = github('data/'.$name.'.json');
+        $json = base64_decode($info['content'] ?? '', true);
+        if (!$json || sha1('blob '.strlen($json)."\0".$json) !== $info['sha'])
+            fail('Could not verify the site content. Try reloading.',502);
+        $collections[$name] = json_decode($json, true, 12, JSON_THROW_ON_ERROR);
+        $versions[$name] = $info['sha'];
+    }
+    foreach (github('img') as $item) {
+        if ($item['type'] === 'file' && preg_match('/^img\/[a-z0-9_][a-z0-9_.-]*\.(gif|jpe?g|png|webp)$/iD', $item['path']))
+            $images[] = $item['path'];
+    }
+    $path = OUTBOX.'collections.json';
+    $entry = is_file($path) ? readData($path) : ['status'=>'draft'];
+    $receipt = array_intersect_key($entry, array_flip(['status','commit']));
+    $result = compact('collections','versions','images','receipt') + ['enabled'=>is_dir(OUTBOX)];
+    if (in_array($receipt['status'],['invalid','conflict'],true))
+        $result['rejected'] = array_intersect_key($entry, array_flip(['collections','versions']));
+    reply($result);
+}
+if ($action === 'publishCollections') {
+    if (($data['confirm'] ?? false) !== true) fail('Publish confirmation required.');
+    $collections = $data['collections'] ?? null;
+    $versions = $data['versions'] ?? null;
+    if (!$collections || !is_array($collections) || !is_array($versions) || count($collections) !== count($versions))
+        fail('Choose the collections to publish.');
+    foreach ($collections as $name=>$rows) {
+        if (!in_array($name,COLLECTIONS,true) || !is_array($rows) || !array_is_list($rows) ||
+            !count($rows) || count($rows)>500 || !is_string($versions[$name] ?? null) ||
+            !preg_match('/^[a-f0-9]{40}$/D',$versions[$name]))
+            fail('Invalid collection or version.');
+    }
+    // One immutable batch for the whole site. Actions checks each field and
+    // file revision before it can advance main.
+    $lock = lockOutbox();
+    if (receipt('collections')['status'] === 'queued') fail('Site changes are already queued.',409);
+    storeData(OUTBOX.'collections.json', ['status'=>'queued','collections'=>$collections,'versions'=>$versions]);
+    reply(['status'=>'queued']);
+}
 if ($action === 'list') {
     $drafts = [];
     foreach (glob(STORE.'draft-*.json') as $file) {
@@ -150,7 +205,7 @@ if ($action === 'list') {
 }
 if ($action === 'published') {
     $posts = [];
-    foreach (github('') as $entry) {
+    foreach (github('posts') as $entry) {
         if (preg_match('/^([a-z0-9-]+)\.json$/D',$entry['name'],$matches))
             $posts[] = ['id'=>$matches[1],'title'=>$matches[1]];
     }
@@ -158,7 +213,7 @@ if ($action === 'published') {
 }
 $id = $data['id'] ?? '';
 if ($action === 'open' && ($data['source'] ?? '') === 'posts') {
-    $path = '/'.slug($id).'.json';
+    $path = 'posts/'.slug($id).'.json';
     $info = github($path);
     $json = github($path,true);
     if (sha1('blob '.strlen($json)."\0".$json) !== $info['sha']) fail('Post changed. Try again.',409);
@@ -188,9 +243,7 @@ if (!trim($data['title']) || strlen($data['title'])>250 || !trim($data['html']) 
     !preg_match('/^\d{4}-\d\d-\d\d$/D',$data['date']) ||
     date('Y-m-d',strtotime($data['date'])) !== $data['date']) fail('Check the title, body and date.');
 $document = array_intersect_key($data,array_flip(['title','date','slug','html']));
-if (!is_dir(OUTBOX)) fail('Publishing is disabled. Your draft is private.');
-$lock = fopen(STORE.'outbox.lock','c');
-if (!flock($lock,LOCK_EX)) fail('Try again later.',503);
+$lock = lockOutbox();
 $last = receipt($id);
 if ($last['status'] === 'queued') fail('This draft is already queued.',409);
 $version = $data['version'] ?? null;

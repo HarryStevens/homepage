@@ -16,13 +16,42 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { roomAssets } from './room-assets.js'
+import { createHash } from 'node:crypto'
+import { legacySlugs } from '../room/collections.js'
 const dir = mkdtempSync(join(tmpdir(), 'desk-'))
 const php = process.env.PHP || 'php'
 cpSync('.room/public', dir + '/public', { recursive: true })
 
 const root = dir + '/public/index.php'
 const source = readFileSync(root, 'utf8')
-const mock = 'function github(string $path, bool $raw=false): array {return [];}\n'
+// Exercise additions without depending on the contents or size of the live directories.
+const fixture = { posts: [], img: [{ type: 'file', path: 'img/photo.jpg' }] }
+const sample = {
+  headline: 'Original story',
+  publication: 'Example',
+  date: '1 May, 2025',
+  url: 'https://example.org/',
+}
+for (const [key, rows] of Object.entries({
+  blog: legacySlugs.map((slug) => ({ ...sample, category: 'Blog', internal: false, slug })),
+  published: [{ ...sample, category: 'Published', slug: 'original', img: '', hide: '' }],
+  libraries: [{ name: 'Example', summary: 'A project.', links: { Website: sample.url } }],
+})) {
+  const path = 'data/' + key + '.json'
+  const bytes = Buffer.from(JSON.stringify(rows))
+  fixture[path] = {
+    content: bytes.toString('base64'),
+    sha: createHash('sha1')
+      .update('blob ' + bytes.length + '\0')
+      .update(bytes)
+      .digest('hex'),
+  }
+}
+writeFileSync(dir + '/fixture.json', JSON.stringify(fixture))
+const mock = `function github(string $path, bool $raw=false): array {
+    return readData(__DIR__.'/../fixture.json')[$path];
+}
+`
 writeFileSync(
   root,
   source.slice(0, source.indexOf('function github(')) +
@@ -56,11 +85,20 @@ try {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
   const url = 'http://127.0.0.1:4186'
+  const admin = (action, data = {}, origin = url) =>
+    page.request.post(url + '/?action=' + action, { headers: { Origin: origin }, data })
   await page.goto(url)
   assert.equal((await page.request.get(url + '/config.json')).status(), 404)
   const request = async (origin = url) =>
     (await page.request.post(url + '/?action=list', { headers: { Origin: origin }, data: {} })).status()
   assert.equal(await request(), 401)
+  for (const action of ['collections', 'collectionStatus', 'publishCollections'])
+    assert.equal((await admin(action)).status(), 401)
+  for (const path of ['?admin', '?desktop']) {
+    await page.goto(url + '/' + path)
+    assert.ok(await page.locator('#password').isVisible())
+    assert.equal(await page.locator('.icons, #workspace').count(), 0)
+  }
   assert.equal(await page.locator('#editor, #laptop').count(), 0)
   assert.equal((await page.request.get(url + '/?scene=wide')).status(), 401)
   assert.equal((await page.request.get(url + '/wide.webp')).status(), 404)
@@ -143,13 +181,24 @@ try {
   if (process.env.SHOTS) await page.screenshot({ path: '/tmp/room.png' })
   await page.focus('#laptop')
   await page.keyboard.press('Enter')
+  const writer = '.icons a[href="/?editor"]'
+  const site = '.icons a[href="/?admin"]'
+  const room = '.icons a[href="/"]'
+  await page.waitForSelector(writer)
+  assert.equal(await page.locator('.ql-editor').count(), 0)
+  await page.focus('#start')
+  await page.keyboard.press('ArrowDown')
+  assert.ok(await page.locator('#programs').isVisible())
+  await page.keyboard.press('Escape')
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/desktop.png' })
+  await page.click(writer)
   await page.waitForSelector('.ql-editor')
   assert.equal(await request('https://elsewhere.invalid'), 403)
   await page.fill('#title', 'Example')
   await page.locator('.ql-editor').fill('A winter evening.')
-  // Returning to the room flushes edits made inside the autosave delay.
-  await enterRoom(page, () => page.click('#back-to-room'), 'wide')
-  await page.click('#laptop')
+  // Returning to the desktop flushes edits made inside the autosave delay.
+  await page.click('#back-to-desktop')
+  await page.click(writer)
   await page.waitForSelector('#library option[value^="drafts/"]', { state: 'attached' })
   await page.selectOption('#library', { label: 'Example' })
   await page.getByText('Draft opened').waitFor()
@@ -186,6 +235,62 @@ try {
   await page.click('#review')
   await page.getByText('Queued for GitHub', { exact: false }).waitFor()
   assert.equal(JSON.parse(readFileSync(file)).version, 'a'.repeat(40))
+  await page.click('#back-to-desktop')
+  await page.click(site)
+  await page.waitForSelector('#items button')
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/admin.png' })
+  assert.equal((await admin('collections', {}, 'https://elsewhere.invalid')).status(), 403)
+  assert.equal((await admin('publishCollections')).status(), 400)
+  assert.equal(
+    (
+      await admin('publishCollections', {
+        confirm: true,
+        collections: { other: [{}] },
+        versions: { other: 'a'.repeat(40) },
+      })
+    ).status(),
+    400,
+  )
+  await page.click('#new')
+  await page.fill('#headline', 'A new blog link')
+  await page.fill('#publication', 'Example')
+  await page.fill('#url', 'https://example.org/blog')
+  await page.click('[data-key=published]')
+  await page.click('#new')
+  await page.fill('#headline', 'An illustrated story')
+  await page.fill('#publication', 'Example')
+  await page.fill('#url', 'https://example.org/clip')
+  await page.selectOption('#img', { index: 1 })
+  await page.click('[data-key=libraries]')
+  await page.fill('#summary', 'An updated project.')
+  await page.click('#review')
+  await page.waitForSelector('dialog[open]')
+  assert.equal((await (await admin('collectionStatus')).json()).status, 'draft')
+  await page.click('#publish')
+  await page.getByText('Queued for GitHub', { exact: false }).waitFor()
+  const batch = JSON.parse(readFileSync(outbox + 'collections.json'))
+  assert.equal(batch.status, 'queued')
+  assert.equal(batch.collections.blog[0].slug, 'a-new-blog-link')
+  assert.equal(batch.collections.published[0].headline, 'An illustrated story')
+  assert.equal(batch.collections.libraries[0].summary, 'An updated project.')
+  assert.ok(batch.collections.libraries[0].links)
+  for (const key of ['blog', 'published', 'libraries'])
+    assert.equal(batch.versions[key], fixture['data/' + key + '.json'].sha)
+  assert.equal((await admin('publishCollections', { ...batch, confirm: true })).status(), 409)
+  assert.deepEqual(await (await admin('collectionStatus')).json(), { status: 'queued' })
+  writeFileSync(outbox + 'collections.json', JSON.stringify({ ...batch, status: 'conflict' }))
+  assert.deepEqual((await (await admin('collections')).json()).rejected, {
+    collections: batch.collections,
+    versions: batch.versions,
+  })
+  writeFileSync(
+    outbox + 'collections.json',
+    JSON.stringify({ status: 'submitted', commit: 'b'.repeat(40) }),
+  )
+  await page.reload()
+  await page.waitForSelector('a[href*="/commit/"]')
+  await page.click('a[href="/?desktop"]')
+  await page.click(writer)
   await page.route('https://**/*', (route) => route.fulfill({ body: 'Office' }))
   await page.click('#logout')
   await page.waitForURL('https://www.harryjstevens.com/')
@@ -218,8 +323,18 @@ try {
   await enterRoom(phone, () => phone.tap('button[type=submit]'), 'phone')
   assert.equal(await phone.evaluate(() => getComputedStyle(document.body, '::after').content), 'none')
   await phone.tap('#laptop')
+  await phone.tap(site)
+  await phone.waitForSelector('#items button')
+  await phone.tap('[data-key=libraries]')
+  await phone.locator('#items button').first().tap()
+  await phone.waitForSelector('#name')
+  if (process.env.SHOTS) await phone.screenshot({ path: '/tmp/admin-phone.png' })
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await phone.tap('a[href="/?desktop"]')
+  await phone.tap(writer)
   await phone.waitForSelector('.ql-editor')
-  await enterRoom(phone, () => phone.tap('#back-to-room'), 'phone')
+  await phone.tap('#back-to-desktop')
+  await enterRoom(phone, () => phone.tap(room), 'phone')
   // Failed artwork must not lock the visitor out of the editor or exit.
   await phone.route(/\/\?scene=phone$/, (route) => route.abort(), { times: 1 })
   await phone.reload()

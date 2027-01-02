@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { readFileSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, readFileSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -33,7 +33,10 @@ test('office waits for the current painting and fonts across a resize', async ({
   phone.resolve()
   await expect(stage).toHaveCSS('opacity', '1')
   await expect(bar).toHaveCount(0)
-  await expect(page.locator('.mini img')).toBeVisible()
+  await expect(page.locator('.mini')).toContainText(articles[0].headline)
+  await expect(page.locator('.mini small')).toContainText(articles[0].publication)
+  if (articles[0].img) await expect(page.locator('.mini img')).toBeVisible()
+  else await expect(page.locator('.mini img')).toHaveCount(0)
 })
 
 test('the office stays painted during the secret room handoff', async ({ page }) => {
@@ -103,7 +106,8 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.goto('/')
   await expect(page.locator('#room')).toHaveClass(/lit/)
   await expect(page.locator('#menu, #index, .hint')).toHaveCount(0)
-  await expect(page.getByText(/objects to explore/)).toHaveCount(0)
+  const hint = page.getByText(/objects to explore/).and(page.locator(':not(.mini, .mini *)'))
+  await expect(hint).toHaveCount(0)
   const objects = page.locator('.object')
   await expect(objects).toHaveCount(20)
   await expect(page).toHaveTitle('Harry Stevens')
@@ -161,30 +165,34 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await page.locator('.desk span').click()
   await expect(page.locator('.articles h1')).toHaveText('Selected clips')
   await expect(page.locator('.clip')).toHaveCount(articles.length)
-  await expect(page.locator('.clip').first()).toHaveAttribute('href', articles[0].url)
-  for (const [i, article] of articles.entries()) {
-    if (article.img)
-      await expect(page.locator('.clip').nth(i).locator('img')).toHaveAttribute('src', '/' + article.img)
-  }
+  expect(
+    await page.locator('.clip').evaluateAll((clips) =>
+      clips.map((clip) => [clip.getAttribute('href'), clip.querySelector('img')?.getAttribute('src')]),
+    ),
+  ).toEqual(articles.map(({ url, img }) => [url, img ? '/' + img : undefined]))
   await page.locator('.back').click()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.cabinet').click()
-  await expect(page.locator('.folder')).toHaveCount(5)
+  await expect(page.locator('.folder')).toHaveCount(libraries.length)
   await expect(page.locator('.filetab')).toHaveText(libraries.map((l) => l.name))
   await page.keyboard.press('ArrowLeft')
   await expect(page.locator('.filetab').last()).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.filetab').first()).toHaveAttribute('aria-expanded', 'true')
   const drawer = page.locator('.drawer')
-  const drawerTop = (await drawer.boundingBox()).y
-  for (const [index, library] of libraries.entries()) {
+  const drawerTop = await drawer.evaluate((el) => el.offsetTop)
+  // Exercise a full set of staggered tabs and the end of even a large catalog.
+  for (const index of new Set([...libraries.slice(0, 5).keys(), libraries.length - 1])) {
+    const library = libraries[index]
     const folder = page.locator('.folder').nth(index)
     await folder.locator('button').click()
     await expect(page.locator('.contents:visible')).toHaveCount(1)
     await expect(folder.locator('.contents')).toBeVisible()
-    expect((await drawer.boundingBox()).y).toBe(drawerTop)
-    for (const [title, url] of Object.entries(library.links)) {
-      const link = folder.getByRole('link', { name: library.name + ' — ' + title })
+    await expect(folder.locator('.contents p')).toHaveText(library.summary)
+    expect(await drawer.evaluate((el) => el.offsetTop)).toBe(drawerTop)
+    for (const [i, [title, url]] of Object.entries(library.links).entries()) {
+      const link = folder.getByRole('link').nth(i)
+      await expect(link).toHaveAccessibleName(library.name + ' — ' + title + ' (opens in a new tab)')
       await expect(link).toHaveAttribute('href', url)
       await expect(link).toHaveAttribute('target', '_blank')
       expect(await link.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none')
@@ -194,6 +202,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.laptop').click()
   await expect(page.locator('.entry')).toHaveCount(blog.length)
+  await expect(page.locator('.entry a')).toHaveText(blog.map((link) => link.headline))
   await page.goBack()
   await expect(page.locator('#inside')).toBeHidden()
   await page.locator('.frame').click()
@@ -205,7 +214,7 @@ test('desk zoom, links, cabinet browsing, laptop, archive and return controls', 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     const bar = page.locator('nav')
     await expect(bar).toHaveCSS('box-shadow', 'none')
-    const back = page.getByRole('link', { name: 'Back to office' })
+    const back = bar.getByRole('link', { name: 'Back to office' })
     await expect(back).toHaveText('← Back to office')
     await expect(back.locator('span')).toBeVisible({ visible: width >= 661 })
     const close = await back.boundingBox()
@@ -615,6 +624,35 @@ test('night orb follows touch drags and preserves taps across responsive layouts
   await expect(orb).toBeHidden()
   await page.close()
 })
+test('extra folders and custom project links fit the drawer on desktop and phone', async ({ page }) => {
+  const links = Object.fromEntries(
+    Array.from({ length: 8 }, (_, i) => ['Documentation ' + i, 'https://example.com/' + i]),
+  )
+  const projects = Array.from({ length: 7 }, (_, i) => ({
+    name: 'A project with a long name ' + i,
+    summary: 'Project description',
+    links,
+  }))
+  await page.route('**/library.json', (route) => route.fulfill({ json: { libraries: projects } }))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [1200, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.goto('/#blocks')
+    await expect(page).toHaveURL('/#libraries')
+    const last = page.locator('.filetab').last()
+    await last.click()
+    await expect(last).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.slip:visible')).toHaveCount(8)
+    const view = page.locator('#view')
+    expect(await view.evaluate((el) => el.scrollWidth)).toBe(await view.evaluate((el) => el.clientWidth))
+    const card = page.locator('.slip').last()
+    await card.scrollIntoViewIfNeeded()
+    await expect(card).toBeInViewport({ ratio: 1 })
+    await expect(card).toHaveAttribute('href', 'https://example.com/7')
+    await expect(card.locator('.ink')).not.toBeEmpty()
+  }
+})
+
 test('phone navigation works without WebGL', async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -656,7 +694,9 @@ test('phone navigation works without WebGL', async ({ browser }) => {
   await page.locator('.cabinet').tap()
   await expect(page.locator('.contents:visible')).toBeInViewport()
   await page.locator('.filetab').last().tap()
-  await expect(page.locator('.folder').last().locator('.slip')).toHaveCount(2)
+  await expect(page.locator('.folder').last().locator('.slip')).toHaveCount(
+    Object.keys(libraries.at(-1).links).length,
+  )
   await expect(page.locator('.folder').last().locator('.slip').first()).toBeVisible()
   await page.locator('.back').tap()
   await expect(page.locator('#inside')).toBeHidden()
@@ -711,7 +751,7 @@ test('local editor saves a draft, restores rich text and previews and exports th
   }
 })
 
-test('dev bookcase opens the local keypad, room and writer without a hosted login', async ({ page }) => {
+test('dev bookcase opens the local desktop, admin and writer without a hosted login', async ({ page }) => {
   // Isolate the dev build from the static test server, drafts and repository posts.
   const folder = mkdtempSync(resolve(tmpdir(), 'dev-office-'))
   for (const path of [
@@ -767,6 +807,17 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     await expect(page.locator('#laptop')).toBeVisible()
     await expect(page.locator('#editor')).toHaveCount(0)
     await page.click('#laptop')
+    await expect(page).toHaveURL(room + '?desktop')
+    await page.click('.icons a[href="/?admin"]')
+    await expect(page.locator('#items button').first()).toBeVisible()
+    await page.fill('#headline', (await page.inputValue('#headline')) === 'Example' ? 'Another' : 'Example')
+    await page.click('#review')
+    await expect(page.locator('#publish')).toBeDisabled()
+    await page.click('#cancel')
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.click('#discard')
+    await page.click('a[href="/?desktop"]')
+    await page.click('.icons a[href="/?editor"]')
     await page.fill('#title', 'Local draft')
     await page.locator('.ql-editor').fill('Saved locally')
     await expect(page.locator('#review, #export')).toHaveCount(0)
@@ -774,14 +825,15 @@ test('dev bookcase opens the local keypad, room and writer without a hosted logi
     await page.click('#preview')
     await expect(page.frameLocator('iframe').locator('article')).toContainText('Saved locally')
     await page.click('dialog button')
-    for (const action of ['export', 'review', 'publish', '?action=publish']) {
+    for (const action of ['export', 'review', 'publish', '?action=publish', '?action=publishCollections']) {
       const response = await page.request.post(room + action, {
         headers: { Origin: new URL(room).origin },
         data: { confirm: true },
       })
       expect(response.status()).toBe(403)
     }
-    await page.click('#back-to-room')
+    await page.click('#back-to-desktop')
+    await page.click('.icons a[href="/"]')
     await expect(page.locator('#laptop')).toBeVisible()
     expect((await (await drafts()).json()).drafts[0].title).toBe('Local draft')
     await page.click('#exit')
@@ -1027,7 +1079,9 @@ test('turning a phone in orb mode keeps the lamp, links and return controls work
 
 test('local posts follow the weblog and classic index styles', async ({ page, context }) => {
   await context.route('https://**/*', (route) => route.abort())
-  const posts = blog.filter((item) => item.url.startsWith('/blog/') && item.publication === 'Medium')
+  const posts = blog.filter(
+    (item) => item.url.startsWith('/blog/') && existsSync('.' + item.url + 'index.html'),
+  )
   expect(posts.length).toBeGreaterThan(0)
   for (const post of posts) {
     await page.goto('/#blog')
@@ -1050,7 +1104,14 @@ test('local posts follow the weblog and classic index styles', async ({ page, co
     await page.locator(`#blog a[href="/classic${post.url}"]`).click()
     const classic = await opened
     await expect(classic.locator('.header h1')).toHaveText('Harry Stevens')
-    await expect(classic.locator('.blog-wrapper h1')).toHaveText(post.headline)
+    // The archive keeps the original title even if its directory entry was edited.
+    const original = readFileSync('.' + post.url + 'index.html', 'utf8')
+    const title = await classic.evaluate(
+      (html) =>
+        new DOMParser().parseFromString(html, 'text/html').querySelector('.blog-wrapper h1').textContent,
+      original,
+    )
+    await expect(classic.locator('.blog-wrapper h1')).toHaveText(title)
     await expect(classic.locator('.blog-wrapper pre code').first()).toBeVisible()
     await classic.close()
   }

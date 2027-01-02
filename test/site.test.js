@@ -22,63 +22,73 @@ const post = {
 test('the old site has the complete local catalog including full-size previews', async () => {
   const ids = JSON.parse(read('data/selection.json'))
   assert.equal(new Set(ids).size, 15)
-  const home = read('dist/index.html')
-  const old = read('dist/classic/index.html')
-  assert.doesNotMatch(old + home, /blocks\.roadtolarissa\.com\/HarryStevens\/raw\//)
+  const home = read('dist/index.html').replace(/<div class="mini"[^>]*>[\s\S]*?<\/div>/, '')
+  // Blog and clip links can also point to Gists or blocks.
+  const archive = read('dist/classic/index.html')
+  const blocks = archive.match(/<section [^>]*id="blocks">[\s\S]*?<\/section>/)[0]
+  assert.doesNotMatch(blocks + home, /blocks\.roadtolarissa\.com\/HarryStevens\/raw\//)
   for (const id of ids) {
     const path = '/assets/blocks/' + id + '.png'
     const preview = readFileSync('dist' + path)
     assert.deepEqual(preview, readFileSync('office' + path))
     const { format, width, height } = await sharp(preview).metadata()
     assert.deepEqual([format, width, height], ['png', 960, 500])
-    assert.ok(old.includes(path))
+    assert.ok(blocks.includes(path))
   }
-  assert.doesNotMatch(old, /gist\.(github|githubusercontent)\.com/)
+  assert.doesNotMatch(blocks, /gist\.(github|githubusercontent)\.com/)
   const catalog = JSON.parse(read('data/blocks.json'))
-  assert.equal(old.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, catalog.length)
+  assert.equal(blocks.match(/blocks\.roadtolarissa\.com\/HarryStevens\//g).length, catalog.length)
   for (const { url } of catalog) {
-    assert.ok(old.includes('href="' + url + '"'))
+    assert.ok(blocks.includes('href="' + url + '"'))
     const id = url.split('/').at(-1)
     if (ids.includes(id)) continue
     const preview = '/classic/blocks/' + id + '.webp'
-    assert.ok(old.includes(preview))
+    assert.ok(blocks.includes(preview))
     assert.equal((await sharp('dist' + preview).metadata()).format, 'webp')
   }
-  assert.ok(!old.includes('← Office'))
-  assert.ok(old.includes('<title>Harry Stevens – Old website</title>'))
+  assert.ok(!archive.split('</nav>')[0].includes('← Office'))
+  assert.ok(archive.includes('<title>Harry Stevens – Old website</title>'))
   assert.ok(!existsSync('dist/assets/rain.mp3'))
-  for (const path of ['data/blocks.json', 'writer', 'posts', '.drafts', 'tools', '.git', '.github'])
+  for (const path of [
+    'data/blocks.json',
+    'room',
+    '.room',
+    'writer',
+    'posts',
+    '.drafts',
+    'tools',
+    '.git',
+    '.github',
+  ])
     assert.ok(!existsSync('dist/' + path))
 })
-test('the cabinet contains only the five open-source projects and all 13 links', () => {
-  const names = ['Geometric', 'd3-regression', 'd3-geo-scale-bar', 'shape2path', 'swoopy']
+test('the cabinet lists every project and its links in the configured order', () => {
+  const projects = JSON.parse(read('data/libraries.json'))
   assert.equal(library.blocks, undefined)
-  assert.deepEqual(
-    library.libraries.map((l) => l.name),
-    names,
-  )
-  for (const { name, links } of library.libraries) {
-    const slug = name.toLowerCase()
-    assert.equal(links.GitHub, 'https://github.com/HarryStevens/' + slug)
-    assert.equal(links.npm, 'https://www.npmjs.com/package/' + slug)
-    if (name.startsWith('d3-'))
-      assert.equal(links.Introduction, 'https://observablehq.com/@harrystevens/introducing-' + slug)
+  assert.ok(library.libraries.length)
+  assert.deepEqual(library.libraries, projects)
+  for (const [i, { links }] of library.libraries.entries()) {
+    assert.ok(Object.keys(links).length)
+    assert.deepEqual(Object.keys(links), Object.keys(projects[i].links))
+    for (const url of Object.values(links)) assert.match(url, /^https?:\/\//i)
   }
-  assert.equal(library.libraries[0].links.Website, 'https://www.harryjstevens.com/geometric/')
-  assert.equal(library.libraries.flatMap((l) => Object.values(l.links)).length, 13)
 })
 test('all visible clips, gifs, blog paths and site assets resolve', () => {
   const published = JSON.parse(read('data/published.json')).filter((p) => p.hide !== 'TRUE')
+  assert.ok(published.length)
   assert.deepEqual(
-    library.articles.map((p) => p.url),
-    published.map((p) => p.url),
+    library.articles,
+    published.map((p) => ({ ...p, img: p.img || null })),
   )
-  for (const article of library.articles.filter((item) => item.publication === 'Axios')) {
-    assert.ok(article.img, `Missing Axios preview for ${article.slug}`)
+  const links = JSON.parse(read('data/blog.json'))
+  for (const link of links) {
+    if (existsSync('blog/' + link.slug + '/index.html')) link.url = '/blog/' + link.slug + '/'
   }
+  assert.deepEqual(library.blog.slice(-links.length), links)
+  assert.equal(existsSync('dist/assets/clip.webp'), Boolean(library.articles[0].img))
   for (const item of [...library.articles, ...library.blog]) {
     if (item.url.startsWith('/')) assert.ok(existsSync('dist' + item.url + 'index.html'))
-    else assert.match(item.url, /^https?:\/\//)
+    else assert.match(item.url, /^https?:\/\//i)
     if (item.img) assert.ok(existsSync('dist/' + item.img))
   }
   for (const file of [

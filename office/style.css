@@ -165,6 +165,9 @@ svg {
 }
 .mini small {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border-block: 1px solid;
   font-size: 0.69em;
   padding: 0.08cqw 0;
@@ -956,6 +959,7 @@ body:has(#paint[open]) :is(#orb, .object svg) {
 }
 .clip {
   color: #292216;
+  overflow-wrap: anywhere;
   background: linear-gradient(112deg, #fff6dd, #f1deba 75%, #e7cf9f);
   position: relative;
   isolation: isolate;
@@ -1028,11 +1032,12 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   border-block: 3px double;
   padding: 22px 0;
 }
-/* Five staggered manila folders seated in a painted steel drawer. */
+/* Staggered manila folders seated in a painted steel drawer. */
 .libraries {
   display: grid;
   align-content: start;
   padding: 34px 0 54px;
+  scroll-padding-top: 72px;
   background:
     radial-gradient(ellipse, #1e140dc2, #120b05d9),
     url(/assets/desk.webp) center/cover;
@@ -1063,7 +1068,12 @@ body:has(#paint[open]) :is(#orb, .object svg) {
 }
 .folder {
   --paper: linear-gradient(107deg, #cc9f5e, #f0cf92 41%, #dcb372 86%, #b88a4d);
-  --tab: 24%;
+  --min-tab: 24%;
+  --tab: clamp(var(--min-tab), calc(36px + var(--letters) * 1ch), 100%);
+  font:
+    600 clamp(13px, 1.55vw, 16px)/1.15 'Courier New',
+    monospace;
+  overflow-wrap: anywhere;
   --tab-left: calc((100% - var(--tab)) * var(--index) / 4);
   --tab-right: calc(var(--tab-left) + var(--tab));
   --cut: 31px;
@@ -1121,22 +1131,17 @@ body:has(#paint[open]) :is(#orb, .object svg) {
 .filetab {
   position: relative;
   display: block;
-  height: clamp(40px, 5.5dvh, 53px);
+  min-height: clamp(40px, 5.5dvh, 53px);
+  padding: 6px 16px;
+  align-content: start;
   color: inherit;
-  white-space: nowrap;
   width: var(--tab);
   margin-left: var(--tab-left);
 }
 .filetab span {
-  position: absolute;
-  top: 6px;
-  left: 16px;
-  width: calc(100% - 32px);
+  display: block;
   background: linear-gradient(115deg, #efe2bd, #faedc9 69%, #eddaa4);
   padding: 4px 0;
-  font:
-    600 clamp(13px, 1.55vw, 16px)/1.15 'Courier New',
-    monospace;
   box-shadow: 0 1px 1px #783f1b77;
   transform: rotate(-0.6deg);
 }
@@ -1168,12 +1173,13 @@ body:has(#paint[open]) :is(#orb, .object svg) {
 .slips {
   display: flex;
   justify-content: center;
-  gap: 4.2%;
+  flex-wrap: wrap;
+  gap: 24px 4.2%;
 }
 .slip {
   --rotation: -2.5deg;
   width: 29%;
-  height: clamp(125px, 21vh, 194px);
+  min-height: clamp(125px, 21vh, 194px);
   position: relative;
   display: grid;
   place-content: center;
@@ -1242,14 +1248,12 @@ body:has(#paint[open]) :is(#orb, .object svg) {
     margin-bottom: 23px;
   }
   .folder {
-    --tab: 56%;
+    --min-tab: 56%;
     --cut: 29px;
+    font-size: clamp(11px, 3.45vw, 15px);
   }
   .filetab {
-    height: 37px;
-  }
-  .filetab span {
-    font-size: clamp(11px, 3.45vw, 15px);
+    min-height: 37px;
   }
   .contents p {
     font-size: 20px;
@@ -1263,7 +1267,8 @@ body:has(#paint[open]) :is(#orb, .object svg) {
   .slip {
     width: 93%;
     margin: 0 auto;
-    height: 58px;
+    min-height: 58px;
+    padding-inline: 12%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1276,7 +1281,7 @@ body:has(#paint[open]) :is(#orb, .object svg) {
     font-size: 28px;
   }
   .slip strong {
-    font-size: 22px;
+    font-size: clamp(18px, 5.75vw, 22px);
   }
   .contents {
     padding-bottom: 22px;
@@ -1284,9 +1289,7 @@ body:has(#paint[open]) :is(#orb, .object svg) {
 }
 @media (min-width: 721px) and (max-width: 880px) {
   .folder {
-    --tab: 27%;
-  }
-  .filetab span {
+    --min-tab: 27%;
     font-size: 13px;
   }
 }

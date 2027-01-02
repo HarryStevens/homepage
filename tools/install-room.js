@@ -6,6 +6,8 @@ const files = [
   'public/quill.js',
   'public/quill.css',
   'public/posts.js',
+  'public/study.webp',
+  'public/editor.css',
   'public/editor.js',
   'private/editor.html',
   'public/index.php',
