@@ -42,17 +42,21 @@ for (const style of ['normal', 'italic'])
   )
 copy('node_modules/@fontsource/karla/files/karla-latin-500-normal.woff2', 'assets/karla.woff2')
 
+// Keep the archive's own thumbnails even when a clip leaves the office.
+const archived = json('classic/listings.json')
 const images = readdirSync('img').map((file) => 'img/' + file)
-const articles = validateCollection('published', json('data/published.json'), images).filter(
-  (x) => x.hide !== 'TRUE',
-)
-for (const a of articles) {
-  if (a.img) copy(a.img)
-  else a.img = null
+const articles = validateCollection('published', json('data/published.json'), images)
+  .filter((x) => x.hide !== 'TRUE')
+  .map((x) => ({ ...x, img: x.img || null }))
+const thumbnails = new Set([...archived.published, ...articles].map((item) => item.img))
+for (const path of thumbnails) {
+  if (!path) continue
+  if (!images.includes(path)) throw Error('Missing article thumbnail: ' + path)
+  copy(path)
 }
 if (articles[0].img)
   await sharp(articles[0].img, { animated: true })
-    .resize(320)
+    .resize(320, 320, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 80 })
     .toFile('dist/assets/clip.webp')
 const links = validateCollection('blog', json('data/blog.json'))
@@ -114,13 +118,10 @@ for (const slug of readdirSync('blog').filter((slug) => existsSync('blog/' + slu
   link.url = '/blog/' + slug + '/'
 }
 
-// The archive retains its historical content and styling. Bake lists at build time
-// so neither the obsolete scraping pipeline nor a third-party CDN is needed.
+// The classic directory uses a fixed snapshot, independent of the editable lists.
 const lists = {
-  Published: articles,
-  Blog: links.map((link) =>
-    link.url.startsWith('/blog/') ? { ...link, url: '/classic' + link.url } : link,
-  ),
+  Published: archived.published,
+  Blog: archived.blog,
   Blocks: classicBlocks,
 }
 let nav = '',

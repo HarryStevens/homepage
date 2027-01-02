@@ -25,6 +25,7 @@ try {
     if (name === 'collections.json' && ['invalid', 'conflict'].includes(receipt.status)) {
       receipt.collections = entry.collections
       receipt.versions = entry.versions
+      receipt.uploads = entry.uploads
     }
     writeFileSync(join(dir, 'receipt'), JSON.stringify(receipt), { mode: 0o600 })
     run('put receipt ' + name + '.tmp\nrename ' + name + '.tmp ' + name)

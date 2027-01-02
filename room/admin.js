@@ -1,4 +1,10 @@
-import { legacySlugs, validateCollection } from '/collections.js'
+import {
+  legacySlugs,
+  maxImagePixels,
+  maxUploadBytes,
+  maxUploadFiles,
+  validateCollection,
+} from '/collections.js?v=2'
 
 const $ = (selector) => document.querySelector(selector)
 const tabs = [...document.querySelectorAll('nav button')]
@@ -20,6 +26,11 @@ let stale = false
 let retry = false
 let dirty = []
 const original = new Map()
+// Staged files are keyed by their final path. Work in progress follows the clip,
+// even when it moves in the list or the user switches tabs while decoding.
+const staged = new Map()
+const reading = new Map()
+let imageErrors = new WeakMap()
 const current = () => rows[key][index]
 const locked = () => busy || stale || receipt.status === 'queued'
 const archived = () => key === 'blog' && legacySlugs.includes(original.get(current())?.slug)
@@ -57,6 +68,7 @@ function status() {
   const node = $('#status')
   const { status, commit } = receipt
   if (busy) node.textContent = 'Sending changes…'
+  else if (reading.size) node.textContent = 'Preparing clip images…'
   else if (status === 'queued')
     node.textContent = 'Queued for GitHub. Checks run about every 15 minutes.'
   else if (stale) node.textContent = 'Reload the current files before editing.'
@@ -72,8 +84,8 @@ function status() {
       githubLink('Check deployment', 'actions/workflows/publish.yml'),
     )
   else node.textContent = 'Up to date with GitHub'
-  $('#discard').disabled = !dirty.length || locked()
-  $('#review').disabled = !dirty.length || locked() || stale
+  $('#discard').disabled = (!dirty.length && !reading.size) || locked()
+  $('#review').disabled = !dirty.length || locked() || reading.size > 0
   $('#reload').hidden = !stale && !retry
   $('#download').hidden = !rejected
   $('#discard').hidden = $('#review').hidden = stale
@@ -81,6 +93,9 @@ function status() {
 }
 
 function reset() {
+  reading.clear()
+  staged.clear()
+  imageErrors = new WeakMap()
   rows = structuredClone(source)
   original.clear()
   for (const name of names) rows[name].forEach((row, i) => original.set(row, source[name][i]))
@@ -174,6 +189,7 @@ function list() {
   if (!matches.length) $('#workspace').classList.remove('editing')
   for (const i of matches) {
     const button = element('button')
+    button.dataset.index = i
     describe(button, rows[key][i], i)
     button.setAttribute('aria-current', String(index === i))
     button.onclick = (event) => {
@@ -204,11 +220,12 @@ function render() {
   status()
 }
 
-function changed() {
+function changed(item = current()) {
   dirty = names.filter((name) => differs(rows[name], source[name]))
   error('')
-  const selected = $('#items [aria-current=true]')
-  if (selected) describe(selected, current(), index)
+  const i = rows[key].indexOf(item)
+  const button = $('#items [data-index="' + i + '"]')
+  if (button) describe(button, item, i)
   status()
 }
 
@@ -272,6 +289,161 @@ function dateParts(date) {
   return [year, String(months.indexOf(month) + 1).padStart(2, '0'), day.padStart(2, '0')].join('-')
 }
 
+const uploadLimit = maxUploadBytes / 1048576 + ' MiB'
+const allowedImages = 'JPEG, PNG, GIF or WebP'
+
+async function readImage(file) {
+  if (file.size > maxUploadBytes) throw Error('Choose an image of ' + uploadLimit + ' or less.')
+  const bytes = await file.arrayBuffer()
+  const header = String.fromCharCode(...new Uint8Array(bytes).subarray(0, 12))
+  const signatures = {
+    'image/jpeg': /^\xff\xd8\xff/,
+    'image/png': /^\x89PNG\r\n\x1a\n/,
+    'image/gif': /^GIF8[79]a/,
+    'image/webp': /^RIFF[\s\S]{4}WEBP/,
+  }
+  if (!Object.hasOwn(signatures, file.type) || !signatures[file.type].test(header))
+    throw Error('Choose a valid ' + allowedImages + ' file.')
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(Error('Could not read this image. Try selecting it again.'))
+    reader.readAsDataURL(file)
+  })
+  const image = new Image()
+  image.src = data
+  try {
+    await image.decode()
+  } catch {
+    throw Error('Could not decode this image. Try saving a fresh copy.')
+  }
+  const { naturalWidth: width, naturalHeight: height } = image
+  if (width * height > maxImagePixels)
+    throw Error('Resize this image to ' + maxImagePixels / 1000000 + ' megapixels or less.')
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const path = 'img/clip-' + Array.from(hash, (n) => n.toString(16).padStart(2, '0')).join('') + '.webp'
+  return { path, data, width, height, size: file.size, name: file.name }
+}
+
+function newImages(except) {
+  const used = new Set(rows.published.filter((clip) => clip !== except).map((clip) => clip.img))
+  return new Map([...staged].filter(([path]) => used.has(path) && !images.includes(path)))
+}
+
+function pruneImages() {
+  for (const name of staged.keys())
+    if (!rows.published.some((clip) => clip.img === name)) staged.delete(name)
+}
+
+function setImage(item, path) {
+  reading.delete(item)
+  imageErrors.delete(item)
+  item.img = path
+  pruneImages()
+  changed(item)
+  if (key === 'published' && current()) showImage(current())
+}
+
+async function selectFile(item, file) {
+  reading.set(item, file)
+  imageErrors.delete(item)
+  showImage(item)
+  status()
+  try {
+    const image = await readImage(file)
+    if (reading.get(item) !== file) return
+    const files = newImages(item)
+    if (!images.includes(image.path)) files.set(image.path, image)
+    if (files.size > maxUploadFiles)
+      throw Error('Publish up to ' + maxUploadFiles + ' new images at once.')
+    if ([...files.values()].reduce((total, entry) => total + entry.size, 0) > maxUploadBytes)
+      throw Error(
+        'New images exceed ' + uploadLimit + ' in total. Choose a smaller image or publish in batches.',
+      )
+    staged.set(image.path, image)
+    setImage(item, image.path)
+  } catch (err) {
+    if (reading.get(item) !== file) return
+    reading.delete(item)
+    imageErrors.set(item, err.message)
+    if (current() === item) {
+      showImage(item)
+      $('#image-error').scrollIntoView({ block: 'nearest' })
+    } else error('Image for “' + title(item) + '” was unchanged. ' + err.message)
+    status()
+  }
+}
+
+function showImage(item) {
+  const path = item.img
+  const image = staged.get(path)
+  const select = $('#img')
+  select.replaceChildren(new Option('No image', ''))
+  for (const [name, file] of newImages()) select.add(new Option('New · ' + file.name, name))
+  for (const name of images) select.add(new Option(name.slice(4), name))
+  if (path && !image && !images.includes(path)) select.add(new Option(path + ' (unavailable)', path))
+  select.value = path
+  $('#clear-image').disabled = !path && !reading.has(item)
+  $('#image-error').textContent = imageErrors.has(item)
+    ? 'Image unchanged. ' + imageErrors.get(item)
+    : ''
+  $('#image-status').textContent = reading.has(item)
+    ? 'Preparing image…'
+    : image
+      ? image.width +
+        ' × ' +
+        image.height +
+        (images.includes(path) ? ' · Already in library.' : ' · Publishes as WebP.')
+      : allowedImages + ' · Up to ' + maxUploadFiles + ' images, ' + uploadLimit + ' total.'
+  const frame = $('#thumbnail')
+  const preview = () => {
+    // Hidden clips can have artwork in the repository but no live copy.
+    // Never send a staged file to a preview service.
+    const file = path.split('/').map(encodeURIComponent).join('/')
+    const sources = image
+      ? [image.data]
+      : [
+          'https://www.harryjstevens.com/' + file,
+          'https://raw.githubusercontent.com/HarryStevens/homepage/main/' + file,
+        ]
+    const img = new Image()
+    img.id = 'image-preview'
+    img.alt = 'Clip image preview'
+    img.referrerPolicy = 'no-referrer'
+    img.onerror = () => {
+      if (!img.isConnected) return
+      if (sources.length) img.src = sources.shift()
+      else frame.textContent = 'Preview unavailable'
+    }
+    frame.replaceChildren(img)
+    img.src = sources.shift()
+  }
+  if (!path) frame.textContent = 'No image'
+  else if (!image && !images.includes(path)) frame.textContent = 'Missing image'
+  else if (image || enabled) preview()
+  else {
+    const button = element('button', 'Preview')
+    button.onclick = preview
+    frame.replaceChildren(button)
+  }
+}
+
+function imageField(item) {
+  fields.append($('#image-field').content.cloneNode(true))
+  $('#img').onchange = (event) => setImage(item, event.target.value)
+  const file = $('#upload')
+  $('#choose-image').onclick = () => file.click()
+  file.onchange = () => {
+    if (file.files.length) selectFile(item, file.files[0])
+    file.value = ''
+  }
+  $('#clear-image').onclick = () => {
+    setImage(item, '')
+    $('#choose-image').focus()
+  }
+  showImage(item)
+}
+
 function articleFields(item) {
   const headline = field('Headline', 'headline', item, 'headline', 'textarea', 300)
   field(archived() ? 'Original source URL' : 'URL', 'url', item, 'url', 'url', 2048)
@@ -316,12 +488,7 @@ function articleFields(item) {
       element('small', 'The blog directory lists these links below posts from the Blog editor.'),
     )
   if (key === 'published') {
-    const image = field('Clip image', 'img', item, 'img', 'select')
-    image.add(new Option('No image', ''))
-    for (const path of images) image.add(new Option(path.slice(4), path))
-    if (item.img && !images.includes(item.img))
-      image.add(new Option(item.img + ' (unavailable)', item.img))
-    image.value = item.img
+    imageField(item)
     const visible = field('Show in selected clips', 'visible', item, 'hide', 'checkbox')
     visible.checked = !item.hide
     visible.oninput = () => {
@@ -398,7 +565,9 @@ $('#new').onclick = () => {
 }
 $('#remove').onclick = () => {
   if (!confirm('Remove “' + title(current()) + '” from ' + titles[key] + '?')) return
-  rows[key].splice(index, 1)
+  const [removed] = rows[key].splice(index, 1)
+  reading.delete(removed)
+  if (key === 'published') pruneImages()
   index = Math.min(index, rows[key].length - 1)
   search.value = visibility.value = ''
   $('#workspace').classList.remove('editing')
@@ -412,7 +581,7 @@ $('#discard').onclick = () => {
   reset()
 }
 $('#reload').onclick = () => {
-  if (!dirty.length || confirm('Discard your edits and reload from GitHub?')) load()
+  if ((!dirty.length && !reading.size) || confirm('Discard your edits and reload from GitHub?')) load()
 }
 $('#download').onclick = () => {
   const file = new Blob([JSON.stringify(rejected, null, 2)], { type: 'application/json' })
@@ -449,6 +618,7 @@ function summarize(name) {
 function review() {
   const collections = {}
   const revisions = {}
+  const files = newImages()
   $('#summary-list').replaceChildren()
   for (const name of dirty) {
     try {
@@ -461,7 +631,7 @@ function review() {
           return { ...item, links: Object.fromEntries(pairs) }
         })
       }
-      collections[name] = validateCollection(name, items, images)
+      collections[name] = validateCollection(name, items, [...images, ...files.keys()])
     } catch (err) {
       const item = err.message.match(/^Item (\d+) /)
       key = name
@@ -474,6 +644,11 @@ function review() {
     revisions[name] = versions[name]
     summarize(name)
   }
+  if (files.size) {
+    const list = element('ul')
+    for (const file of files.values()) list.append(element('li', file.name))
+    $('#summary-list').append(element('strong', 'New images · WebP on publication'), list)
+  }
   $('#notice').textContent = enabled
     ? 'Publishing sends these changes to the public main branch on GitHub. The site deploys after checks pass.'
     : 'Publishing is disabled. These edits stay in this window.'
@@ -484,6 +659,8 @@ function review() {
     render()
     try {
       const batch = { collections, versions: revisions }
+      if (files.size && collections.published)
+        batch.uploads = Object.fromEntries([...files].map(([path, image]) => [path, image.data]))
       receipt = await api('publishCollections', { confirm: true, ...batch })
       rejected = null
       poll(structuredClone(batch))
@@ -506,7 +683,7 @@ $('#review').onclick = () => {
 }
 $('#cancel').onclick = () => dialog.close()
 window.addEventListener('beforeunload', (event) => {
-  if (dirty.length && receipt.status !== 'queued') {
+  if ((dirty.length || reading.size) && receipt.status !== 'queued') {
     event.preventDefault()
     event.returnValue = true
   }

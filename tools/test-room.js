@@ -18,6 +18,7 @@ import assert from 'node:assert/strict'
 import { roomAssets } from './room-assets.js'
 import { createHash } from 'node:crypto'
 import { legacySlugs } from '../room/collections.js'
+import sharp from 'sharp'
 const dir = mkdtempSync(join(tmpdir(), 'desk-'))
 const php = process.env.PHP || 'php'
 cpSync('.room/public', dir + '/public', { recursive: true })
@@ -85,6 +86,14 @@ try {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
   const url = 'http://127.0.0.1:4186'
+  const upload = {
+    name: 'new thumbnail.png',
+    mimeType: 'image/png',
+    buffer: await sharp({ create: { width: 180, height: 120, channels: 3, background: '#207c84' } })
+      .png()
+      .toBuffer(),
+  }
+  const uploadedPath = 'img/clip-' + createHash('sha256').update(upload.buffer).digest('hex') + '.webp'
   const admin = (action, data = {}, origin = url) =>
     page.request.post(url + '/?action=' + action, { headers: { Origin: origin }, data })
   await page.goto(url)
@@ -126,20 +135,22 @@ try {
   async function enterRoom(tab, trigger, scene) {
     const held = Promise.withResolvers()
     await tab.route(/\/\?scene=/, (route) => held.resolve(route), { times: 1 })
-    const label = tab.locator('#laptop span')
+    const laptop = tab.locator('#laptop')
     const navigation = trigger()
-    await label.waitFor({ state: 'attached' })
+    await laptop.waitFor({ state: 'attached' })
     const painting = await held.promise
     try {
       const requested = painting.request().url()
       assert.ok(requested.endsWith('?scene=' + scene))
-      assert.equal(await label.isVisible(), false, 'Editor label must wait for the room artwork')
+      assert.equal(await laptop.isVisible(), false, 'Laptop must wait for the room artwork')
+      assert.equal((await laptop.textContent()).trim(), '')
+      assert.equal(await laptop.getAttribute('aria-label'), 'Open laptop')
       assert.ok(await tab.locator('#exit').isVisible())
     } finally {
       await painting.continue()
     }
     await navigation
-    await label.waitFor({ state: 'visible' })
+    await laptop.waitFor({ state: 'visible' })
   }
 
   await page.fill('#password', 'example password')
@@ -260,18 +271,48 @@ try {
   await page.fill('#headline', 'An illustrated story')
   await page.fill('#publication', 'Example')
   await page.fill('#url', 'https://example.org/clip')
+  await page.route('https://www.harryjstevens.com/img/photo.jpg', (route) => route.abort())
+  await page.route(
+    'https://raw.githubusercontent.com/HarryStevens/homepage/main/img/photo.jpg',
+    (route) => route.fulfill({ contentType: upload.mimeType, body: upload.buffer }),
+  )
   await page.selectOption('#img', { index: 1 })
+  await page.waitForFunction(() => document.querySelector('#image-preview')?.naturalWidth === 180)
+  await page.setInputFiles('#upload', { ...upload, buffer: Buffer.from('invalid') })
+  await page.waitForSelector('#image-error:not(:empty)')
+  assert.equal(await page.inputValue('#img'), 'img/photo.jpg')
+  const chooser = page.waitForEvent('filechooser')
+  await page.click('#choose-image')
+  await (await chooser).setFiles(upload)
+  await page.waitForFunction((path) => document.querySelector('#img').value === path, uploadedPath)
+  await page.waitForFunction(() => {
+    const image = document.querySelector('#image-preview')
+    return image?.src.startsWith('data:image/png;') && image.naturalWidth === 180
+  })
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/clip-upload.png' })
   await page.click('[data-key=libraries]')
   await page.fill('#summary', 'An updated project.')
   await page.click('#review')
   await page.waitForSelector('dialog[open]')
+  assert.ok((await page.textContent('#summary-list')).includes(upload.name))
   assert.equal((await (await admin('collectionStatus')).json()).status, 'draft')
+  const invalidUpload = await admin('publishCollections', {
+    confirm: true,
+    collections: { published: [{ img: 'img/photo.jpg' }] },
+    versions: { published: fixture['data/published.json'].sha },
+    uploads: { 'img/photo.jpg': 'data:image/png;base64,' + upload.buffer.toString('base64') },
+  })
+  assert.equal(invalidUpload.status(), 400)
   await page.click('#publish')
   await page.getByText('Queued for GitHub', { exact: false }).waitFor()
   const batch = JSON.parse(readFileSync(outbox + 'collections.json'))
   assert.equal(batch.status, 'queued')
   assert.equal(batch.collections.blog[0].slug, 'a-new-blog-link')
   assert.equal(batch.collections.published[0].headline, 'An illustrated story')
+  assert.equal(batch.collections.published[0].img, uploadedPath)
+  assert.deepEqual(batch.uploads, {
+    [uploadedPath]: 'data:image/png;base64,' + upload.buffer.toString('base64'),
+  })
   assert.equal(batch.collections.libraries[0].summary, 'An updated project.')
   assert.ok(batch.collections.libraries[0].links)
   for (const key of ['blog', 'published', 'libraries'])
@@ -282,6 +323,7 @@ try {
   assert.deepEqual((await (await admin('collections')).json()).rejected, {
     collections: batch.collections,
     versions: batch.versions,
+    uploads: batch.uploads,
   })
   writeFileSync(
     outbox + 'collections.json',
@@ -325,6 +367,13 @@ try {
   await phone.tap('#laptop')
   await phone.tap(site)
   await phone.waitForSelector('#items button')
+  await phone.tap('[data-key=published]')
+  await phone.locator('#items button').first().tap()
+  await phone.setInputFiles('#upload', upload)
+  await phone.waitForFunction((path) => document.querySelector('#img').value === path, uploadedPath)
+  await phone.tap('#clear-image')
+  assert.equal(await phone.inputValue('#img'), '')
+  assert.ok(await phone.isDisabled('#review'))
   await phone.tap('[data-key=libraries]')
   await phone.locator('#items button').first().tap()
   await phone.waitForSelector('#name')
@@ -338,7 +387,7 @@ try {
   // Failed artwork must not lock the visitor out of the editor or exit.
   await phone.route(/\/\?scene=phone$/, (route) => route.abort(), { times: 1 })
   await phone.reload()
-  await phone.waitForSelector('#laptop span')
+  await phone.waitForSelector('#laptop')
   await phone.tap('#exit')
   await phone.waitForURL('https://www.harryjstevens.com/')
   assert.equal((await phone.request.get(url + '/?scene=phone')).status(), 401)

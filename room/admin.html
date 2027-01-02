@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#008080">
     <title>Site admin · Harry Stevens</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="/admin.css?v=1">
-    <script type="module" src="/admin.js?v=1"></script>
+    <link rel="stylesheet" href="/admin.css?v=2">
+    <script type="module" src="/admin.js?v=2"></script>
   </head>
   <body>
     <main class="window">
@@ -82,6 +82,21 @@
         <button id="review" disabled>Review changes…</button>
       </footer>
     </main>
+    <template id="image-field">
+      <div class="clip-image">
+        <div id="thumbnail"></div>
+        <div class="image-controls">
+          <label>Clip image<select id="img"></select></label>
+          <div class="row">
+            <input id="upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+            <button id="choose-image" aria-describedby="image-status">Upload…</button>
+            <button id="clear-image">Clear</button>
+          </div>
+        </div>
+        <small id="image-status" role="status"></small>
+        <small id="image-error" role="alert"></small>
+      </div>
+    </template>
     <dialog class="window" aria-labelledby="review-title">
       <header><h2 id="review-title">Review changes</h2></header>
       <div id="summary-list"></div>

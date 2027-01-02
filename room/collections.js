@@ -5,6 +5,9 @@ export const legacySlugs = [
   'introducing-party-time-an-npm-package-for-converting-indian-political-party-names',
 ]
 export const collectionNames = ['blog', 'published', 'libraries']
+export const maxUploadBytes = 6 * 1024 * 1024
+export const maxUploadFiles = 8
+export const maxImagePixels = 24_000_000
 export const clipImage = /^img\/[a-z0-9_][a-z0-9_.-]*\.(?:gif|jpe?g|png|webp)$/i
 
 function check(condition, message) {

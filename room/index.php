@@ -172,7 +172,7 @@ if ($action === 'collections') {
     $receipt = array_intersect_key($entry, array_flip(['status','commit']));
     $result = compact('collections','versions','images','receipt') + ['enabled'=>is_dir(OUTBOX)];
     if (in_array($receipt['status'],['invalid','conflict'],true))
-        $result['rejected'] = array_intersect_key($entry, array_flip(['collections','versions']));
+        $result['rejected'] = array_intersect_key($entry, array_flip(['collections','versions','uploads']));
     reply($result);
 }
 if ($action === 'publishCollections') {
@@ -187,11 +187,32 @@ if ($action === 'publishCollections') {
             !preg_match('/^[a-f0-9]{40}$/D',$versions[$name]))
             fail('Invalid collection or version.');
     }
+    $batch = ['status'=>'queued','collections'=>$collections,'versions'=>$versions];
+    $uploads = $data['uploads'] ?? [];
+    if (!is_array($uploads) || count($uploads)>8) fail('Upload up to eight clip images at once.');
+    if ($uploads) {
+        $used = array_column($collections['published'] ?? [], 'img');
+        $bytes = 0;
+        foreach ($uploads as $path=>$url) {
+            if (!in_array($path,$used,true) || !is_string($url) ||
+                !preg_match('/^data:(image\/(jpeg|png|webp|gif));base64,/', $url, $header))
+                fail('Choose a JPEG, PNG, WebP or GIF for a clip.');
+            $image = base64_decode(substr($url,strlen($header[0])),true);
+            if (!$image || $path !== 'img/clip-'.hash('sha256',$image).'.webp')
+                fail('The image did not upload correctly. Choose the file again.');
+            $bytes += strlen($image);
+            if ($bytes > 6*1024*1024) fail('Keep new clip images under 6 MiB in total.',413);
+            $info = @getimagesizefromstring($image);
+            if (!$info || $info['mime'] !== $header[1] || $info[0]*$info[1] > 24000000)
+                fail('Choose a valid image up to 24 megapixels.');
+        }
+        $batch['uploads'] = $uploads;
+    }
     // One immutable batch for the whole site. Actions checks each field and
     // file revision before it can advance main.
     $lock = lockOutbox();
     if (receipt('collections')['status'] === 'queued') fail('Site changes are already queued.',409);
-    storeData(OUTBOX.'collections.json', ['status'=>'queued','collections'=>$collections,'versions'=>$versions]);
+    storeData(OUTBOX.'collections.json', $batch);
     reply(['status'=>'queued']);
 }
 if ($action === 'list') {

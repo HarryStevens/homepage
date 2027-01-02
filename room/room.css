@@ -325,9 +325,6 @@
   --y: 477;
   --width: 434;
   --height: 311;
-  color: var(--gold);
-  text-decoration: none;
-  container-type: inline-size;
   pointer-events: none;
 }
 .edge path {
@@ -431,23 +428,8 @@
   stroke-width: 3;
   filter: drop-shadow(0 0 4px #ffc463) drop-shadow(0 0 12px #fff2c5);
 }
-#laptop span {
-  position: absolute;
-  left: 50%;
-  top: 35%;
-  translate: -50% -50%;
-  white-space: nowrap;
-  font-size: clamp(16px, 8.5cqw, 46px);
-  font-weight: 650;
-  text-shadow:
-    0 1px 3px #000,
-    0 2px 12px #00142a;
-}
 #laptop:is(:hover, :focus-visible) .edge {
   opacity: 1;
-}
-#laptop:is(:hover, :focus-visible) span {
-  color: #fff6de;
 }
 #laptop:focus-visible {
   outline: none;
@@ -535,8 +517,7 @@
   transform-origin: top;
   animation: retreat 1450ms cubic-bezier(0.35, 0, 0.2, 1) both;
 }
-.leaving #exit,
-.leaving #laptop span {
+.leaving #exit {
   animation: hide-controls 160ms ease-out both;
 }
 @media (max-aspect-ratio: 13/10) {
