@@ -194,6 +194,20 @@ export function furnish(scene, materials, julian, layout) {
       for (const dy of [offset, h - offset - 9]) box(x, y + dy, w, 9, z, 15, 'metal')
     }
   }
+  // The brass plate projects just past the wall beneath the last frame.
+  slab(
+    [
+      [1081, 389],
+      [1196, 389],
+      [1215, 410],
+      [1196, 431],
+      [1081, 431],
+      [1062, 410],
+    ],
+    6,
+    0,
+    'metal',
+  )
   // The model is drawn in orb mode, with the switch in its down position.
   placement = layout.switch || identity
   box(1180, 407, 35, 62, 11, 0, 'metal')

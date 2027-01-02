@@ -1,4 +1,4 @@
-import { identity, project } from './layouts.js'
+import { identity, paintingUrl, project } from './layouts.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import { softenOrbShadows } from './shadows.js'
@@ -133,10 +133,9 @@ export async function start(canvas, state) {
     camera.right = layout.width
     camera.bottom = H - layout.height
     camera.updateProjectionMatrix()
-    const prefix = layout.table ? layout.id + '-' : ''
     const maps = await Promise.all(
       ['unlit', 'lamp'].map(async (name) => {
-        const texture = await loader.loadAsync('/assets/' + prefix + name + '.webp')
+        const texture = await loader.loadAsync(paintingUrl(layout, name))
         texture.colorSpace = THREE.SRGBColorSpace
         return texture
       }),

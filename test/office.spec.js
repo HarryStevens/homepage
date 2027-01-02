@@ -11,7 +11,7 @@ test('office waits for the current painting and fonts across a resize', async ({
   await page.setViewportSize({ width: 1280, height: 720 })
   const phone = Promise.withResolvers()
   const font = Promise.withResolvers()
-  await page.route('**/assets/phone-study.webp', async (route) => {
+  await page.route('**/assets/phone-study.webp*', async (route) => {
     await phone.promise
     await route.continue()
   })
@@ -93,7 +93,7 @@ test('the office stays painted during the secret room handoff', async ({ page })
 })
 
 test('office offers the classic site if the painting fails', async ({ page }) => {
-  await page.route('**/assets/*study.webp', (route) => route.abort())
+  await page.route('**/assets/*study.webp*', (route) => route.abort())
   await page.goto('/')
   await expect(page.locator('#arrival a')).toBeVisible()
   await expect(page.locator('#stage')).toBeHidden()
@@ -633,6 +633,10 @@ test('night orb follows touch drags and preserves taps across responsive layouts
   }
   await light.tap()
   await expect(orb).toBeHidden()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('#room')).toHaveAttribute('data-layout', 'phone')
+  await page.locator('.frame .plaque').tap()
+  await expect(page).toHaveURL('/classic/')
   await page.close()
 })
 test('extra folders and custom project links fit the drawer on desktop and phone', async ({ page }) => {
@@ -985,12 +989,26 @@ test('rotation and layout boundaries keep the painted links on screen and clicka
             label.top < (room.querySelector('.mini img')?.getBoundingClientRect().bottom ?? 0)
           )
             problems.push('Articles label covers the front page image')
+          let bounds = box
+          if (selector === '.frame') {
+            const frame = el.querySelector('path').getBoundingClientRect()
+            bounds = el.querySelector('.plaque').getBoundingClientRect()
+            if (bounds.top <= frame.bottom || bounds.bottom > innerHeight)
+              problems.push('Old site plaque not below the frame or clipped')
+            for (const fraction of [0.1, 0.5, 0.9]) {
+              const hit = document.elementFromPoint(
+                bounds.left + fraction * bounds.width,
+                bounds.top + bounds.height / 2,
+              )
+              if (!el.contains(hit)) problems.push('Old site plaque blocked at ' + fraction)
+            }
+          }
           if (
             !label.width ||
-            label.left < box.left ||
-            label.right > box.right ||
-            label.top < box.top ||
-            label.bottom > box.bottom
+            label.left < bounds.left ||
+            label.right > bounds.right ||
+            label.top < bounds.top ||
+            label.bottom > bounds.bottom
           )
             problems.push(selector + ' label missing or outside object')
         }

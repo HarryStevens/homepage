@@ -439,6 +439,7 @@ svg {
 .mantel-books,
 .timepiece,
 .desk,
+.frame,
 .cabinet {
   /* Only the outlined silhouettes intercept clicks, including on touch screens. */
   pointer-events: none;
@@ -451,6 +452,7 @@ svg {
 .mantel-books path,
 .timepiece path,
 .desk path,
+.frame path,
 .cabinet path {
   pointer-events: fill;
 }
@@ -561,27 +563,27 @@ button.object:focus-visible {
 }
 .object.frame {
   container-type: inline-size;
+  /* Keep the plaque above the switch's extended touch target on short screens. */
+  z-index: 2;
 }
 .object.frame span {
-  bottom: 11%;
-  translate: -50% 0;
-  padding: 0.08em 0.38em;
-  font-size: min(20cqw, 19px);
-  color: #ffe0a2;
-  background: linear-gradient(110deg, #221308, #4a2b14 55%, #221308);
-  border: 1px solid #e7bd79;
-  border-radius: 2px;
-  box-shadow:
-    0 0 0 1px #48240b,
-    0 2px 4px #140700ad;
+  /* Centre the inscription at y=410 in the frame's 119–431 viewBox. */
+  top: calc(291 / 312 * 100%);
+  padding: 0;
+  font-size: clamp(14cqw, 22px, 16.5cqw);
+  font-weight: 700;
+  color: #ffe3a7;
+  text-shadow: 0 0.8cqw 0.7cqw #140700;
 }
-.night .object.frame span,
 .night .object.cabinet span,
 .night .object.desk span {
   filter: brightness(0.68);
 }
 .night .object span {
   opacity: 0.75;
+}
+.night .frame:is(:hover, :focus-visible) span {
+  opacity: 1;
 }
 .object:is(:hover, :focus-visible) {
   color: var(--bright-outline);

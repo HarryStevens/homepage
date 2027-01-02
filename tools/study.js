@@ -1,4 +1,5 @@
-import { gallery } from './gallery.js'
+import { gallery, plaque } from './gallery.js'
+import { studyFrame } from '../office/layouts.js'
 import sharp from 'sharp'
 import { panes } from '../office/window.js'
 
@@ -109,6 +110,16 @@ export async function study() {
       .removeAlpha()
       .raw()
       .toBuffer()
-  const [desktop, background] = await Promise.all([render([...layers, statue]), render(layers)])
+  const background = await render(layers)
+  // Lift the original frame with its shadow. Continue the vertical panel trim
+  // through the exposed strip using the bare wall just above the light switch.
+  for (let y = 70; y < 402; y++) {
+    const v = y - studyFrame.y
+    for (let x = 1039; x < 1240; x++) {
+      const fade = Math.min(1, (x - 1039) / 10, (1240 - x) / 10, (y - 70) / 12, (402 - y) / 8)
+      project(x, y, x, v < 401 ? v : 400 - Math.abs(((v - 401) % 24) - 12), fade)
+    }
+  }
+  const desktop = await render([...layers, statue, await plaque(studyFrame)])
   return { desktop, background, info: raw }
 }

@@ -17,7 +17,7 @@ Open the right bookcase and press **Unlock**. The development keypad accepts any
 
 The development server rebuilds on source changes. Refresh the browser after the terminal prints the build counts. To serve a completed build without watching, use `npm run build` and `npm run preview`.
 
-- The newspapers, laptop, cabinet and frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
+- The newspapers, laptop, cabinet and plaque below the frame carry permanent labels for Articles, Blog, Libraries and Old site. Their outlines glow on hover or keyboard focus.
 - Click the brass cup to the left of the laptop to draw on the office. Choose a swatch or click the rainbow strip for a custom color. The eraser cuts through both ink and scenery. Use **Undo**, **⌘Z** on Mac or **Ctrl+Z** on Windows to reverse one stroke, including erasures. **Back to office** or Escape discards the drawing and restores the room.
 - The clock follows the visitor’s local time. Click the lamp to toggle it. Switching off the wall lights turns the pointer into a glowing orb with the lamp off. You can then turn the lamp on separately. Restoring the room lights also restores the earlier lamp setting.
 - Open the filing cabinet for the open-source libraries in `data/libraries.json`. Select a tab, press the arrow keys or swipe sideways to change folders. Each card is a link. The cabinet uses `/#libraries` and accepts old `/#blocks` bookmarks.

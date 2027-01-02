@@ -21,12 +21,12 @@
         sheet.id = 'return-art'
         sheet.rel = 'stylesheet'
         sheet.setAttribute('blocking', 'render')
-        sheet.href = '/assets/return-' + name + '.css'
+        sheet.href = '/assets/return-' + name + '.css?v=plaque'
         document.head.append(sheet)
       }
     </script>
-    <link rel="stylesheet" href="/style.css?v=clock" />
-    <script type="module" src="/app.js?v=clock"></script>
+    <link rel="stylesheet" href="/style.css?v=plaque" />
+    <script type="module" src="/app.js?v=plaque"></script>
   </head>
   <body>
     <main id="office">
@@ -224,9 +224,14 @@
             <span>Libraries</span>
           </a>
           <a class="object frame" href="/classic/">
-            <svg viewBox="1054 119 169 262" preserveAspectRatio="none" aria-hidden="true">
+            <svg viewBox="1054 119 169 312" preserveAspectRatio="none" aria-hidden="true">
               <path
                 d="M1055 139H1110Q1126 125 1130 132Q1139 107 1148 132Q1154 126 1168 139H1222V375H1151L1139 381L1127 375H1055Z"
+              />
+              <path
+                class="plaque"
+                transform="translate(1062.5 389)"
+                d="M19 1H133Q135 9 144 10Q144 15 151 21Q144 27 144 32Q135 33 133 41H19Q17 33 8 32Q8 27 1 21Q8 15 8 10Q17 9 19 1Z"
               />
             </svg>
             <span>Old site</span>

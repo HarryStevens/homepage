@@ -1,5 +1,16 @@
 import sharp from 'sharp'
 import { pictures, bust, globe } from '../office/gallery.js'
+import { project } from '../office/layouts.js'
+
+// Include the contact shadow around the 152 × 42 brass face.
+export async function plaque(frame) {
+  const [left, top, width, height] = project(frame, [1057.5, 385, 162, 54]).map(Math.round)
+  const input = await sharp('office/assets/plaque.svg')
+    .resize(width, height, { fit: 'fill' })
+    .png()
+    .toBuffer()
+  return { input, left, top }
+}
 
 // The study uses a fixed orthographic camera. Bake the board's spherical
 // projection into the same material used by the globe in the relit room.

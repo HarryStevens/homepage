@@ -1,4 +1,12 @@
-import { doorBounds, doorNotch, identity, layoutFor, picturePlacement, project } from './layouts.js'
+import {
+  doorBounds,
+  doorNotch,
+  identity,
+  layoutFor,
+  paintingUrl,
+  picturePlacement,
+  project,
+} from './layouts.js'
 
 function clockOutline(layout) {
   const top = 'M610 463Q639 457 639 419A40 38 0 0 1 720 419Q722 456 751 462'
@@ -39,12 +47,11 @@ export function arrange(room, state, onResize) {
   }
   function paint(layout) {
     const { width, height, table } = layout
-    const prefix = table ? layout.id + '-' : ''
     room.dataset.layout = layout.id
     room.classList.toggle('compact', !!table)
-    state.painting = '/assets/' + prefix + 'study.webp'
+    state.painting = paintingUrl(layout, 'study')
     room.style.setProperty('--study', 'url(' + state.painting + ')')
-    room.style.setProperty('--unlit', 'url(/assets/' + prefix + 'unlit.webp)')
+    room.style.setProperty('--unlit', 'url(' + paintingUrl(layout, 'unlit') + ')')
     const {
       lamp = identity,
       window = identity,

@@ -29,6 +29,8 @@ const laptop = (x, y, scale) => pin(604, 484, x, y, scale)
 const papers = (x, y, scale) => pin(932, 640, x, y, scale)
 const cabinet = (x, y, scale) => pin(1264, 300, x, y, scale)
 const frame = (x, y, scale) => pin(1054, 119, x, y, scale)
+// Leave room between the plaque and the wall switch in the original painting.
+export const studyFrame = frame(1054, 87, 1)
 const light = (x, y, scale) => pin(1180, 407, x, y, scale)
 const julian = (x, y, scale) => pin(147, 528, x, y, scale)
 const clock = (x, y, scale) => pin(610, 494, x, y, scale)
@@ -132,12 +134,18 @@ export const layouts = [
     desk: papers(977, 716, 0.98),
     plate: [127, 780, 275, 78],
   },
-  { id: 'study', width: 1672, height: 941, until: 1.86 },
-  { id: 'panorama', width: 1672, height: 941, until: Infinity },
+  { id: 'study', width: 1672, height: 941, frame: studyFrame, until: 1.86 },
+  { id: 'panorama', width: 1672, height: 941, frame: studyFrame, until: Infinity },
 ]
 
 export function layoutFor(width, height) {
   return layouts.find(({ until }) => width / height < until) ?? layouts.at(-1)
+}
+
+// Use the same revision for the painted room and its WebGL textures.
+export function paintingUrl(layout, name) {
+  const prefix = layout.table ? layout.id + '-' : ''
+  return '/assets/' + prefix + name + '.webp?v=plaque'
 }
 
 export function picturePlacement(layout, [x, y], index) {

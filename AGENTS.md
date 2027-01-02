@@ -34,8 +34,8 @@ The Risk map wraps around the globe, and the rotating clock experiment keeps tim
 ### Let visitors discover the links
 
 - Keep the four public office labels legible at rest. Place **Articles** on the papers, **Blog**
-  on the laptop, **Libraries** on the drawer and **Old site** in the frame. Keep the secret room
-  laptop free of visible labels and preserve its accessible name and focus outline.
+  on the laptop, **Libraries** on the drawer and **Old site** on the plaque below the frame.
+  Keep the secret room laptop free of visible labels and preserve its accessible name and focus outline.
 - Leave smaller discoveries such as the globe and Boxes free of visible labels and tooltips.
   Give each an accessible name. Reuse the warm glow that traces the silhouette on hover and
   keyboard focus. Compare it with the globe. The outline should disappear when interaction ends.

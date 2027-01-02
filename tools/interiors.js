@@ -1,6 +1,7 @@
 // Rehang the study's own paintings and furnish the narrower rooms at build
 // time. Only the exposures for the active layout are needed in the browser.
 import sharp from 'sharp'
+import { plaque } from './gallery.js'
 import { bust, pictures } from '../office/gallery.js'
 import {
   doorBounds,
@@ -200,6 +201,7 @@ export async function interior(layout, pixels, lit) {
     if (transform) place(transform, rect)
   })
   place(layout.frame, [1054, 119, 169, 262], frame)
+  layers.push(plaque(layout.frame))
   place(layout.switch, [1179, 406, 38, 64])
   if (layout.id !== 'phone') {
     // Reconstruct the spines hidden by the original green shade.
